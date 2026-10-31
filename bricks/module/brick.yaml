@@ -1,0 +1,14 @@
+name: module
+description: "Generates an Orbital Flutter module (data/domain/presentation)"
+
+version: 0.1.0+1
+
+environment:
+  mason: ^0.1.2
+
+vars:
+  name:
+    type: string
+    description: "Module name (e.g. home, user_profile)"
+    default: home
+    prompt: "What is the module name?"
