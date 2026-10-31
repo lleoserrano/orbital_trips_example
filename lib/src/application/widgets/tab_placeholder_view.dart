@@ -12,6 +12,7 @@ class TabPlaceholderView extends StatelessWidget {
     required this.headline,
     required this.message,
     this.actions = const [],
+    this.scrollController,
     super.key,
   });
 
@@ -19,6 +20,7 @@ class TabPlaceholderView extends StatelessWidget {
   final String headline;
   final String message;
   final List<Widget> actions;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +28,7 @@ class TabPlaceholderView extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return ListView(
+      controller: scrollController,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
         AppSpacing.md,
@@ -71,6 +74,7 @@ class TabPlaceholderView extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           ...actions,
         ],
+        const SizedBox(height: 600),
       ],
     );
   }

@@ -4,6 +4,7 @@ import 'package:orbital/orbital.dart';
 
 import '../../../application/auth/app_shell_controller.dart';
 import '../../../application/auth/auth_session_controller.dart';
+import '../../../application/widgets/bottom_navigation_reselect.dart';
 import '../../../application/widgets/error_retry_view.dart';
 import '../../../application/widgets/loading_view.dart';
 import '../../../application/widgets/tab_placeholder_view.dart';
@@ -40,40 +41,46 @@ class _ProfilePageState extends State<_ProfilePage> {
   Widget build(BuildContext context) {
     final controller = context.getOrbital<ProfileController>();
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
-      body: controller.watch(
-        (state) => switch (state) {
-          ProfileLoading() ||
-          ProfileInitial() => const LoadingView(label: 'Loading your profile'),
-          ProfileSuccess(:final data) => TabPlaceholderView(
-            icon: Icons.person_outline_rounded,
-            headline: data.name,
-            message:
-                'Settings and preferences arrive in a later phase. This traveler and their details are fictitious.',
-            actions: [
-              if (kDebugMode) ...[
+    return PrimaryScrollController(
+      controller: BottomNavigationReselect.profileScrollController,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Profile')),
+        body: controller.watch(
+          (state) => switch (state) {
+            ProfileLoading() || ProfileInitial() => const LoadingView(
+              label: 'Loading your profile',
+            ),
+            ProfileSuccess(:final data) => TabPlaceholderView(
+              icon: Icons.person_outline_rounded,
+              headline: data.name,
+              message:
+                  'Settings and preferences arrive in a later phase. This traveler and their details are fictitious.',
+              scrollController:
+                  BottomNavigationReselect.profileScrollController,
+              actions: [
+                if (kDebugMode) ...[
+                  OutlinedButton.icon(
+                    onPressed: () => context.pushNamed('/lab'),
+                    icon: const Icon(Icons.science_outlined),
+                    label: const Text('Open Lab'),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 OutlinedButton.icon(
-                  onPressed: () => context.pushNamed('/lab'),
-                  icon: const Icon(Icons.science_outlined),
-                  label: const Text('Open Lab'),
+                  onPressed: _signOut,
+                  icon: const Icon(Icons.logout_rounded),
+                  label: const Text('Sign out'),
                 ),
-                const SizedBox(height: 12),
               ],
-              OutlinedButton.icon(
-                onPressed: _signOut,
-                icon: const Icon(Icons.logout_rounded),
-                label: const Text('Sign out'),
-              ),
-            ],
-          ),
-          ProfileError() => ErrorRetryView(
-            message:
-                'We couldn\'t load your profile. Check your connection '
-                'and try again.',
-            onRetry: controller.load,
-          ),
-        },
+            ),
+            ProfileError() => ErrorRetryView(
+              message:
+                  'We couldn\'t load your profile. Check your connection '
+                  'and try again.',
+              onRetry: controller.load,
+            ),
+          },
+        ),
       ),
     );
   }

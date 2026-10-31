@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:orbital/orbital.dart';
 
+import '../../../application/widgets/bottom_navigation_reselect.dart';
 import '../../../application/widgets/error_retry_view.dart';
 import '../../../application/widgets/loading_view.dart';
 import '../../../application/widgets/tab_placeholder_view.dart';
@@ -22,25 +23,31 @@ class _ExplorePageState extends State<_ExplorePage> {
   Widget build(BuildContext context) {
     final controller = context.getOrbital<ExploreController>();
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Explore')),
-      body: controller.watch(
-        (state) => switch (state) {
-          ExploreLoading() ||
-          ExploreInitial() => const LoadingView(label: 'Loading destinations'),
-          ExploreSuccess(:final data) => TabPlaceholderView(
-            icon: Icons.explore_outlined,
-            headline: data.name,
-            message:
-                'Browse sample destinations by theme, check the weather and save places to a trip.',
-          ),
-          ExploreError() => ErrorRetryView(
-            message:
-                'We couldn\'t load destinations. Check your connection '
-                'and try again.',
-            onRetry: controller.load,
-          ),
-        },
+    return PrimaryScrollController(
+      controller: BottomNavigationReselect.exploreScrollController,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Explore')),
+        body: controller.watch(
+          (state) => switch (state) {
+            ExploreLoading() || ExploreInitial() => const LoadingView(
+              label: 'Loading destinations',
+            ),
+            ExploreSuccess(:final data) => TabPlaceholderView(
+              icon: Icons.explore_outlined,
+              headline: data.name,
+              message:
+                  'Browse sample destinations by theme, check the weather and save places to a trip.',
+              scrollController:
+                  BottomNavigationReselect.exploreScrollController,
+            ),
+            ExploreError() => ErrorRetryView(
+              message:
+                  'We couldn\'t load destinations. Check your connection '
+                  'and try again.',
+              onRetry: controller.load,
+            ),
+          },
+        ),
       ),
     );
   }

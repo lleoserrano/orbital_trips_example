@@ -7,6 +7,7 @@ import 'package:orbital/orbital.dart';
 
 import '../../../application/auth/app_shell_controller.dart';
 import '../../../application/theme/app_spacing.dart';
+import '../../../application/widgets/bottom_navigation_reselect.dart';
 import 'widgets/trips_floating_nav_bar.dart';
 
 Widget tripsShellBuild(BuildContext context, OrbitalShellState shell) {
@@ -36,9 +37,20 @@ class _TripsShellPageState extends State<_TripsShellPage> {
   void _onBranchPressed(int index) {
     unawaited(HapticFeedback.lightImpact());
     final shell = widget.shell;
-    // Reselecting the active tab pops its stack back to the tab root,
-    // matching native bottom-navigation muscle memory.
-    shell.switchBranch(index, resetToRoot: index == shell.activeIndex);
+    if (index == shell.activeIndex) {
+      final controller = switch (index) {
+        0 => BottomNavigationReselect.tripsScrollController,
+        1 => BottomNavigationReselect.exploreScrollController,
+        2 => BottomNavigationReselect.bookingsScrollController,
+        3 => BottomNavigationReselect.profileScrollController,
+        _ => null,
+      };
+      if (controller != null) {
+        BottomNavigationReselect.scrollToTop(controller);
+      }
+      return;
+    }
+    shell.switchBranch(index);
   }
 
   @override

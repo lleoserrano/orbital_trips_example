@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:orbital/orbital.dart';
 
+import '../../../application/widgets/bottom_navigation_reselect.dart';
 import '../../../application/widgets/error_retry_view.dart';
 import '../../../application/widgets/loading_view.dart';
 import '../../../application/widgets/tab_placeholder_view.dart';
@@ -22,26 +23,31 @@ class _BookingsPageState extends State<_BookingsPage> {
   Widget build(BuildContext context) {
     final controller = context.getOrbital<BookingsController>();
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Bookings')),
-      body: controller.watch(
-        (state) => switch (state) {
-          BookingsLoading() || BookingsInitial() => const LoadingView(
-            label: 'Loading your bookings',
-          ),
-          BookingsSuccess(:final data) => TabPlaceholderView(
-            icon: Icons.confirmation_number_outlined,
-            headline: data.name,
-            message:
-                'Flights, stays and tickets you book will be listed here, ready to open offline.',
-          ),
-          BookingsError() => ErrorRetryView(
-            message:
-                'We couldn\'t load your bookings. Check your connection '
-                'and try again.',
-            onRetry: controller.load,
-          ),
-        },
+    return PrimaryScrollController(
+      controller: BottomNavigationReselect.bookingsScrollController,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Bookings')),
+        body: controller.watch(
+          (state) => switch (state) {
+            BookingsLoading() || BookingsInitial() => const LoadingView(
+              label: 'Loading your bookings',
+            ),
+            BookingsSuccess(:final data) => TabPlaceholderView(
+              icon: Icons.confirmation_number_outlined,
+              headline: data.name,
+              message:
+                  'Flights, stays and tickets you book will be listed here, ready to open offline.',
+              scrollController:
+                  BottomNavigationReselect.bookingsScrollController,
+            ),
+            BookingsError() => ErrorRetryView(
+              message:
+                  'We couldn\'t load your bookings. Check your connection '
+                  'and try again.',
+              onRetry: controller.load,
+            ),
+          },
+        ),
       ),
     );
   }
