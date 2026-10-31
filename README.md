@@ -58,7 +58,7 @@ renders the router's not-found page ("Lost in transit").
 | **Onboarding** | `/onboarding` | Welcome page with the sample route line; "Get started" opens sign-in | `OrbitalPageRoute`, `context.pushNamed` | Cold start. Code: `lib/src/modules/onboarding/` |
 | **Sign-in** | `/auth` | Email + passcode form, fake 2s request, inline validation | Full module layers, `StateMixin` sealed state, `queryParams['redirectTo']`, `pushNamedAndRemoveAll` | Wrong passcode shows an error. Tests: `test/src/modules/auth/` |
 | **Auth gate** | `/app` | Signed-out navigation into the shell redirects to `/auth?redirectTo=…`, then back | `AuthGuardMiddleware` (`OrbitalMiddlewareResult.redirect`) once at the shell module | Deep link `/bookings` while signed out. Test: `test/auth_redirect_after_login_test.dart` |
-| **Shell (4 tabs)** | `/trips`, `/explore`, `/bookings`, `/profile` | Material 3 `NavigationBar`; each tab is a brick-generated placeholder module | `OrbitalShellRoute` + `OrbitalShellBranchStack`, `switchBranch(resetToRoot:)`, tab `pageFactory` inherited by branches | Switch tabs; branches keep state. Test: `test/src/modules/trips/trips_shell_navigation_test.dart` |
+| **Shell (4 tabs)** | `/trips`, `/explore`, `/bookings`, `/profile` | Floating pill nav bar (`TripsFloatingNavBar`); each tab is a brick-generated placeholder module | `OrbitalShellRoute` + `OrbitalShellBranchStack`, `switchBranch(resetToRoot:)`, tab `pageFactory` inherited by branches | Switch tabs; branches keep state. Test: `test/src/modules/trips/trips_shell_navigation_test.dart` |
 | **Sign-out** | Profile tab | Closes the session, disposes the branches, returns to `/auth` | `OrbitalShellState.disposeBranches()` via `AppShellController` | Profile → Sign out. Tests: `test/src/modules/profile/` |
 | **Not found** | any unknown URI | "Lost in transit" page with "Go back" | `notFoundPageBuilder` (not-found is a result, not an exception) | Navigate to an unknown path. Test: `test/src/application/widgets/not_found_view_test.dart` |
 | **Lab** | `/lab` | Debug-only placeholder (no experiments in F0) | Auth-guarded host-level module pushed from inside a branch | Profile → Open Lab (debug builds). Code: `lib/src/modules/lab/` |
@@ -109,7 +109,8 @@ lib/src/modules/<feature>/
 `onboarding` and `lab` only have `presentation/` (page, no controller), like the
 reference's `splash`. The shell lives next to the trips branch, mirroring the reference's
 `home/home_shell_module.dart`: `trips/trips_shell_module.dart`,
-`trips/presentation/trips_shell_page.dart` and `trips/presentation/widgets/`.
+`trips/presentation/trips_shell_page.dart` and
+`trips/presentation/widgets/trips_floating_nav_bar.dart`.
 
 ### `application/` layer (app-wide infra)
 
@@ -183,7 +184,5 @@ files below 100%, prints the total and exits non-zero below `COVERAGE_MIN` (defa
 - While the not-found page is showing, Orbital 0.6.0 replaces the whole page stack with
   it, so a shell underneath unmounts. Going back from not-found to a route above the
   shell (e.g. the lab) returns to a freshly mounted shell on its first tab.
-- Host-level routes use global `MaterialPage<void>.new`; tab pushes inside the shell still
-  use the horizontal slide from `tripsTabPageFactory` on the shell route.
 - Deep links (`orbitaltrips://`) are not registered with iOS/Android yet; only the Dart
   side (`initialUri` from the platform's default route) is in place.

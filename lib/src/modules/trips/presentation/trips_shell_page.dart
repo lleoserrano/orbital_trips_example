@@ -6,7 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:orbital/orbital.dart';
 
 import '../../../application/auth/app_shell_controller.dart';
-import 'widgets/trips_navigation_bar.dart';
+import '../../../application/theme/app_spacing.dart';
+import 'widgets/trips_floating_nav_bar.dart';
 
 Widget tripsShellBuild(BuildContext context, OrbitalShellState shell) {
   return _TripsShellPage(
@@ -32,8 +33,8 @@ class _TripsShellPageState extends State<_TripsShellPage> {
     super.dispose();
   }
 
-  void _onBranchSelected(int index) {
-    unawaited(HapticFeedback.selectionClick());
+  void _onBranchPressed(int index) {
+    unawaited(HapticFeedback.lightImpact());
     final shell = widget.shell;
     // Reselecting the active tab pops its stack back to the tab root,
     // matching native bottom-navigation muscle memory.
@@ -44,10 +45,25 @@ class _TripsShellPageState extends State<_TripsShellPage> {
   Widget build(BuildContext context) {
     final shell = widget.shell;
     return Scaffold(
-      body: OrbitalShellBranchStack(controller: shell),
-      bottomNavigationBar: TripsNavigationBar(
-        selectedIndex: shell.activeIndex,
-        onDestinationSelected: _onBranchSelected,
+      extendBody: true,
+      body: SafeArea(
+        bottom: false,
+        child: OrbitalShellBranchStack(controller: shell),
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TripsFloatingNavBar(
+              activeIndex: shell.activeIndex,
+              onTripsPressed: () => _onBranchPressed(0),
+              onExplorePressed: () => _onBranchPressed(1),
+              onBookingsPressed: () => _onBranchPressed(2),
+              onProfilePressed: () => _onBranchPressed(3),
+            ),
+          ],
+        ),
       ),
     );
   }

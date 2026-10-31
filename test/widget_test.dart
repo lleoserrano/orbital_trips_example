@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:orbital_trips_example/main.dart' as app;
+
+import 'package:orbital_trips_example/src/modules/trips/presentation/widgets/trips_floating_nav_bar.dart';
 
 import 'helpers/sign_in.dart';
 
@@ -33,7 +34,7 @@ void main() {
 
     // The shell mounts on its initial branch, Trips.
     expect(find.text('Your trips'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(TripsFloatingNavBar), findsOneWidget);
     for (final label in ['Trips', 'Explore', 'Bookings', 'Profile']) {
       expect(find.byTooltip(label), findsOneWidget);
     }
@@ -78,6 +79,6 @@ void main() {
       find.text('Pick up your trips where you left them.'),
       findsOneWidget,
     );
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(TripsFloatingNavBar), findsNothing);
   });
 }

@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:orbital_trips_example/src/app.dart';
+import 'package:orbital_trips_example/src/modules/trips/presentation/widgets/trips_floating_nav_bar.dart';
 
 import 'helpers/sign_in.dart';
 
@@ -23,7 +23,7 @@ void main() {
       find.text('Pick up your trips where you left them.'),
       findsOneWidget,
     );
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(TripsFloatingNavBar), findsNothing);
 
     await signIn(tester);
 
@@ -31,7 +31,9 @@ void main() {
     expect(find.text('Your bookings'), findsOneWidget);
     expect(find.text('Your trips'), findsNothing);
     expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      tester
+          .widget<TripsFloatingNavBar>(find.byType(TripsFloatingNavBar))
+          .activeIndex,
       2,
     );
   });

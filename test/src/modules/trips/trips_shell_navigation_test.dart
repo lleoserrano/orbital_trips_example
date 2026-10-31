@@ -1,17 +1,18 @@
 // ignore_for_file: experimental_member_use
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
 
 import 'package:orbital_trips_example/src/app.dart';
 import 'package:orbital_trips_example/src/application/auth/app_shell_controller.dart';
 import 'package:orbital_trips_example/src/application/widgets/trips_page_factory.dart';
+import 'package:orbital_trips_example/src/modules/trips/presentation/widgets/trips_floating_nav_bar.dart';
 import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
 
 import '../../../helpers/sign_in.dart';
 
-int _selectedTab(WidgetTester tester) =>
-    tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+int _selectedTab(WidgetTester tester) => tester
+    .widget<TripsFloatingNavBar>(find.byType(TripsFloatingNavBar))
+    .activeIndex;
 
 void main() {
   test('the shell guards once and gives every branch the tab factory', () {
