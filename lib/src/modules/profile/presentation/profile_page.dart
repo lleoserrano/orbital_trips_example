@@ -1,0 +1,80 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:orbital/orbital.dart';
+
+import '../../../application/auth/app_shell_controller.dart';
+import '../../../application/auth/auth_session_controller.dart';
+import '../../../application/widgets/error_retry_view.dart';
+import '../../../application/widgets/loading_view.dart';
+import '../../../application/widgets/tab_placeholder_view.dart';
+import 'controller/profile_controller.dart';
+
+Widget profileBuild(BuildContext context, OrbitalRouteContext routeContext) {
+  return const _ProfilePage();
+}
+
+class _ProfilePage extends StatefulWidget {
+  const _ProfilePage();
+
+  @override
+  State<_ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<_ProfilePage> {
+  /// Signs out of the in-memory session, tears down the shell branches
+  /// (their scopes belong to the signed-in traveler) and lands on `/auth`.
+  ///
+  /// The root delegate is captured first: this page lives inside a branch,
+  /// so `disposeBranches()` unmounts its context before navigation.
+  Future<void> _signOut() async {
+    final delegate = context.orbitalRouterDelegate;
+    context.getOrbital<AuthSessionController>().logout();
+    final shell = context.getOrbital<AppShellController>().currentShell;
+    if (shell != null) {
+      await shell.disposeBranches();
+    }
+    await delegate.pushNamedAndRemoveAll('/auth');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.getOrbital<ProfileController>();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Profile')),
+      body: controller.watch(
+        (state) => switch (state) {
+          ProfileLoading() ||
+          ProfileInitial() => const LoadingView(label: 'Loading your profile'),
+          ProfileSuccess(:final data) => TabPlaceholderView(
+            icon: Icons.person_outline_rounded,
+            headline: data.name,
+            message:
+                'Settings and preferences arrive in a later phase. This traveler and their details are fictitious.',
+            actions: [
+              if (kDebugMode) ...[
+                OutlinedButton.icon(
+                  onPressed: () => context.pushNamed('/lab'),
+                  icon: const Icon(Icons.science_outlined),
+                  label: const Text('Open Lab'),
+                ),
+                const SizedBox(height: 12),
+              ],
+              OutlinedButton.icon(
+                onPressed: _signOut,
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('Sign out'),
+              ),
+            ],
+          ),
+          ProfileError() => ErrorRetryView(
+            message:
+                'We couldn\'t load your profile. Check your connection '
+                'and try again.',
+            onRetry: controller.load,
+          ),
+        },
+      ),
+    );
+  }
+}
