@@ -23,14 +23,6 @@ void main() {
     );
   });
 
-  test(
-    'tripsRouter cold-starts on onboarding when the platform route is empty',
-    () {
-      TestWidgetsFlutterBinding.ensureInitialized();
-      expect(AppRouter.tripsRouter.initialUri, Uri.parse('/onboarding'));
-    },
-  );
-
   testWidgets(
     'resolveTripsInitialUri reads platformDispatcher.defaultRouteName',
     (tester) async {

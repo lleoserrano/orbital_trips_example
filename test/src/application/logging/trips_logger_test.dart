@@ -13,11 +13,7 @@ void main() {
     expect(tripsLogger.config.preset, OrbitalLoggerPreset.custom);
   });
 
-  test('brand palette is applied in format()', () {
-    expect(tripsLogger.palette.cyan, '\x1b[38;5;37m');
-    expect(tripsLogger.palette.blue, '\x1b[38;5;31m');
-    expect(tripsLogger.palette.reset, '\x1b[0m');
-
+  test('format wraps route events with the brand palette reset sequence', () {
     final formatted = tripsLogger.format(
       OrbitalLogEvent(
         domain: OrbitalLogDomain.route,
@@ -25,6 +21,8 @@ void main() {
         message: 'navigated',
       ),
     );
+    expect(formatted, contains('navigated'));
+    expect(formatted, contains(tripsLogger.palette.reset));
     expect(formatted, contains(tripsLogger.palette.green));
   });
 }

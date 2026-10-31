@@ -22,11 +22,9 @@ void main() {
     )..onInit();
   });
 
-  test('starts idle', () {
-    expect(controller.state, isA<AuthInitial>());
-  });
-
   test('the demo passcode opens the session', () async {
+    expect(controller.state, isA<AuthInitial>());
+
     final future = controller.login(
       email: 'traveler@example.com',
       passcode: AuthRepositoryImpl.demoPasscode,

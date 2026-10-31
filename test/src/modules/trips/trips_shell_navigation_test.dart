@@ -1,30 +1,32 @@
-// ignore_for_file: experimental_member_use
 import 'package:flutter_test/flutter_test.dart';
-import 'package:orbital/orbital.dart';
 
 import 'package:orbital_trips_example/src/app.dart';
 import 'package:orbital_trips_example/src/application/auth/app_shell_controller.dart';
-import 'package:orbital_trips_example/src/application/widgets/trips_page_factory.dart';
+import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
 import 'package:orbital_trips_example/src/modules/trips/presentation/widgets/trips_floating_nav_bar.dart';
 import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
 
 import '../../../helpers/sign_in.dart';
+import '../../../helpers/test_router.dart';
 
 int _selectedTab(WidgetTester tester) => tester
     .widget<TripsFloatingNavBar>(find.byType(TripsFloatingNavBar))
     .activeIndex;
 
 void main() {
-  test('the shell guards once and gives every branch the tab factory', () {
-    expect(tripsShellModule.middlewares, hasLength(1));
-    final shell = tripsShellModule.routes.single as OrbitalShellRoute;
-    expect(shell.pageFactory, same(tripsTabPageFactory));
-    expect(shell.branches.map((m) => m.path), [
-      '/trips',
-      '/explore',
-      '/bookings',
-      '/profile',
-    ]);
+  testWidgets('signed-out cold start on the shell redirects to sign-in', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(modules: [authModule, tripsShellModule], initialUri: '/trips'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Pick up your trips where you left them.'),
+      findsOneWidget,
+    );
+    expect(find.byType(TripsFloatingNavBar), findsNothing);
   });
 
   // AppRouter.router is a `static final` shared by every testWidgets block in

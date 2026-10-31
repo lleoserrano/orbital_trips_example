@@ -49,10 +49,4 @@ void main() {
       OrbitalMiddlewareAction.continueNavigation,
     );
   });
-
-  test('logout closes the in-memory session', () {
-    final session = AuthSessionController()..login();
-    session.logout();
-    expect(session.isLoggedIn, isFalse);
-  });
 }

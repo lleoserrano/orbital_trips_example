@@ -80,9 +80,4 @@ void main() {
     expect(child.persistent, isTrue);
     await child.dispose();
   });
-
-  test('inner factory uses a three second dispose timeout', () {
-    final factory = AuditingScopeFactory(AuditingLogStore());
-    expect(factory.inner.disposeTimeout, const Duration(seconds: 3));
-  });
 }

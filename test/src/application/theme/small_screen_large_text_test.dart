@@ -54,6 +54,9 @@ void main() {
 
     expect(find.text('Your trips'), findsOneWidget);
     expect(find.byType(TripsFloatingNavBar), findsOneWidget);
+    for (final label in ['Trips', 'Explore', 'Bookings', 'Profile']) {
+      expect(find.byTooltip(label), findsOneWidget);
+    }
     expect(AppTheme.dark.colorScheme.brightness, Brightness.dark);
   });
 }

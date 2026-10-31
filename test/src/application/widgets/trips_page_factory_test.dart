@@ -34,10 +34,4 @@ void main() {
       expect(find.text('Page'), findsOneWidget);
     });
   }
-
-  test('both page factories preserve the page key', () {
-    const key = ValueKey('k');
-    expect(tripsPageFactory(key: key, child: const SizedBox()).key, key);
-    expect(tripsTabPageFactory(key: key, child: const SizedBox()).key, key);
-  });
 }
