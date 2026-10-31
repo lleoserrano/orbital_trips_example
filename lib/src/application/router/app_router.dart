@@ -9,6 +9,7 @@ import '../bindings/app_bindings.dart';
 import '../logging/app_logging.dart';
 import '../logging/auditing_log_store.dart';
 import '../logging/auditing_scope_factory.dart';
+import '../widgets/global_async_loading_surface.dart';
 import '../widgets/not_found_view.dart';
 import '../widgets/trips_page_factory.dart';
 
@@ -17,14 +18,29 @@ final class AppRouter {
 
   static final auditingScopeFactory = AuditingScopeFactory(auditingLogStore);
 
-  /// App id shown in the DevTools Orbital tab (matches [main] `enableOrbitalDevtools`).
+  /// Production scope factory wired into [buildTripsRouter] (3s dispose timeout).
+  static OrbitalScopeFactory get tripsOrbitalScopeFactory =>
+      auditingScopeFactory;
+
+  /// App id shown in the DevTools Orbital tab (matches [configureOrbitalDevtools]).
   static const devtoolsAppId = 'Orbital Trips';
+
+  static const retentionPolicy = OrbitalRetentionPolicy(
+    maxModuleScopes: 64,
+    maxPageScopes: 64,
+  );
+
+  static Widget globalAsyncNavigationBuilder(
+    BuildContext context,
+    OrbitalAsyncNavigationState state,
+  ) => GlobalAsyncLoadingSurface(state: state);
 
   static final _routingConfig = ValueNotifier<OrbitalRoutingConfig>(
     OrbitalRoutingConfig(
       modules: [onboardingModule, authModule, tripsShellModule, labModule],
       notFoundPageBuilder: (context) => const NotFoundView(),
       pageFactory: tripsPageFactory,
+      asyncNavigationBuilder: globalAsyncNavigationBuilder,
     ),
   );
 
@@ -38,7 +54,8 @@ final class AppRouter {
       bindings: appBindings,
       initialUri: resolveTripsInitialUri(),
       navigatorKey: navigatorKey,
-      scopeFactory: auditingScopeFactory,
+      scopeFactory: tripsOrbitalScopeFactory,
+      retentionPolicy: retentionPolicy,
       logger: tripsLogger,
       enableDevtoolsBridge: enableDevtoolsBridge,
       devtoolsAppId: devtoolsAppId,

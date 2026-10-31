@@ -22,6 +22,10 @@ final class AuditingScopeFactory implements OrbitalScopeFactory {
   }
 }
 
+/// Returns the inner [OrbitalContainer] for scopes created by [AuditingScopeFactory].
+OrbitalContainer innerOrbitalContainer(OrbitalScope scope) =>
+    (scope as _AuditingScope)._inner as OrbitalContainer;
+
 final class _AuditingScope implements OrbitalScope {
   _AuditingScope(this._inner, this._store, {this.isRoot = false});
 
