@@ -1,26 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
+import 'package:orbital_trips_example/src/application/logging/app_logging.dart';
+import 'package:orbital_trips_example/src/application/logging/orbital_devtools_bootstrap.dart';
 import 'package:orbital_trips_example/src/application/router/app_router.dart';
 
 void main() {
-  test('enableOrbitalDevtools honours maxEventHistory: 500', () {
-    final logger = OrbitalLogger(
-      config: const OrbitalLoggerConfig.verbose(colored: false),
-    );
-    final handle = enableOrbitalDevtools(
-      logger: logger,
-      appId: 'Orbital Trips',
-      options: const OrbitalDebugOptions(maxEventHistory: 500),
-    );
+  test('configureOrbitalDevtools caps event history at 500', () {
+    final handle = configureOrbitalDevtools();
     addTearDown(handle.dispose);
 
     for (var i = 0; i < 501; i++) {
-      logger.logScopeCreated('scope-$i');
+      tripsLogger.logRouteNavigation(path: '/event-$i');
+      tripsLogger.logRouteNavigationEnd(path: '/event-$i');
     }
 
     final controller = OrbitalDebugBridge.controller;
     expect(controller, isNotNull);
-    expect(controller!.snapshot().appId, 'Orbital Trips');
+    expect(controller!.snapshot().appId, AppRouter.devtoolsAppId);
     expect(controller.snapshot().recentEvents, hasLength(500));
   });
 

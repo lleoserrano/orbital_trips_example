@@ -1,15 +1,11 @@
-import 'package:flutter/widgets.dart';
-import 'package:orbital/orbital.dart';
+import 'package:flutter/material.dart';
 
 import 'src/app.dart';
-import 'src/application/logging/app_logging.dart';
+import 'src/application/logging/orbital_devtools_bootstrap.dart';
+import 'src/application/widgets/friendly_error_view.dart';
 
 void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  enableOrbitalDevtools(
-    logger: tripsLogger,
-    appId: 'Orbital Trips',
-    options: const OrbitalDebugOptions(maxEventHistory: 500),
-  );
+  ErrorWidget.builder = (details) => FriendlyErrorView(details: details);
+  configureOrbitalDevtools();
   runApp(const OrbitalTripsApp());
 }
