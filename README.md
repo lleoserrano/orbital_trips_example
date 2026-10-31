@@ -20,7 +20,7 @@ fvm flutter run -d emulator-5554 # Android emulator
 
 # Static analysis (must report no issues)
 fvm flutter analyze
-dart format --output=none --set-exit-if-changed lib test
+bash tool/format.sh   # lib + test only; see note on `dart format .` below
 
 # Full test suite with the coverage gate (see "Coverage")
 bash tool/coverage.sh
@@ -58,7 +58,7 @@ renders the router's not-found page ("Lost in transit").
 | **Onboarding** | `/onboarding` | Welcome page with the sample route line; "Get started" opens sign-in | `OrbitalPageRoute`, `context.pushNamed` | Cold start. Code: `lib/src/modules/onboarding/` |
 | **Sign-in** | `/auth` | Email + passcode form, fake 2s request, inline validation | Full module layers, `StateMixin` sealed state, `queryParams['redirectTo']`, `pushNamedAndRemoveAll` | Wrong passcode shows an error. Tests: `test/src/modules/auth/` |
 | **Auth gate** | `/app` | Signed-out navigation into the shell redirects to `/auth?redirectTo=…`, then back | `AuthGuardMiddleware` (`OrbitalMiddlewareResult.redirect`) once at the shell module | Deep link `/bookings` while signed out. Test: `test/auth_redirect_after_login_test.dart` |
-| **Shell (4 tabs)** | `/trips`, `/explore`, `/bookings`, `/profile` | Floating pill nav bar (`TripsFloatingNavBar`); each tab is a brick-generated placeholder module | `OrbitalShellRoute` + `OrbitalShellBranchStack`, `switchBranch(resetToRoot:)`, tab `pageFactory` inherited by branches | Switch tabs; branches keep state. Test: `test/src/modules/trips/trips_shell_navigation_test.dart` |
+| **Shell (4 tabs)** | `/trips`, `/explore`, `/bookings`, `/profile` | Floating pill nav bar (`TripsFloatingNavBar`); each tab is a brick-generated placeholder module | `OrbitalShellRoute` + `OrbitalShellBranchStack`, `BottomNavigationReselect` scroll-to-top on reselect, tab `pageFactory` inherited by branches | Switch tabs; re-tap a tab to scroll to top. Test: `test/src/modules/trips/trips_shell_navigation_test.dart` |
 | **Sign-out** | Profile tab | Closes the session, disposes the branches, returns to `/auth` | `OrbitalShellState.disposeBranches()` via `AppShellController` | Profile → Sign out. Tests: `test/src/modules/profile/` |
 | **Not found** | any unknown URI | "Lost in transit" page with "Go back" | `notFoundPageBuilder` (not-found is a result, not an exception) | Navigate to an unknown path. Test: `test/src/application/widgets/not_found_view_test.dart` |
 | **Lab** | `/lab` | Debug-only placeholder (no experiments in F0) | Auth-guarded host-level module pushed from inside a branch | Profile → Open Lab (debug builds). Code: `lib/src/modules/lab/` |
@@ -117,13 +117,15 @@ reference's `splash`. The shell lives next to the trips branch, mirroring the re
 Everything cross-cutting lives in `lib/src/application/`: `auth` (session, shell
 controller, guard), `bindings`, `data/fixtures`, `logging` (`tripsLogger`,
 `AuditingScopeFactory`), `rest` (fake `RestClient`), `router` (`AppRouter.tripsRouter` via
-`.routingConfig`), `theme` and `widgets` (tab page factory, not-found, error/loading and
-tab placeholder views). Global infra singletons are top-level `final`s
+`.routingConfig`, `OrbitalRetentionPolicy(64/64)`, global `GlobalAsyncLoadingSurface`),
+`theme` and `widgets` (tab page factory, not-found, friendly/error/loading views,
+`BottomNavigationReselect`, `FriendlyErrorView`). Global infra singletons are top-level `final`s
 (`authSessionController`, `appShellController`, `tripsLogger`, `auditingLogStore`)
 exposed to every module through `application/bindings/app_bindings.dart`.
 
-[`main.dart`](lib/main.dart) calls `enableOrbitalDevtools` with
-`OrbitalDebugOptions(maxEventHistory: 500)` and `appId: 'Orbital Trips'` **before**
+[`main.dart`](lib/main.dart) sets `ErrorWidget.builder` to [`FriendlyErrorView`](lib/src/application/widgets/friendly_error_view.dart),
+calls [`configureOrbitalDevtools`](lib/src/application/logging/orbital_devtools_bootstrap.dart)
+(with `OrbitalDebugOptions(maxEventHistory: 500)` and `appId: 'Orbital Trips'`) **before**
 `runApp`, so DevTools is ready before `AppRouter.tripsRouter` mounts. The production
 router is built via `AppRouter.buildTripsRouter()` (DevTools bridge on by default,
 `devtoolsAppId: 'Orbital Trips'`); isolated widget tests pass
@@ -160,11 +162,18 @@ so restore them before committing.
 | Shell | `test/src/modules/trips/trips_shell_navigation_test.dart` | Branches stay alive across switches, reselect, sign-out disposes branches |
 | Auth | `test/src/modules/auth/` | Controller states; validation, wrong passcode, keyboard submit, `redirectTo` |
 | Tabs | `test/src/modules/{trips,explore,bookings,profile}/` | Labelled loader, placeholder, friendly error + retry, sign-out, lab entry |
-| Infra | `test/src/application/` | Guard redirect, page factories, not-found fallback, theme contrast (WCAG AA), `tripsLogger`, `AuditingScopeFactory`, DevTools options |
+| Infra | `test/src/application/` | Guard redirect, page factory transitions, not-found fallback, theme brand contract (WCAG AA), `tripsLogger`, `AuditingScopeFactory` (3s dispose timeout), DevTools via `configureOrbitalDevtools`, retention/async router wiring, redirect loop guard, `FriendlyErrorView`, `ErrorRetryView`, `GlobalAsyncLoadingSurface` |
 | Scope harness | `test/helpers/orbital_scope_harness.dart` | `OrbitalScopeProvider` wrapper for widget tests |
 
-Shared helpers live in `test/helpers/` (`sign_in.dart`, `test_router.dart`,
+Shared helpers live in `test/helpers/` (`log_in.dart`, `test_router.dart`,
 `orbital_scope_harness.dart`).
+
+## Formatting
+
+`dart format .` fails in this repo (exit code 65) because Mustache templates under
+`bricks/` are not Dart. Use `bash tool/format.sh` (runs `dart format --output=none
+--set-exit-if-changed lib test`) or `dart format lib test` before commits — same
+constraint as the reference bank app.
 
 ## Coverage
 
