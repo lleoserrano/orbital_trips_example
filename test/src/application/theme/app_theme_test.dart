@@ -11,17 +11,21 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  for (final (name, theme) in [
-    ('light', AppTheme.light),
-    ('dark', AppTheme.dark),
+  for (final (name, theme, primary, scaffold) in [
+    ('light', AppTheme.light, const Color(0xFF0B4F5C), const Color(0xFFF3F6F6)),
+    ('dark', AppTheme.dark, const Color(0xFF7FD0D0), const Color(0xFF0C181D)),
   ]) {
     group('$name theme', () {
-      test('uses Material 3 with the matching brightness', () {
+      test('uses harbor teal brand colors and Material 3 typography', () {
         expect(theme.useMaterial3, isTrue);
+        expect(theme.colorScheme.primary, primary);
+        expect(theme.scaffoldBackgroundColor, scaffold);
+        expect(theme.textTheme.displaySmall?.fontWeight, FontWeight.w700);
         expect(
-          theme.colorScheme.brightness,
-          name == 'light' ? Brightness.light : Brightness.dark,
+          theme.filledButtonTheme.style?.minimumSize?.resolve({}),
+          const Size.fromHeight(52),
         );
+        expect(theme.appBarTheme.elevation, 0);
       });
 
       test('text pairs clear WCAG AA (4.5:1)', () {
