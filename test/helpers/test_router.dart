@@ -5,6 +5,7 @@ import 'package:orbital_trips_example/src/application/auth/app_shell_controller.
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
 import 'package:orbital_trips_example/src/application/rest/rest_client.dart';
 import 'package:orbital_trips_example/src/application/widgets/not_found_view.dart';
+import 'package:orbital_trips_example/src/application/widgets/trips_page_factory.dart';
 
 /// A [RestClient] whose first [failures] requests throw, then succeed
 /// instantly. Lets page tests drive the error → retry → success path.
@@ -35,7 +36,7 @@ Widget testApp({
 }) {
   return MaterialApp.router(
     routerConfig: OrbitalRouter(
-      pageFactory: MaterialPage<void>.new,
+      pageFactory: tripsPageFactory,
       modules: modules,
       notFoundPageBuilder: (context) => const NotFoundView(),
       bindings: [

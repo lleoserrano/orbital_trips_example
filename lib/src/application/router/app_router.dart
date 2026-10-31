@@ -24,7 +24,7 @@ final class AppRouter {
     OrbitalRoutingConfig(
       modules: [onboardingModule, authModule, tripsShellModule, labModule],
       notFoundPageBuilder: (context) => const NotFoundView(),
-      pageFactory: MaterialPage<void>.new,
+      pageFactory: tripsPageFactory,
     ),
   );
 
@@ -47,8 +47,8 @@ final class AppRouter {
 
   /// Orbital router exposed to [MaterialApp.router].
   ///
-  /// Host-level routes use [MaterialPage]; tab pushes inside the shell still
-  /// inherit [tripsTabPageFactory] from [tripsShellModule].
+  /// Host-level routes use [tripsPageFactory]; tab pushes inside the shell
+  /// still inherit [tripsTabPageFactory] from [tripsShellModule].
   static final tripsRouter = buildTripsRouter();
 
   /// Resolves the cold-start URI (testable without building the router).
