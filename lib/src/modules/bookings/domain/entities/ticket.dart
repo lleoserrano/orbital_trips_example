@@ -1,3 +1,4 @@
+/// A single fictitious travel ticket on a booking.
 class Ticket {
   const Ticket({
     required this.id,

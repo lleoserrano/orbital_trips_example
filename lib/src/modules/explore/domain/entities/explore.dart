@@ -1,5 +1,6 @@
 import 'destination.dart';
 
+/// A fictitious destination catalog for the Explore tab.
 class Explore {
   const Explore({
     required this.id,

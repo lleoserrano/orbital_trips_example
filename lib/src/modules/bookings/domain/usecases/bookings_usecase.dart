@@ -1,6 +1,7 @@
 import '../entities/bookings.dart';
 import '../repositories/bookings_repository.dart';
 
+/// Fetches bookings for the Bookings tab.
 class BookingsUseCase {
   BookingsUseCase({required this._repository});
 

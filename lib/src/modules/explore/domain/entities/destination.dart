@@ -1,3 +1,4 @@
+/// A fictitious city or region the user can explore.
 class Destination {
   const Destination({
     required this.id,
