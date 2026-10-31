@@ -4,7 +4,7 @@ import 'package:orbital_trips_example/src/application/auth/auth_session_controll
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
 import 'package:orbital_trips_example/src/modules/lab/lab_module.dart';
 
-import '../../../helpers/sign_in.dart';
+import '../../../helpers/log_in.dart';
 import '../../../helpers/test_router.dart';
 
 const _fakeRequest = Duration(seconds: 2);
@@ -22,7 +22,7 @@ void main() {
     // A cold start onto /auth has nothing to go back to.
     expect(find.byTooltip('Back'), findsNothing);
 
-    await submitSignIn(tester, email: 'not-an-email', passcode: '');
+    await submitLogIn(tester, email: 'not-an-email', passcode: '');
     expect(
       find.text('Enter an email address, like traveler@example.com'),
       findsOneWidget,
@@ -39,7 +39,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await submitSignIn(tester, passcode: '000000');
+    await submitLogIn(tester, passcode: '000000');
     await tester.pumpAndSettle();
 
     expect(

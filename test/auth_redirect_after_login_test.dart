@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital_trips_example/src/app.dart';
 import 'package:orbital_trips_example/src/modules/trips/presentation/widgets/trips_floating_nav_bar.dart';
 
-import 'helpers/sign_in.dart';
+import 'helpers/log_in.dart';
 
 void main() {
   testWidgets('a cold-start deep link into a tab while signed out goes '
@@ -25,7 +25,7 @@ void main() {
     );
     expect(find.byType(TripsFloatingNavBar), findsNothing);
 
-    await signIn(tester);
+    await logIn(tester);
 
     // Back on the original destination, not the default Trips tab.
     expect(find.text('Your bookings'), findsOneWidget);
