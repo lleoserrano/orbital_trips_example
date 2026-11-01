@@ -89,8 +89,7 @@ Widget testApp({
         ],
         initialUri: Uri.parse(initialUri),
         retentionPolicy: AppRouter.retentionPolicy,
-        scopeFactory:
-            scopeFactory ?? AppRouter.tripsOrbitalScopeFactory,
+        scopeFactory: scopeFactory ?? AppRouter.tripsOrbitalScopeFactory,
         logger:
             logger ??
             OrbitalLogger(config: const OrbitalLoggerConfig(enabled: false)),

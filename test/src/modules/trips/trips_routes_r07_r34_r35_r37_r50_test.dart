@@ -39,10 +39,7 @@ void main() {
     tester,
   ) async {
     final shellController = AppShellController();
-    await pumpSignedInTripsShell(
-      tester,
-      shellController: shellController,
-    );
+    await pumpSignedInTripsShell(tester, shellController: shellController);
 
     for (final title in [
       'Coastal sample A',
@@ -54,24 +51,18 @@ void main() {
       await popTripDetailFromAppBar(tester);
     }
 
-    expect(
-      retainedTripsPageScopeKeys(shellController),
-      {
-        'trip:trip-coastal-b',
-        'trip:trip-coastal-c',
-        'trip:lis-tyo-2027',
-      },
-    );
+    expect(retainedTripsPageScopeKeys(shellController), {
+      'trip:trip-coastal-b',
+      'trip:trip-coastal-c',
+      'trip:lis-tyo-2027',
+    });
   });
 
   testWidgets('R35 persistent trip scope reuses controller after pop', (
     tester,
   ) async {
     final shellController = AppShellController();
-    await pumpSignedInTripsShell(
-      tester,
-      shellController: shellController,
-    );
+    await pumpSignedInTripsShell(tester, shellController: shellController);
 
     await openTripFromList(tester, 'Lisbon → Tokyo');
     final firstController = visibleTripDetailController(tester);
@@ -87,12 +78,11 @@ void main() {
     expect(find.text('Visits: 1'), findsOneWidget);
   });
 
-  testWidgets('R35 persistent scope keys differ per trip route', (tester) async {
+  testWidgets('R35 persistent scope keys differ per trip route', (
+    tester,
+  ) async {
     final shellController = AppShellController();
-    await pumpSignedInTripsShell(
-      tester,
-      shellController: shellController,
-    );
+    await pumpSignedInTripsShell(tester, shellController: shellController);
 
     await openTripFromList(tester, 'Lisbon → Tokyo');
     final lisbonController = visibleTripDetailController(tester);
@@ -129,10 +119,7 @@ void main() {
   });
 
   testWidgets('R37 mid-exit pop keeps scope readable', (tester) async {
-    await pumpSignedInTripsShell(
-      tester,
-      disableAnimations: false,
-    );
+    await pumpSignedInTripsShell(tester, disableAnimations: false);
     addTearDown(() => restoreTestAnimationMode(tester));
     await openTripFromList(tester, 'Lisbon → Tokyo');
     final controllerBeforePop = visibleTripDetailController(tester);
