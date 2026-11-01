@@ -163,10 +163,12 @@ so restore them before committing.
 | Auth | `test/src/modules/auth/` | Controller states; validation, wrong passcode, keyboard submit, `redirectTo` |
 | Tabs | `test/src/modules/{trips,explore,bookings,profile}/` | Labelled loader, placeholder, friendly error + retry, sign-out, lab entry |
 | Infra | `test/src/application/` | Guard redirect, page factory transitions, not-found fallback, theme brand contract (WCAG AA), `tripsLogger`, `AuditingScopeFactory` (3s dispose timeout), DevTools via `configureOrbitalDevtools`, retention/async router wiring, redirect loop guard, `FriendlyErrorView`, `ErrorRetryView`, `GlobalAsyncLoadingSurface` |
-| Scope harness | `test/helpers/orbital_scope_harness.dart` | `OrbitalScopeProvider` wrapper for widget tests |
+| Scope harness | `test/helpers/orbital_scope_harness.dart`, used by `test/src/modules/trips/trips_page_scope_harness_test.dart` | `OrbitalScopeProvider` wrapper for widget tests: the Trips page renders data from a fake `TripsRepository` injected through the harness scope, and a failing fake drives the error → "Try again" → success path |
 
 Shared helpers live in `test/helpers/` (`log_in.dart`, `test_router.dart`,
-`orbital_scope_harness.dart`).
+`orbital_scope_harness.dart`). Use `orbital_scope_harness.dart`
+(`createTestOrbitalScope` + `pumpWithOrbitalScope`) to test a page in isolation
+with fake dependencies, as `trips_page_scope_harness_test.dart` does.
 
 ## Formatting
 
