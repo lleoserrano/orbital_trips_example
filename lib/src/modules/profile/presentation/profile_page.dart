@@ -23,7 +23,9 @@ class _ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<_ProfilePage> {
   /// Signs out of the in-memory session, tears down the shell branches
-  /// (their scopes belong to the signed-in traveler) and lands on `/auth`.
+  /// (their scopes belong to the signed-in traveler) and lands on `/auth`
+  /// (shell logout: `pushNamedAndRemoveAll` alone would leave the branch
+  /// scopes alive until the shell unmounts).
   ///
   /// The root delegate is captured first: this page lives inside a branch,
   /// so `disposeBranches()` unmounts its context before navigation.
@@ -37,9 +39,14 @@ class _ProfilePageState extends State<_ProfilePage> {
     await delegate.pushNamedAndRemoveAll('/auth');
   }
 
+  static int _createdTabs(OrbitalShellState shell) => [
+    for (var i = 0; i < shell.branchCount; i++) i,
+  ].where(shell.isBranchCreated).length;
+
   @override
   Widget build(BuildContext context) {
     final controller = context.getOrbital<ProfileController>();
+    final shell = OrbitalShellContext.maybeOf(context);
 
     return PrimaryScrollController(
       controller: BottomNavigationReselect.profileScrollController,
@@ -58,6 +65,15 @@ class _ProfilePageState extends State<_ProfilePage> {
               scrollController:
                   BottomNavigationReselect.profileScrollController,
               actions: [
+                if (shell != null) ...[
+                  // The shell creates every branch at mount
+                  // (eagerBranches), so all tabs count here before the
+                  // traveler opens any of them.
+                  Text(
+                    'Tabs created: ${_createdTabs(shell)} of ${shell.branchCount}',
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (kDebugMode) ...[
                   OutlinedButton.icon(
                     onPressed: () => context.pushNamed('/lab'),

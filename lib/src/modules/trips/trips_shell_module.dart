@@ -13,6 +13,10 @@ import 'trips_module.dart';
 /// branches. Each branch owns an independent navigation stack kept alive in
 /// an `IndexedStack`, so switching tabs never re-runs a branch's `onInit`.
 ///
+/// `eagerBranches: true` creates all four branch engines (and their module
+/// scopes) when the shell mounts, so every tab starts loading at sign-in and
+/// the first visit to a tab is instant. Profile shows how many were created.
+///
 /// [AuthGuardMiddleware] lives here — once, at the shell level, before the
 /// shell mounts — instead of on every branch: a guard redirecting out of a
 /// branch mid-switch would otherwise navigate away from the shell the moment
@@ -24,6 +28,7 @@ final tripsShellModule = OrbitalModule(
     OrbitalShellRoute(
       path: '/',
       initialBranchIndex: 0,
+      eagerBranches: true,
       branches: [tripsModule, exploreModule, bookingsModule, profileModule],
       shellBuilder: tripsShellBuild,
       // Inherited by every branch (page → branch module → shell → modules

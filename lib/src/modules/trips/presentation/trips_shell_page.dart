@@ -8,6 +8,7 @@ import 'package:orbital/orbital.dart';
 import '../../../application/auth/app_shell_controller.dart';
 import '../../../application/theme/app_spacing.dart';
 import '../../../application/widgets/bottom_navigation_reselect.dart';
+import 'widgets/shell_switch_error_banner.dart';
 import 'widgets/trips_floating_nav_bar.dart';
 
 Widget tripsShellBuild(BuildContext context, OrbitalShellState shell) {
@@ -28,6 +29,9 @@ class _TripsShellPage extends StatefulWidget {
 }
 
 class _TripsShellPageState extends State<_TripsShellPage> {
+  /// The switch error the traveler dismissed; a newer error shows again.
+  Object? _dismissedSwitchError;
+
   @override
   void dispose() {
     widget.shellController.detach();
@@ -59,11 +63,22 @@ class _TripsShellPageState extends State<_TripsShellPage> {
   @override
   Widget build(BuildContext context) {
     final shell = widget.shell;
+    final switchError = shell.switchError;
     return Scaffold(
       extendBody: true,
       body: SafeArea(
         bottom: false,
-        child: OrbitalShellBranchStack(controller: shell),
+        child: Column(
+          children: [
+            if (switchError != null &&
+                !identical(switchError, _dismissedSwitchError))
+              ShellSwitchErrorBanner(
+                onDismiss: () =>
+                    setState(() => _dismissedSwitchError = switchError),
+              ),
+            Expanded(child: OrbitalShellBranchStack(controller: shell)),
+          ],
+        ),
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.only(bottom: AppSpacing.sm),

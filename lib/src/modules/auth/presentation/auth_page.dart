@@ -51,7 +51,8 @@ class _AuthPageState extends State<_AuthPage> {
     if (!mounted || controller.state is! AuthSuccess) {
       return;
     }
-    await context.pushNamedAndRemoveAll(widget.redirectTo ?? '/trips');
+    // The shell's own path (not a tab URI) so eagerBranches applies.
+    await context.pushNamedAndRemoveAll(widget.redirectTo ?? '/app');
   }
 
   @override
