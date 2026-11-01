@@ -10,36 +10,66 @@ import '../../../helpers/log_in.dart';
 import '../../../helpers/orbital_event_log.dart';
 import '../../../helpers/test_router.dart';
 
-/// Names of the scopes [log] saw created and not yet disposed.
-Set<String> _liveScopes(OrbitalEventLog log) {
-  final live = <String>{};
-  for (final event in log.events) {
-    final name = event.details['scopeName'] as String?;
-    if (name == null) continue;
-    if (event.name == OrbitalLogEventName.scopeCreated) live.add(name);
-    if (event.name == OrbitalLogEventName.scopeDisposed) live.remove(name);
-  }
-  return live;
-}
+const _allBranchScopes = [
+  'shell-branch:0',
+  'shell-branch:1',
+  'shell-branch:2',
+  'shell-branch:3',
+];
+
+/// Names of the live shell branch scopes in [log].
+Iterable<String> _liveBranchScopes(OrbitalEventLog log) =>
+    log.liveScopes.where((name) => name.startsWith('shell-branch:'));
 
 void main() {
-  testWidgets('signed-out cold start on the shell redirects to sign-in', (
-    tester,
-  ) async {
+  // R17 covers a signed-out ticket deep link (redirect trail and return).
+  // This pins the shell's own path, and what must NOT happen there: the
+  // guard stops the navigation before the shell mounts, so no branch scope
+  // is created and no tab fetches anything for a signed-out traveler.
+  testWidgets('signed-out cold start on the shell redirects to '
+      '/auth?redirectTo=/app before the shell mounts: no branch scope, no '
+      'tab fetch, no nav bar', (tester) async {
+    final log = OrbitalEventLog();
+    final shellController = AppShellController();
+    final restClient = FlakyRestClient();
     await tester.pumpWidget(
-      testApp(modules: [authModule, tripsShellModule], initialUri: '/app'),
+      testApp(
+        modules: [authModule, tripsShellModule],
+        initialUri: '/app',
+        shellController: shellController,
+        restClient: restClient,
+        logger: log.logger,
+      ),
     );
     await tester.pumpAndSettle();
 
+    final target = Uri.parse(
+      testDelegate(tester).currentConfiguration!.toString(),
+    );
+    expect(target.path, '/auth');
+    expect(target.queryParameters, {'redirectTo': '/app'});
     expect(
       find.text('Pick up your trips where you left them.'),
       findsOneWidget,
     );
     expect(find.byType(TripsFloatingNavBar), findsNothing);
+
+    expect(
+      log
+          .named(OrbitalLogEventName.scopeCreated)
+          .map((event) => event.details['scopeName'])
+          .where((name) => '$name'.startsWith('shell-branch:')),
+      isEmpty,
+    );
+    expect(shellController.currentShell, isNull);
+    expect(testDelegate(tester).debugSnapshot().shellBranchCount, -1);
+    expect(restClient.calls, 0);
   });
 
-  testWidgets('sign-out returns to sign-in with no branch scopes left, and '
-      'signing back in mounts fresh branches (R46)', (tester) async {
+  testWidgets('sign-out disposes every branch scope before it navigates to '
+      'sign-in, and signing back in mounts fresh branches (R46)', (
+    tester,
+  ) async {
     final log = OrbitalEventLog();
     final session = AuthSessionController()..login();
     final shellController = AppShellController();
@@ -56,16 +86,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final branchScopes = _liveScopes(
-      log,
-    ).where((name) => name.startsWith('shell-branch:'));
-    expect(branchScopes, hasLength(4));
+    expect(_liveBranchScopes(log), unorderedEquals(_allBranchScopes));
     expect(restClient.calls, 4);
 
     await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
+    final signOut = log.events.length;
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
+
+    // The explicit disposeBranches() ran first: every branch scope is gone
+    // before /auth is pushed (the shell unmount alone would dispose them
+    // only after the navigation).
+    expect(
+      log.branchScopesDisposedBeforeNavigatingTo('/auth', from: signOut),
+      unorderedEquals(_allBranchScopes),
+    );
 
     expect(session.isLoggedIn, isFalse);
     expect(
@@ -74,10 +110,7 @@ void main() {
     );
     expect(find.byType(TripsFloatingNavBar), findsNothing);
     expect(shellController.currentShell, isNull);
-    expect(
-      _liveScopes(log).where((name) => name.startsWith('shell-branch:')),
-      isEmpty,
-    );
+    expect(_liveBranchScopes(log), isEmpty);
     expect(testDelegate(tester).debugSnapshot().shellBranchCount, -1);
 
     // Nothing survived: after the sign-in request, every tab fetches again
@@ -85,9 +118,6 @@ void main() {
     await logIn(tester);
     expect(find.text('Your trips'), findsOneWidget);
     expect(restClient.calls, 4 + 1 + 4);
-    expect(
-      _liveScopes(log).where((name) => name.startsWith('shell-branch:')),
-      hasLength(4),
-    );
+    expect(_liveBranchScopes(log), unorderedEquals(_allBranchScopes));
   });
 }
