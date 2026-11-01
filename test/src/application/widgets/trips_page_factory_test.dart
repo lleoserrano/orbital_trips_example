@@ -26,6 +26,8 @@ Future<void> _pushFactoryPage(
           ).createRoute(navigatorKey.currentContext!)
           as PageRouteBuilder<void>;
   navigatorKey.currentState!.push(route);
+  // Transition in progress: the page already mounts (pageBuilder runs
+  // immediately).
   await tester.pump();
   await tester.pump();
 }

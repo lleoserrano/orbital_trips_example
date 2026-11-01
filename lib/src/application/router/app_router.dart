@@ -16,6 +16,8 @@ import '../widgets/trips_page_factory.dart';
 final class AppRouter {
   static final navigatorKey = GlobalKey<NavigatorState>();
 
+  /// Scopes decorated with auditing: every createChild/register/dispose
+  /// becomes an event on the audit trail (custom [OrbitalScopeFactory]).
   static final auditingScopeFactory = AuditingScopeFactory(auditingLogStore);
 
   /// Production scope factory wired into [buildTripsRouter] (3s dispose timeout).
@@ -25,11 +27,16 @@ final class AppRouter {
   /// App id shown in the DevTools Orbital tab (matches [configureOrbitalDevtools]).
   static const devtoolsAppId = 'Orbital Trips';
 
+  /// Exercises [OrbitalRetentionPolicy] with custom values (the default is
+  /// 32/32): the app retains up to 64 persistent module and page scopes.
   static const retentionPolicy = OrbitalRetentionPolicy(
     maxModuleScopes: 64,
     maxPageScopes: 64,
   );
 
+  /// Global async navigation builder: fallback for any async route without
+  /// its own builder. Exercises the [OrbitalRoutingConfig] level of the
+  /// router.
   static Widget globalAsyncNavigationBuilder(
     BuildContext context,
     OrbitalAsyncNavigationState state,
@@ -39,6 +46,8 @@ final class AppRouter {
     OrbitalRoutingConfig(
       modules: [onboardingModule, authModule, tripsShellModule, labModule],
       notFoundPageBuilder: (context) => const NotFoundView(),
+      // Global page factory: branded transition on every route, a custom
+      // OrbitalPageFactory at the routing config level.
       pageFactory: tripsPageFactory,
       asyncNavigationBuilder: globalAsyncNavigationBuilder,
     ),
@@ -56,6 +65,8 @@ final class AppRouter {
       navigatorKey: navigatorKey,
       scopeFactory: tripsOrbitalScopeFactory,
       retentionPolicy: retentionPolicy,
+      // Shared logger: the router emits every navigation and middleware
+      // event to tripsLogger.
       logger: tripsLogger,
       enableDevtoolsBridge: enableDevtoolsBridge,
       devtoolsAppId: devtoolsAppId,
@@ -69,6 +80,11 @@ final class AppRouter {
   static final tripsRouter = buildTripsRouter();
 
   /// Resolves the cold-start URI (testable without building the router).
+  ///
+  /// Defaults cold starts to `/onboarding`, but only when the platform hasn't
+  /// handed the app a real deep link (e.g. `/bookings`). Passing a hardcoded
+  /// `/onboarding` unconditionally would silently discard any cold-start
+  /// deep link.
   static Uri resolveTripsInitialUri({String? platformRouteName}) {
     final platformRoute =
         platformRouteName ??

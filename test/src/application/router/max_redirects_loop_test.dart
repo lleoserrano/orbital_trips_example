@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
 
 /// Middleware that redirects to itself — the router must stop after
-/// [maxRedirects] with a recorded error, without hanging.
+/// `maxRedirects` with a recorded error ([OrbitalRedirectLoopException]),
+/// without hanging.
 final class _SelfLoopMiddleware extends OrbitalMiddleware {
   const _SelfLoopMiddleware();
 
@@ -39,6 +40,8 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
 
+    // The router stopped the loop (it did not hang) and recorded the error
+    // on the delegate.
     final error = router.routerDelegate.lastError;
     expect(error, isNotNull);
     expect(error, isA<OrbitalRedirectLoopException>());

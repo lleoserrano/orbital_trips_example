@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../theme/app_spacing.dart';
 
 /// Page error state: icon + message + "Try again" button.
+///
+/// Shared widget used by every tab of the shell (trips, explore, bookings,
+/// profile).
 class ErrorRetryView extends StatelessWidget {
   const ErrorRetryView({
     required this.message,

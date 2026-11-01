@@ -38,6 +38,9 @@ class _TripsShellPageState extends State<_TripsShellPage> {
     unawaited(HapticFeedback.lightImpact());
     final shell = widget.shell;
     if (index == shell.activeIndex) {
+      // Reselect of the active branch: scroll it back to the top, matching
+      // native bottom-nav muscle memory. Every trips tab is a list, so each
+      // branch has a controller; unknown indexes are a no-op.
       final controller = switch (index) {
         0 => BottomNavigationReselect.tripsScrollController,
         1 => BottomNavigationReselect.exploreScrollController,

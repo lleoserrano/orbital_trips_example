@@ -54,6 +54,9 @@ class _FriendlyErrorViewState extends State<FriendlyErrorView> {
   Widget build(BuildContext context) {
     final ColorScheme cs = Theme.of(context).colorScheme;
 
+    // The view can land anywhere in the tree, including where no Material or
+    // Directionality ancestor exists, so it provides its own. The transparent
+    // Material also prevents the yellow "missing Material" text underlines.
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Material(
@@ -73,6 +76,8 @@ class _FriendlyErrorViewState extends State<FriendlyErrorView> {
                       c.maxWidth.isFinite &&
                       c.maxWidth >= 300;
 
+                  // Only fill bounded axes; under unbounded constraints
+                  // (lists, FittedBox) the view sizes to its content.
                   return Container(
                     width: c.hasBoundedWidth ? c.maxWidth : null,
                     height: c.hasBoundedHeight ? c.maxHeight : null,
@@ -132,11 +137,16 @@ class _FullView extends StatelessWidget {
       ],
     );
 
+    // Centered while the content fits, scrollable once it doesn't: the
+    // sliver forces the child to at least viewport height, and the centered
+    // column simply grows past it when the debug stack trace is long.
     return CustomScrollView(
       slivers: [
         SliverFillRemaining(
           hasScrollBody: false,
           child: Padding(
+            // Clear the status bar and home indicator; the view has no
+            // Scaffold or SafeArea above it (and possibly no MediaQuery).
             padding: EdgeInsets.fromLTRB(
               32,
               (MediaQuery.maybePaddingOf(context)?.top ?? 0) + 32,
@@ -198,6 +208,8 @@ class _CompactView extends StatelessWidget {
   }
 }
 
+/// The badge briefly swaps its "!" for a check after the hidden long-press
+/// copy gesture, so regular users never see a hint.
 class _Badge extends StatelessWidget {
   const _Badge({required this.size, required this.copied});
 
@@ -213,6 +225,8 @@ class _Badge extends StatelessWidget {
       height: size,
       decoration: ShapeDecoration(
         color: cs.primary,
+        // A soft flower built with the SDK's StarBorder, so this file needs
+        // no shape package.
         shape: const StarBorder(
           points: 12,
           innerRadiusRatio: 0.8,
@@ -233,6 +247,7 @@ class _Badge extends StatelessWidget {
   }
 }
 
+/// Exception text shown only in debug builds.
 class _DebugText extends StatelessWidget {
   const _DebugText(this.text, {this.maxLines, this.textAlign});
 

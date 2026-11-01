@@ -5,8 +5,10 @@ import '../theme/app_spacing.dart';
 
 /// Global router loading surface ([OrbitalRoutingConfig.asyncNavigationBuilder]).
 ///
-/// Shown for any async route that does not define its own builder (page >
-/// module > global precedence).
+/// Shown for any async route that does not define its own builder. A page or
+/// module can still provide its own builder, which takes precedence (page >
+/// module > global). Design: the Orbital Trips brand in focus plus a
+/// progress indicator; [compact] swaps it for a slim progress bar.
 class GlobalAsyncLoadingSurface extends StatelessWidget {
   const GlobalAsyncLoadingSurface({
     required this.state,
