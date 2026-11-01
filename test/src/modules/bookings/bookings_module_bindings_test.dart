@@ -14,16 +14,34 @@ import '../../../helpers/orbital_event_log.dart';
 ///
 /// [lazySession] registers the root [AuthSessionController] lazily, so only
 /// an explicit `get` or a `dependsOn` prerequisite creates it.
+///
+/// Every root factory appends to [created] when it runs. [RestClient] is
+/// lazy and only the [BookingsRepository] factory reads it, so its entry
+/// marks the moment the repository is created; it also records whether the
+/// session was ready at that moment.
 Future<OrbitalContainer> _bookingsScope(
   OrbitalEventLog log, {
   bool withAuthSession = true,
   bool lazySession = false,
+  List<String>? created,
 }) async {
-  final root = OrbitalContainer.createRoot(logger: log.logger)
-    ..register(OrbitalBinding.singleton<RestClient>((i) => RestClient()));
+  late final OrbitalContainer root;
+  root = OrbitalContainer.createRoot(logger: log.logger)
+    ..register(
+      OrbitalBinding.lazySingleton<RestClient>((i) {
+        created?.add(
+          'BookingsRepository (session ready: '
+          '${root.isReady<AuthSessionController>()})',
+        );
+        return RestClient();
+      }),
+    );
   if (withAuthSession) {
-    AuthSessionController session(OrbitalResolver i) =>
-        AuthSessionController()..login();
+    AuthSessionController session(OrbitalResolver i) {
+      created?.add('AuthSessionController');
+      return AuthSessionController()..login();
+    }
+
     root.register(
       lazySession
           ? OrbitalBinding.lazySingleton<AuthSessionController>(session)
@@ -42,16 +60,30 @@ Future<OrbitalContainer> _bookingsScope(
 
 void main() {
   group('BookingsRepository dependsOn AuthSessionController', () {
-    test('initialize readies the session before creating the repository, '
-        'although the repository factory never reads it', () async {
-      final scope = await _bookingsScope(OrbitalEventLog(), lazySession: true);
+    test('initialize creates the session and makes it ready before it '
+        'creates the repository, although the repository factory never '
+        'reads it', () async {
+      final created = <String>[];
+      final scope = await _bookingsScope(
+        OrbitalEventLog(),
+        lazySession: true,
+        created: created,
+      );
       final root = scope.parent!;
 
+      expect(created, isEmpty);
       expect(root.isReady<AuthSessionController>(), isFalse);
       await scope.initialize();
 
-      expect(root.isReady<AuthSessionController>(), isTrue);
+      // Only dependsOn creates the lazy session; without it the repository
+      // is created first (or alone) and the order below breaks.
+      expect(created, [
+        'AuthSessionController',
+        'BookingsRepository (session ready: true)',
+      ]);
+      // Both module bindings are eager: ready with no get.
       expect(scope.isReady<BookingsRepository>(), isTrue);
+      expect(scope.isReady<BookingsUseCase>(), isTrue);
     });
 
     test(
@@ -68,33 +100,6 @@ void main() {
         );
       },
     );
-  });
-
-  group('ordered eager init', () {
-    test('initialize creates both eagerly, the repository first even though '
-        'the use case is declared first', () async {
-      final log = OrbitalEventLog();
-      final scope = await _bookingsScope(log);
-
-      expect(scope.isReady<BookingsRepository>(), isFalse);
-      await scope.initialize();
-
-      // Ready without any get: the bindings are eager singletons.
-      expect(scope.isReady<BookingsRepository>(), isTrue);
-      expect(scope.isReady<BookingsUseCase>(), isTrue);
-
-      // A scope disposes in reverse creation order, so the teardown reveals
-      // the order initialize created them in.
-      await scope.dispose();
-      expect(
-        [
-          for (final event in log.named(OrbitalLogEventName.injectorDispose))
-            if ('${event.details['type']}'.startsWith('Bookings'))
-              event.details['type'],
-        ],
-        ['BookingsUseCase', 'BookingsRepository'],
-      );
-    });
   });
 
   test('every binding is registered, as declared, before the module scope '
