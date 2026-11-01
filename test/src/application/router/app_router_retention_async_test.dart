@@ -11,7 +11,7 @@ void main() {
     addTearDown(router.dispose);
 
     expect(router.routerDelegate.engine.retentionPolicy.maxModuleScopes, 64);
-    expect(router.routerDelegate.engine.retentionPolicy.maxPageScopes, 64);
+    expect(router.routerDelegate.engine.retentionPolicy.maxPageScopes, 3);
     expect(router.routingConfig.asyncNavigationBuilder, isNotNull);
     expect(
       router.routingConfig.asyncNavigationBuilder,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
+import 'package:orbital_trips_example/src/application/router/app_router.dart';
+import 'package:orbital_trips_example/src/application/shell/shell_peer_controllers.dart';
 import 'package:orbital_trips_example/src/application/auth/app_shell_controller.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
 import 'package:orbital_trips_example/src/application/config/app_config.dart';
@@ -9,6 +11,8 @@ import 'package:orbital_trips_example/src/application/config/app_config_reposito
 import 'package:orbital_trips_example/src/application/rest/rest_client.dart';
 import 'package:orbital_trips_example/src/application/widgets/not_found_view.dart';
 import 'package:orbital_trips_example/src/application/widgets/trips_page_factory.dart';
+import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
+import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
 
 /// A [RestClient] whose first [failures] requests throw, then succeed
 /// instantly. Lets page tests drive the error → retry → success path.
@@ -52,40 +56,153 @@ Widget testApp({
   AppShellController? shellController,
   AppConfigRepository? appConfigRepository,
   OrbitalLogger? logger,
+  bool disableAnimations = true,
+  OrbitalScopeFactory? scopeFactory,
 }) {
   final client = restClient ?? RestClient();
-  return MaterialApp.router(
-    routerConfig: OrbitalRouter(
-      pageFactory: tripsPageFactory,
-      modules: modules,
-      notFoundPageBuilder: (context) => const NotFoundView(),
-      bindings: [
-        OrbitalBinding.singleton<RestClient>((i) => client),
-        OrbitalBinding.singleton<AuthSessionController>(
-          (i) => session ?? AuthSessionController(),
-        ),
-        OrbitalBinding.singleton<AppShellController>(
-          (i) => shellController ?? AppShellController(),
-        ),
-        OrbitalBinding.lazySingleton<AppConfigRepository>(
-          (i) =>
-              appConfigRepository ??
-              AppConfigRepositoryImpl(restClient: i.get<RestClient>()),
-        ),
-      ],
-      initialUri: Uri.parse(initialUri),
-      logger:
-          logger ??
-          OrbitalLogger(config: const OrbitalLoggerConfig(enabled: false)),
-      enableDevtoolsBridge: false,
+  return MediaQuery(
+    data: MediaQueryData(disableAnimations: disableAnimations),
+    child: MaterialApp.router(
+      routerConfig: OrbitalRouter(
+        pageFactory: tripsPageFactory,
+        modules: modules,
+        notFoundPageBuilder: (context) => const NotFoundView(),
+        bindings: [
+          OrbitalBinding.singleton<RestClient>((i) => client),
+          OrbitalBinding.singleton<AuthSessionController>(
+            (i) => session ?? AuthSessionController(),
+          ),
+          OrbitalBinding.singleton<AppShellController>(
+            (i) => shellController ?? AppShellController(),
+          ),
+          OrbitalBinding.singleton<ShellPeerControllers>(
+            (i) => ShellPeerControllers(),
+          ),
+          OrbitalBinding.lazySingleton<AppConfigRepository>(
+            (i) =>
+                appConfigRepository ??
+                AppConfigRepositoryImpl(restClient: i.get<RestClient>()),
+          ),
+        ],
+        initialUri: Uri.parse(initialUri),
+        retentionPolicy: AppRouter.retentionPolicy,
+        scopeFactory:
+            scopeFactory ?? AppRouter.tripsOrbitalScopeFactory,
+        logger:
+            logger ??
+            OrbitalLogger(config: const OrbitalLoggerConfig(enabled: false)),
+        enableDevtoolsBridge: false,
+      ),
     ),
   );
+}
+
+/// Pumps the signed-in shell on `/trips` with instant fixture latency.
+Future<void> pumpSignedInTripsShell(
+  WidgetTester tester, {
+  RestClient? restClient,
+}) async {
+  await tester.binding.setSurfaceSize(const Size(1280, 900));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(
+    testApp(
+      modules: [authModule, tripsShellModule],
+      initialUri: '/trips',
+      session: AuthSessionController()..login(),
+      restClient: restClient ?? FlakyRestClient(),
+    ),
+  );
+  await pumpRouteSettled(tester);
+  await tester.pump(const Duration(seconds: 2));
+  await tester.pump();
+}
+
+/// Opens trip detail via deep link (avoids off-stage transition layout in tests).
+Future<void> pumpSignedInTripDetail(
+  WidgetTester tester, {
+  String tripId = 'lis-tyo-2027',
+  RestClient? restClient,
+}) async {
+  await tester.binding.setSurfaceSize(const Size(1280, 900));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(
+    testApp(
+      modules: [authModule, tripsShellModule],
+      initialUri: '/trips/$tripId',
+      session: AuthSessionController()..login(),
+      restClient: restClient ?? FlakyRestClient(),
+    ),
+  );
+  await pumpRouteSettled(tester);
+  await tester.pump(const Duration(seconds: 2));
+  await tester.pump();
+  expect(find.text('Visits: 1'), findsOneWidget);
+}
+
+Finder _scrollableFor(Finder target) {
+  final match = find.ancestor(of: target, matching: find.byType(Scrollable));
+  return match.evaluate().isEmpty ? find.byType(Scrollable).first : match.first;
+}
+
+/// Opens a trip from the list (after [pumpSignedInTripsShell]).
+Future<void> openTripFromList(WidgetTester tester, String title) async {
+  expect(find.text('Your trips'), findsOneWidget);
+  final finder = find.text(title);
+  await tester.scrollUntilVisible(
+    finder,
+    500,
+    scrollable: _scrollableFor(finder),
+  );
+  await tester.tap(finder);
+  await tester.pump(const Duration(seconds: 2));
+  await tester.pump();
+  expect(find.text('Visits: 1'), findsOneWidget);
+}
+
+/// Scrolls until [finder] is visible, then taps it.
+Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    500,
+    scrollable: _scrollableFor(finder),
+  );
+  await tester.tap(finder);
+  await tester.pump();
 }
 
 /// The [OrbitalRouterDelegate] of the app pumped by [testApp].
 OrbitalRouterDelegate testDelegate(WidgetTester tester) {
   final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
   return (app.routerConfig! as OrbitalRouter).routerDelegate;
+}
+
+/// Retention keys for trip detail page scopes on the Trips branch (index 0).
+Set<String> retainedTripsPageScopeKeys(AppShellController shellController) {
+  final shell = shellController.currentShell;
+  if (shell == null) {
+    return {};
+  }
+  // Branch retention lives on OrbitalShellController.branchEngines, not the host
+  // delegate from [testDelegate].
+  final dynamic controller = shell;
+  final dynamic engine = controller.branchEngines[0];
+  if (engine == null) {
+    return {};
+  }
+  final dynamic snapshot = engine.debugSnapshot();
+  final scopes = snapshot.retainedPageScopes as List;
+  return {for (final scope in scopes) scope.scopeKey as String};
+}
+
+/// Clears animation performance mode after tests that enable transitions.
+Future<void> restoreTestAnimationMode(WidgetTester tester) async {
+  await tester.pumpWidget(
+    const MediaQuery(
+      data: MediaQueryData(disableAnimations: true),
+      child: SizedBox.shrink(),
+    ),
+  );
+  await tester.pump();
 }
 
 /// Pumps a few 100ms frames: enough for the router to resolve the initial

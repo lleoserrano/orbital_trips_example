@@ -25,19 +25,17 @@ final class AppRouter {
   static OrbitalScopeFactory get tripsOrbitalScopeFactory =>
       auditingScopeFactory;
 
+  /// Trip detail pages use persistent scopes; cap retained page scopes at 3
+  /// (R35) while keeping module scopes generous for explore filters (R33).
+  static const retentionPolicy = OrbitalRetentionPolicy(
+    maxModuleScopes: 64,
+    maxPageScopes: 3,
+  );
+
   /// App id shown in the DevTools Orbital tab (matches [configureOrbitalDevtools]).
   static const devtoolsAppId = 'Orbital Trips';
 
-  /// Exercises [OrbitalRetentionPolicy] with custom values (the default is
-  /// 32/32): the app retains up to 64 persistent module and page scopes.
-  static const retentionPolicy = OrbitalRetentionPolicy(
-    maxModuleScopes: 64,
-    maxPageScopes: 64,
-  );
-
-  /// Global async navigation builder: fallback for any async route without
-  /// its own builder. Exercises the [OrbitalRoutingConfig] level of the
-  /// router.
+  /// Global async navigation builder:
   static Widget globalAsyncNavigationBuilder(
     BuildContext context,
     OrbitalAsyncNavigationState state,

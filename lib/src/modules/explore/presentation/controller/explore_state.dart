@@ -13,9 +13,10 @@ final class ExploreLoading extends ExploreState {
 }
 
 final class ExploreSuccess extends ExploreState {
-  const ExploreSuccess(this.data);
+  const ExploreSuccess(this.data, {this.activeTags = const []});
 
   final Explore data;
+  final List<String> activeTags;
 }
 
 final class ExploreError extends ExploreState {

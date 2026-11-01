@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:orbital_trips_example/src/application/widgets/skeletons/skeleton_profile.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
 import 'package:orbital_trips_example/src/modules/lab/lab_module.dart';
@@ -34,10 +35,11 @@ void main() {
       ),
     );
     await pumpRouteSettled(tester);
-    expect(find.bySemanticsLabel('Loading your profile'), findsOneWidget);
+    expect(find.byType(SkeletonProfile), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text('Avery Voyager'), findsOneWidget);
+    expect(find.text('Premium perks: not enrolled'), findsOneWidget);
   });
 
   testWidgets('shows the fictitious traveler with lab and sign-out actions', (
@@ -77,6 +79,7 @@ void main() {
       find.textContaining("We couldn't load your profile"),
       findsOneWidget,
     );
+    expect(find.text('Premium perks: not enrolled'), findsOneWidget);
 
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:orbital_trips_example/src/application/widgets/skeletons/skeleton_trip_list.dart';
 import 'package:orbital_trips_example/src/modules/trips/trips_module.dart';
 
 import '../../../helpers/test_router.dart';
@@ -12,7 +13,7 @@ void main() {
     );
     // The fake fetch takes 2s, so the loader is still up.
     await pumpRouteSettled(tester);
-    expect(find.bySemanticsLabel('Loading your trips'), findsOneWidget);
+    expect(find.byType(SkeletonTripList), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();

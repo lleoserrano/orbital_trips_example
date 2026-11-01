@@ -40,6 +40,10 @@ class _BookingsPageState extends State<_BookingsPage> {
               scrollController:
                   BottomNavigationReselect.bookingsScrollController,
               actions: [
+                if (controller.linkedTripTitle != null)
+                  Text('Linked trip: ${controller.linkedTripTitle}'),
+                if (controller.linkedTripTitle != null)
+                  const SizedBox(height: 8),
                 for (final ticket in data.tickets)
                   ListTile(
                     contentPadding: EdgeInsets.zero,

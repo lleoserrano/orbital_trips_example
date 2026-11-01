@@ -2,6 +2,7 @@ import 'package:orbital/orbital.dart';
 
 import '../../application/auth/auth_session_controller.dart';
 import '../../application/rest/rest_client.dart';
+import '../../application/shell/shell_peer_controllers.dart';
 import 'bookings_ticket_middleware.dart';
 import 'data/repositories/bookings_repository_impl.dart';
 import 'domain/repositories/bookings_repository.dart';
@@ -38,9 +39,13 @@ final bookingsModule = OrbitalModule(
     OrbitalPageRoute(
       path: '/',
       bindings: [
-        OrbitalBinding.singleton<BookingsController>(
-          (i) => BookingsController(useCase: i.get<BookingsUseCase>()),
-        ),
+        OrbitalBinding.singleton<BookingsController>((i) {
+          final controller = BookingsController(
+            useCase: i.get<BookingsUseCase>(),
+          );
+          i.get<ShellPeerControllers>().registerBookings(controller);
+          return controller;
+        }),
       ],
       builder: bookingsBuild,
     ),

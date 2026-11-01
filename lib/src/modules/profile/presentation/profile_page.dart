@@ -6,8 +6,9 @@ import '../../../application/auth/app_shell_controller.dart';
 import '../../../application/auth/auth_session_controller.dart';
 import '../../../application/widgets/bottom_navigation_reselect.dart';
 import '../../../application/widgets/error_retry_view.dart';
-import '../../../application/widgets/loading_view.dart';
 import '../../../application/widgets/tab_placeholder_view.dart';
+import '../../../application/widgets/skeletons/skeleton_profile.dart';
+import 'package:orbital_trips_example/src/modules/profile/domain/entities/premium_perks.dart';
 import 'controller/profile_controller.dart';
 
 Widget profileBuild(BuildContext context, OrbitalRouteContext routeContext) {
@@ -47,6 +48,7 @@ class _ProfilePageState extends State<_ProfilePage> {
   Widget build(BuildContext context) {
     final controller = context.getOrbital<ProfileController>();
     final shell = OrbitalShellContext.maybeOf(context);
+    final perks = context.orbitalScope.getOrNull<PremiumPerks>();
 
     return PrimaryScrollController(
       controller: BottomNavigationReselect.profileScrollController,
@@ -54,9 +56,7 @@ class _ProfilePageState extends State<_ProfilePage> {
         appBar: AppBar(title: const Text('Profile')),
         body: controller.watch(
           (state) => switch (state) {
-            ProfileLoading() || ProfileInitial() => const LoadingView(
-              label: 'Loading your profile',
-            ),
+            ProfileLoading() || ProfileInitial() => const SkeletonProfile(),
             ProfileSuccess(:final data) => TabPlaceholderView(
               icon: Icons.person_outline_rounded,
               headline: data.name,
@@ -74,6 +74,12 @@ class _ProfilePageState extends State<_ProfilePage> {
                   ),
                   const SizedBox(height: 12),
                 ],
+                Text(
+                  perks == null
+                      ? 'Premium perks: not enrolled'
+                      : 'Premium perks: ${perks.loungeAccessLabel}',
+                ),
+                const SizedBox(height: 12),
                 if (kDebugMode) ...[
                   OutlinedButton.icon(
                     onPressed: () => context.pushNamed('/lab'),
@@ -89,11 +95,25 @@ class _ProfilePageState extends State<_ProfilePage> {
                 ),
               ],
             ),
-            ProfileError() => ErrorRetryView(
-              message:
-                  'We couldn\'t load your profile. Check your connection '
-                  'and try again.',
-              onRetry: controller.load,
+            ProfileError() => Column(
+              children: [
+                Expanded(
+                  child: ErrorRetryView(
+                    message:
+                        'We couldn\'t load your profile. Check your connection '
+                        'and try again.',
+                    onRetry: controller.load,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    perks == null
+                        ? 'Premium perks: not enrolled'
+                        : 'Premium perks: ${perks.loungeAccessLabel}',
+                  ),
+                ),
+              ],
             ),
           },
         ),

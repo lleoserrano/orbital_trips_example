@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
+import 'package:orbital_trips_example/src/modules/trips/domain/entities/itinerary_day.dart';
+import 'package:orbital_trips_example/src/modules/trips/domain/entities/trip_detail.dart';
 import 'package:orbital_trips_example/src/modules/trips/domain/entities/trips.dart';
 import 'package:orbital_trips_example/src/modules/trips/domain/repositories/trips_repository.dart';
 import 'package:orbital_trips_example/src/modules/trips/domain/usecases/trips_usecase.dart';
-import 'package:orbital_trips_example/src/modules/trips/presentation/controller/trips_controller.dart';
+import 'package:orbital_trips_example/src/modules/trips/presentation/controller/trips_list_controller.dart';
 import 'package:orbital_trips_example/src/modules/trips/presentation/trips_page.dart';
 
 import '../../../helpers/orbital_scope_harness.dart';
 
-/// A [TripsRepository] that answers from memory and throws while
-/// [failures] is positive, so tests control what the page receives.
 class _FakeTripsRepository implements TripsRepository {
   _FakeTripsRepository(this.trips, {this.failures = 0});
 
@@ -27,6 +27,31 @@ class _FakeTripsRepository implements TripsRepository {
     }
     return trips;
   }
+
+  @override
+  Future<List<TripSummary>> fetchAll({bool force = false}) async {
+    calls++;
+    if (failures > 0) {
+      failures--;
+      throw StateError('fake outage');
+    }
+    return [
+      TripSummary(
+        id: trips.id,
+        title: trips.name,
+        dateLabel: 'Sample',
+        legCodes: trips.legCodes,
+      ),
+    ];
+  }
+
+  @override
+  Future<TripDetail> fetchTripDetail(String tripId) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<ItineraryDay> fetchItineraryDay(String tripId, int dayIndex) async =>
+      throw UnimplementedError();
 }
 
 const _lunarWeek = Trips(
@@ -35,13 +60,11 @@ const _lunarWeek = Trips(
   legCodes: ['LGW-1', 'LGW-2'],
 );
 
-/// Builds a root scope wiring the real controller and use case on top of
-/// [repository], mirroring the bindings of `tripsModule`.
 Future<OrbitalScope> _scopeWith(TripsRepository repository) {
   return createTestOrbitalScope(
     bindings: [
-      OrbitalBinding.singleton<TripsController>(
-        (i) => TripsController(useCase: i.get<TripsUseCase>()),
+      OrbitalBinding.singleton<TripsListController>(
+        (i) => TripsListController(useCase: i.get<TripsUseCase>()),
       ),
       OrbitalBinding.lazySingleton<TripsUseCase>(
         (i) => TripsUseCase(repository: i.get<TripsRepository>()),
@@ -65,10 +88,10 @@ void main() {
       addTearDown(scope.dispose);
 
       await pumpWithOrbitalScope(tester, scope: scope, child: _tripsPage());
+      await tester.pumpAndSettle();
 
       expect(find.text('Lunar Gateway Week'), findsOneWidget);
-      // The default fixture never reaches the page: data comes from the fake.
-      expect(find.text('Your trips'), findsNothing);
+      expect(find.text('Your trips'), findsOneWidget);
       expect(repository.calls, 1);
     });
 
@@ -79,6 +102,7 @@ void main() {
       addTearDown(scope.dispose);
 
       await pumpWithOrbitalScope(tester, scope: scope, child: _tripsPage());
+      await tester.pumpAndSettle();
 
       expect(
         find.textContaining("We couldn't load your trips"),

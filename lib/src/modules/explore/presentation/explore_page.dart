@@ -3,42 +3,119 @@ import 'package:orbital/orbital.dart';
 
 import '../../../application/widgets/bottom_navigation_reselect.dart';
 import '../../../application/widgets/error_retry_view.dart';
-import '../../../application/widgets/loading_view.dart';
-import '../../../application/widgets/tab_placeholder_view.dart';
+import '../../../application/widgets/skeletons/skeleton_explore.dart';
+import 'package:orbital_trips_example/src/modules/explore/domain/services/weather_service.dart';
 import 'controller/explore_controller.dart';
 
+Widget exploreAboutBuild(
+  BuildContext context,
+  OrbitalRouteContext routeContext,
+) {
+  return Scaffold(
+    appBar: AppBar(title: const Text('About Explore')),
+    body: const Padding(
+      padding: EdgeInsets.all(16),
+      child: Text(
+        'Explore uses fictitious destinations only. This page has no DI scope (R03).',
+      ),
+    ),
+  );
+}
+
+Widget exploreDestinationBuild(
+  BuildContext context,
+  OrbitalRouteContext routeContext,
+) {
+  final id = routeContext.pathParams['destinationId']!;
+  final showMap = routeContext.fragment == 'map';
+  return Scaffold(
+    appBar: AppBar(title: Text('Destination $id')),
+    body: ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text('Destination id: $id'),
+        if (showMap) const Text('Map anchor (#map) is active.'),
+      ],
+    ),
+  );
+}
+
 Widget exploreBuild(BuildContext context, OrbitalRouteContext routeContext) {
-  return const _ExplorePage();
+  return _ExplorePage(routeContext: routeContext);
 }
 
 class _ExplorePage extends StatefulWidget {
-  const _ExplorePage();
+  const _ExplorePage({required this.routeContext});
+
+  final OrbitalRouteContext routeContext;
 
   @override
   State<_ExplorePage> createState() => _ExplorePageState();
 }
 
 class _ExplorePageState extends State<_ExplorePage> {
+  var _tagsApplied = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_tagsApplied) {
+      return;
+    }
+    _tagsApplied = true;
+    final tags = widget.routeContext.queryParametersAll['tag'] ?? const [];
+    if (tags.isNotEmpty) {
+      context.getOrbital<ExploreController>().applyTags(tags);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = context.getOrbital<ExploreController>();
+    final scope = context.orbitalScope;
+    final weatherReady = scope.isReady<WeatherService>();
 
     return PrimaryScrollController(
       controller: BottomNavigationReselect.exploreScrollController,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Explore')),
+        appBar: AppBar(
+          title: const Text('Explore'),
+          actions: [
+            TextButton(
+              onPressed: () => context.pushNamed('/explore/about'),
+              child: const Text('About'),
+            ),
+          ],
+        ),
         body: controller.watch(
           (state) => switch (state) {
-            ExploreLoading() || ExploreInitial() => const LoadingView(
-              label: 'Loading destinations',
-            ),
-            ExploreSuccess(:final data) => TabPlaceholderView(
-              icon: Icons.explore_outlined,
-              headline: data.name,
-              message:
-                  'Browse sample destinations by theme, check the weather and save places to a trip.',
-              scrollController:
-                  BottomNavigationReselect.exploreScrollController,
+            ExploreLoading() || ExploreInitial() => const SkeletonExplore(),
+            ExploreSuccess(:final data, :final activeTags) => ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(data.name, style: Theme.of(context).textTheme.titleMedium),
+                if (activeTags.isNotEmpty)
+                  Text('Filters: ${activeTags.join(', ')}'),
+                if (weatherReady)
+                  FutureBuilder<String>(
+                    future: scope.getAsync<WeatherService>().then(
+                      (s) => s.summaryFor('dest-nva'),
+                    ),
+                    builder: (context, snapshot) {
+                      return Text(snapshot.data ?? 'Weather loading…');
+                    },
+                  )
+                else
+                  const Text('Weather warms up…'),
+                const SizedBox(height: 12),
+                for (final destination in data.destinations)
+                  ListTile(
+                    title: Text(destination.displayName),
+                    subtitle: Text(destination.region),
+                    onTap: () =>
+                        context.pushNamed('/explore/${destination.id}#map'),
+                  ),
+              ],
             ),
             ExploreError() => ErrorRetryView(
               message:

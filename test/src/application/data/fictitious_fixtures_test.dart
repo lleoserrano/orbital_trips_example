@@ -16,6 +16,18 @@ void main() {
       final bookings = FictitiousFixtures.bookingsSummary();
       expect(bookings.tickets, isNotEmpty);
       expect(bookings.tickets.every((t) => t.id.startsWith('TK-')), isTrue);
+
+      final fallback = FictitiousFixtures.tripDetail('unknown-trip');
+      expect(fallback.id, isNotEmpty);
+
+      final coastalDay = FictitiousFixtures.itineraryDay('trip-coastal-a', 2);
+      expect(coastalDay.title, 'Day 2 plan');
+
+      expect(FictitiousFixtures.ticketById('missing'), isNull);
+      expect(
+        FictitiousFixtures.ticketById('TK-LIS-NVA-0312')!.id,
+        'TK-LIS-NVA-0312',
+      );
     },
   );
 }
