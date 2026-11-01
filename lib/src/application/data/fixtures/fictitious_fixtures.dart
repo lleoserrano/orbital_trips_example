@@ -98,7 +98,9 @@ abstract final class FictitiousFixtures {
       dateLabel: summary.dateLabel,
       budgetEurCents: summary.id == 'lis-tyo-2027' ? 248000 : 120000,
       budgetJpyCents: summary.id == 'lis-tyo-2027' ? 4120000 : 900000,
-      flightNumber: summary.id == 'lis-tyo-2027' ? 'TP1234' : 'OR9001',
+      flightNumber: summary.id == 'lis-tyo-2027'
+          ? 'Orbitair 1234'
+          : 'Orbitair 9001',
       dayCount: summary.id == 'lis-tyo-2027' ? 9 : 5,
     );
   }
@@ -111,7 +113,7 @@ abstract final class FictitiousFixtures {
         'Arrival day',
         'Shinjuku stroll',
         'Shibuya + Harajuku',
-        'TeamLab day',
+        'Lumen Garden day',
         'Kyoto sample',
         'Osaka food crawl',
         'Free day',

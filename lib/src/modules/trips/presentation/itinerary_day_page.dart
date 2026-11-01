@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:orbital/orbital.dart';
 
 import '../../../application/widgets/skeletons/skeleton_itinerary_day.dart';
+import '../domain/entities/trips_usecase_marker.dart';
 import 'controller/itinerary_day_controller.dart';
 
 Widget itineraryDayBuild(
@@ -74,11 +75,4 @@ class _ItineraryDayPageState extends State<ItineraryDayPage> {
       ),
     );
   }
-}
-
-/// Marker binding from the trips module scope (I02 hierarchical lookup).
-class TripsUseCaseMarker {
-  const TripsUseCaseMarker({required this.moduleLabel});
-
-  final String moduleLabel;
 }

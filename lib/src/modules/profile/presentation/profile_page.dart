@@ -8,7 +8,7 @@ import '../../../application/widgets/bottom_navigation_reselect.dart';
 import '../../../application/widgets/error_retry_view.dart';
 import '../../../application/widgets/tab_placeholder_view.dart';
 import '../../../application/widgets/skeletons/skeleton_profile.dart';
-import 'package:orbital_trips_example/src/modules/profile/domain/entities/premium_perks.dart';
+import '../domain/entities/premium_perks.dart';
 import 'controller/profile_controller.dart';
 
 Widget profileBuild(BuildContext context, OrbitalRouteContext routeContext) {

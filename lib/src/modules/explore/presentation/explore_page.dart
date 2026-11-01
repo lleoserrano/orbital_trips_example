@@ -4,7 +4,7 @@ import 'package:orbital/orbital.dart';
 import '../../../application/widgets/bottom_navigation_reselect.dart';
 import '../../../application/widgets/error_retry_view.dart';
 import '../../../application/widgets/skeletons/skeleton_explore.dart';
-import 'package:orbital_trips_example/src/modules/explore/domain/services/weather_service.dart';
+import '../domain/services/weather_service.dart';
 import 'controller/explore_controller.dart';
 
 Widget exploreAboutBuild(

@@ -4,7 +4,7 @@ import 'package:orbital_trips_example/src/modules/trips/domain/entities/itinerar
 import 'package:orbital_trips_example/src/modules/trips/domain/entities/trip_detail.dart';
 import 'package:orbital_trips_example/src/modules/trips/domain/entities/trips.dart';
 import 'package:orbital_trips_example/src/modules/trips/domain/repositories/trips_repository.dart';
-import 'package:orbital_trips_example/src/modules/trips/domain/services/flight_watcher.dart';
+import 'package:orbital_trips_example/src/modules/trips/domain/services/trip_currency_formatter.dart';
 import 'package:orbital_trips_example/src/modules/trips/domain/usecases/trips_usecase.dart';
 import 'package:orbital_trips_example/src/modules/trips/presentation/controller/trip_detail_controller.dart';
 import 'package:orbital_trips_example/src/modules/trips/presentation/trip_detail_page.dart';

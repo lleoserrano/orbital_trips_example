@@ -30,4 +30,11 @@ void main() {
       );
     },
   );
+
+  test('trip flights use the fictitious Orbitair designator', () {
+    for (final summary in FictitiousFixtures.tripSummaries) {
+      final detail = FictitiousFixtures.tripDetail(summary.id);
+      expect(detail.flightNumber, matches(RegExp(r'^Orbitair \d{4}$')));
+    }
+  });
 }

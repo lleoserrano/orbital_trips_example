@@ -4,6 +4,7 @@ import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/modules/trips/domain/entities/itinerary_day.dart';
 import 'package:orbital_trips_example/src/modules/trips/domain/entities/trip_detail.dart';
 import 'package:orbital_trips_example/src/modules/trips/domain/entities/trips.dart';
+import 'package:orbital_trips_example/src/modules/trips/domain/entities/trips_usecase_marker.dart';
 import 'package:orbital_trips_example/src/modules/trips/domain/repositories/trips_repository.dart';
 import 'package:orbital_trips_example/src/modules/trips/domain/usecases/trips_usecase.dart';
 import 'package:orbital_trips_example/src/modules/trips/presentation/controller/itinerary_day_controller.dart';

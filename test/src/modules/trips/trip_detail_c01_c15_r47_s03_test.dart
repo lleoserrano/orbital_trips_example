@@ -35,10 +35,10 @@ void main() {
     tester,
   ) async {
     await pumpSignedInTripDetail(tester);
-    await tapVisible(tester, find.text('Follow flight TP1234'));
-    expect(find.textContaining('Following TP1234'), findsOneWidget);
-    await tapVisible(tester, find.text('Follow flight TP1234'));
-    expect(find.text('Already following TP1234'), findsOneWidget);
+    await tapVisible(tester, find.text('Follow flight Orbitair 1234'));
+    expect(find.textContaining('Following Orbitair 1234'), findsOneWidget);
+    await tapVisible(tester, find.text('Follow flight Orbitair 1234'));
+    expect(find.text('Already following Orbitair 1234'), findsOneWidget);
   });
 
   testWidgets('R47 View bookings switches to Bookings branch', (tester) async {

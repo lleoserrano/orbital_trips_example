@@ -56,7 +56,7 @@ class _FakeTripsRepository implements TripsRepository {
 
 const _lunarWeek = Trips(
   id: 'trip-001',
-  name: 'Lunar Gateway Week',
+  name: 'Crater Rim Week',
   legCodes: ['LGW-1', 'LGW-2'],
 );
 
@@ -90,7 +90,7 @@ void main() {
       await pumpWithOrbitalScope(tester, scope: scope, child: _tripsPage());
       await tester.pumpAndSettle();
 
-      expect(find.text('Lunar Gateway Week'), findsOneWidget);
+      expect(find.text('Crater Rim Week'), findsOneWidget);
       expect(find.text('Your trips'), findsOneWidget);
       expect(repository.calls, 1);
     });
@@ -108,12 +108,12 @@ void main() {
         find.textContaining("We couldn't load your trips"),
         findsOneWidget,
       );
-      expect(find.text('Lunar Gateway Week'), findsNothing);
+      expect(find.text('Crater Rim Week'), findsNothing);
 
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Lunar Gateway Week'), findsOneWidget);
+      expect(find.text('Crater Rim Week'), findsOneWidget);
       expect(repository.calls, 2);
     });
   });

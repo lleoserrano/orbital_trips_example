@@ -35,7 +35,9 @@ final class AppRouter {
   /// App id shown in the DevTools Orbital tab (matches [configureOrbitalDevtools]).
   static const devtoolsAppId = 'Orbital Trips';
 
-  /// Global async navigation builder:
+  /// Global async navigation builder: the fallback loading surface for any
+  /// async route that has no `asyncNavigationBuilder` of its own (wired at
+  /// the [OrbitalRoutingConfig] level).
   static Widget globalAsyncNavigationBuilder(
     BuildContext context,
     OrbitalAsyncNavigationState state,

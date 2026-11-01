@@ -2,8 +2,8 @@ import 'package:orbital/orbital.dart';
 
 import '../../application/rest/rest_client.dart';
 import 'data/repositories/trips_repository_impl.dart';
+import 'domain/entities/trips_usecase_marker.dart';
 import 'domain/repositories/trips_repository.dart';
-import 'domain/services/flight_watcher.dart';
 import 'domain/services/trip_currency_formatter.dart';
 import 'domain/usecases/trips_usecase.dart';
 import 'presentation/controller/itinerary_day_controller.dart';

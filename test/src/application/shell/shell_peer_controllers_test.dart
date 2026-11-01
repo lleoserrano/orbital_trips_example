@@ -22,7 +22,7 @@ void main() {
   });
 
   test('C13 FlightWatcher follow toggles state', () {
-    final watcher = FlightWatcher(flightNumber: 'TP1234');
+    final watcher = FlightWatcher(flightNumber: 'Orbitair 1234');
     watcher.follow();
     expect(watcher.following, isTrue);
   });
