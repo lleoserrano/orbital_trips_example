@@ -14,6 +14,21 @@ int _activeTab(WidgetTester tester) => tester
     .widget<TripsFloatingNavBar>(find.byType(TripsFloatingNavBar))
     .activeIndex;
 
+/// The pages of the branch [Navigator] that shows [text], bottom first.
+List<Page<Object?>> _branchPages(WidgetTester tester, String text) => tester
+    .widget<Navigator>(
+      find
+          .ancestor(of: find.text(text), matching: find.byType(Navigator))
+          .first,
+    )
+    .pages;
+
+/// The live [ScaffoldState] of the page that shows [text].
+ScaffoldState _scaffoldOf(WidgetTester tester, String text) =>
+    tester.state<ScaffoldState>(
+      find.ancestor(of: find.text(text), matching: find.byType(Scaffold)).first,
+    );
+
 void main() {
   late AppShellController shellController;
   late FlakyRestClient restClient;
@@ -160,13 +175,19 @@ void main() {
     expect(find.byType(MaterialBanner), findsNothing);
   });
 
-  testWidgets('each tab keeps its own stack across tab switches (R48)', (
+  testWidgets('each tab keeps its own stack across tab switches, and Back '
+      'on a ticket opened from the list pops back to that same list (R48)', (
     tester,
   ) async {
     await pumpShell(tester);
 
     await tester.tap(find.byTooltip('Bookings'));
     await tester.pumpAndSettle();
+    final listScaffold = _scaffoldOf(tester, 'Your bookings');
+    final listStack = _branchPages(tester, 'Your bookings');
+    expect(listStack, hasLength(1));
+    final listPage = listStack.single;
+    final callsBefore = restClient.calls;
     await tester.tap(find.text('Harbor hop'));
     await tester.pumpAndSettle();
     expect(find.text('LIS → NVA'), findsOneWidget);
@@ -183,11 +204,23 @@ void main() {
     await tester.tap(find.byTooltip('Bookings'));
     await tester.pumpAndSettle();
     expect(find.text('Ticket TK-LIS-NVA-0312'), findsOneWidget);
+    final stackWithTicket = _branchPages(tester, 'Ticket TK-LIS-NVA-0312');
+    expect(stackWithTicket, hasLength(2));
+    expect(stackWithTicket.first.key, listPage.key);
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('Ticket TK-LIS-NVA-0312'), findsNothing);
     expect(find.text('Your bookings'), findsOneWidget);
     expect(_activeTab(tester), 2);
+
+    // A pop, not a replace: the list below the ticket is revealed as it was
+    // (same page, same live State), and nothing fetched it again.
+    expect(
+      [for (final page in _branchPages(tester, 'Your bookings')) page.key],
+      [listPage.key],
+    );
+    expect(_scaffoldOf(tester, 'Your bookings'), same(listScaffold));
+    expect(restClient.calls, callsBefore);
   });
 }
