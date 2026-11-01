@@ -10,8 +10,10 @@ bookings in the app are sample data.
 Phase **F0** built the scaffold and the shell; phase **F1** (ORB-16) adds the splash with
 async `AppConfig`, the shell features (eager branches, per-branch stacks, `switchError`
 banner, shell sign-out), Bookings `dependsOn` + a sync middleware, and the session
-timeout. Feature work (itineraries, booking wizard, premium area, lab experiments) lands
-in later phases.
+timeout. Phase **F2** (ORB-17) adds the trips list and itinerary stack (persistent trip
+scopes, keyed currency formatters, runtime flight follow), explore filters and deep links,
+profile `getOrNull` perks, bookings listening to the selected trip, loading skeletons, and
+the route/retention behaviours listed in the table below.
 
 ## How to run
 
@@ -78,6 +80,12 @@ renders the router's not-found page ("Lost in transit").
 | **Shell (4 tabs)** | `/app` → `/trips`, `/explore`, `/bookings`, `/profile` | Floating pill nav bar (`TripsFloatingNavBar`); independent stack per tab; all tabs load at sign-in; Profile shows "Tabs created: 4 of 4" | `OrbitalShellRoute(eagerBranches: true)` + `OrbitalShellBranchStack`, `isBranchCreated`, `OrbitalShellContext`, `BottomNavigationReselect` scroll-to-top on reselect, tab `pageFactory` inherited by branches | Switch tabs; re-tap a tab to scroll to top. Test: `test/src/modules/trips/trips_shell_features_test.dart` |
 | **Switch error banner** | any tab | A branch link that a middleware blocks (e.g. `/bookings/TK-NOT-BOOKED`) keeps the current tab and shows a dismissible banner | `OrbitalShellState.switchError` (`OrbitalNavigationBlockedException`) | Test: `test/src/modules/trips/trips_shell_features_test.dart` |
 | **Bookings + tickets** | `/bookings`, `/bookings/:ticketId` | Ticket list; a ticket opens inside the Bookings tab; unknown ticket ids are blocked | Module-level eager `singleton`s with `dependsOn` (`BookingsRepository` → `AuthSessionController`), sync `BookingsTicketMiddleware` after the shell guard | Tests: `test/src/modules/bookings/bookings_module_bindings_test.dart`, `test/src/modules/trips/trips_shell_middleware_order_test.dart` |
+| **Trips list (F2)** | `/trips`, `/trips/new` | Sorted fictitious trips, skeleton while loading, toolbar refresh, FAB to new trip | `TripsListController` + `StateMixin` (S01/S02/S03), `TripsRepository` `lazySingleton` (C02), `SkeletonTripList` | Tests: `test/src/modules/trips/trips_page_test.dart`, `trips_list_controller_s01_s02_test.dart`, `trips_repository_c02_test.dart`, `skeleton_overflow_landscape_test.dart` |
+| **Trip detail (F2)** | `/trips/:tripId` | Eager `TripDetailController`, keyed EUR/JPY budgets, follow flight, view bookings, day tiles | Persistent page scope `trip:<id>` (C01), keyed `TripCurrencyFormatter` (C08), runtime `FlightWatcher` (C13/C15), `OrbitalShellContext` (R47), `maxPageScopes: 3` (R35) | Tests: `trip_detail_c01_c15_r47_s03_test.dart`, `trip_detail_controller_c01_test.dart`, `follow_flight_c13_test.dart`, `trips_routes_r07_r34_r35_r37_r50_test.dart` (includes `F2 day stack survives explore tab switch`, strengthened R35/R50/R37) |
+| **Itinerary day (F2)** | `/trips/:tripId/days/:dayIndex` | Day activities + Explore shortcut | Hierarchical module lookup `TripsUseCaseMarker` (I02), child route under trips module (R34) | Tests: `itinerary_day_i02_test.dart` |
+| **Explore filters (F2)** | `/explore`, `/explore/:id`, `/explore/about` | Tag filters from query, map fragment, persistent module scope | `persistentScope` on explore module (R33), query + fragment (R08), scope-less about (R03), `WeatherService` + `isReady` (C12) | Tests: `explore_r03_r08_r33_test.dart`, `explore_weather_c12_test.dart` |
+| **Profile perks (F2)** | `/profile` | Premium line via optional binding | `getOrNull<PremiumPerks>()` (C12) | Tests: `profile_premium_c12_test.dart`, `premium_perks_c12_test.dart` |
+| **Bookings ↔ trips (F2)** | Bookings tab | Linked trip title follows selection | `BookingsController.listen(..., fireImmediately: true)` (S04) | Test: `bookings_listen_s04_test.dart` |
 | **Sign-out** | Profile tab | Closes the session, disposes the branches, returns to `/auth` | `OrbitalShellState.disposeBranches()` via `AppShellController` | Profile → Sign out. Tests: `test/src/modules/trips/trips_shell_navigation_test.dart`, `test/src/modules/profile/` |
 | **Session timeout** | app-wide | 2 min idle or 30s backgrounded signs out, disposes the branches, lands on `/auth` with a snackbar; any touch restarts the countdown | `SessionTimeoutController` (root binding + global, `WidgetsBindingObserver`), `Listener` in `MaterialApp.builder` | Tests: `test/src/application/session/`, `test/session_timeout_logout_test.dart`, `test/session_background_timeout_test.dart` |
 | **Not found** | any unknown URI | "Lost in transit" page with "Go back" | `notFoundPageBuilder` (not-found is a result, not an exception) | Navigate to an unknown path. Test: `test/src/application/widgets/not_found_view_test.dart` |
@@ -138,8 +146,8 @@ Everything cross-cutting lives in `lib/src/application/`: `auth` (session, shell
 controller, guard), `bindings`, `config` (`AppConfig` + repository), `data/fixtures`, `logging` (`tripsLogger`,
 `AuditingScopeFactory`), `rest` (fake `RestClient`), `session` (`SessionTimeoutController`,
 `SessionTimeoutState`), `router` (`AppRouter.tripsRouter` via
-`.routingConfig`, `OrbitalRetentionPolicy(64/64)`, global `GlobalAsyncLoadingSurface`),
-`theme` and `widgets` (tab page factory, not-found, friendly/error/loading views,
+`.routingConfig`, `OrbitalRetentionPolicy(64/3)` for trip page scopes (R35), global
+`GlobalAsyncLoadingSurface`), `theme` and `widgets` (tab page factory, not-found, friendly/error/loading views,
 `BottomNavigationReselect`, `FriendlyErrorView`). Global infra singletons are top-level `final`s
 (`authSessionController`, `appShellController`, `sessionTimeoutController`, `tripsLogger`,
 `auditingLogStore`)
@@ -191,6 +199,7 @@ so restore them before committing.
 | Tabs | `test/src/modules/{trips,explore,bookings,profile}/` | Labelled loader, placeholder, friendly error + retry, sign-out, lab entry |
 | Infra | `test/src/application/` | Guard redirect, page factory transitions, not-found fallback, theme brand contract (WCAG AA), `tripsLogger`, `AuditingScopeFactory` (3s dispose timeout), DevTools via `configureOrbitalDevtools`, retention/async router wiring, redirect loop guard, `FriendlyErrorView`, `ErrorRetryView`, `GlobalAsyncLoadingSurface` |
 | Scope harness | `test/helpers/orbital_scope_harness.dart`, used by `test/src/modules/trips/trips_page_scope_harness_test.dart` | `OrbitalScopeProvider` wrapper for widget tests: the Trips page renders data from a fake `TripsRepository` injected through the harness scope, and a failing fake drives the error → "Try again" → success path |
+| **F2 Orbital features** | `test/src/modules/trips/*_{c01,c02,c08,c13,i02,r07,r34,r35,r37,r50,s01,s02}_*.dart`, `trip_detail_c01_c15_r47_s03_test.dart`, `explore/explore_r03_r08_r33_test.dart`, `explore_weather_c12_test.dart`, `profile/profile_premium_c12_test.dart`, `bookings/bookings_listen_s04_test.dart`, `application/shell/shell_peer_controllers_test.dart`, `application/widgets/skeletons/skeleton_overflow_landscape_test.dart` | Each test name includes the feature id it proves (C01, R35, S03, …). See `_logs/f2-report.md` for the full acceptance matrix. |
 
 Shared helpers live in `test/helpers/` (`app_start.dart`, `log_in.dart`,
 `orbital_event_log.dart`, `test_router.dart`, `orbital_scope_harness.dart`,
@@ -270,6 +279,22 @@ Not ported in F1:
 - The text-scale clamp (planned in ORB-20): the bank clamps `textScaler` to 1.1; the
   trips app does not clamp it yet.
 - `LoanSessionTimeoutState`: it does not apply to the trips app (no loan feature).
+
+## Deviations from the reference app (F2)
+
+- **Loading skeletons** live under `lib/src/application/widgets/skeletons/` (ported from the bank with layout fixes). `SkeletonProfile` uses a scrollable, height-aware layout so landscape phones (~844×390) do not overflow (ORB-14); the bank’s fixed-height column overflowed by ~160px.
+- **Shimmer** uses the shared `ShimmerBox` helper; widget tests wrap apps in `MediaQuery(disableAnimations: true)` so `pumpAndSettle` does not hang on infinite shimmer animations.
+- **Trip detail deep links in tests** use `initialUri: '/trips/:id'` and helpers in `test/helpers/test_router.dart` so tiles are on-stage (shell horizontal transitions otherwise push taps off-screen).
+- **Itinerary day “Explore”** is covered with a harness `OrbitalShellContext` fake in `itinerary_day_i02_test.dart` (full-shell taps were unreliable under tab page transitions).
+- **Explore weather** tests register `exploreModule` bindings and a `FlakyRestClient` so the sample weather line resolves without waiting on real network latency.
+- **Retention policy** is `maxPageScopes: 3` for trip detail scopes (bank uses a higher default on some routes); explore keeps `persistentScope` on the module (R33).
+- **Fictitious itineraries** (e.g. Lisbon → Tokyo, flight TP1234) are trips-only; the bank has no matching feature set — structure follows the bank’s module brick either way.
+
+### Pending manual / DevTools checks (F2)
+
+- **R37:** mid-animation pop shows exiting entries in the Router panel (badge on exiting route).
+- **Retention:** open four trip details → DevTools shows `retainedPageScopes = 3`.
+- **Cross-tab flow:** Trips › Lisbon→Tokyo › Day 3 › Explore › Trips returns to Day 3 (branch stack preserved).
 
 ## Known limitations
 
