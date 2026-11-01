@@ -6,7 +6,6 @@ import '../config/app_config_repository.dart';
 import '../config/app_config_repository_impl.dart';
 import '../rest/rest_client.dart';
 import '../session/session_timeout_controller.dart';
-import '../shell/shell_peer_controllers.dart';
 
 /// Bindings available to every module in the app.
 final List<OrbitalBinding> appBindings = [
@@ -16,7 +15,6 @@ final List<OrbitalBinding> appBindings = [
   OrbitalBinding.singleton<SessionTimeoutController>(
     (i) => sessionTimeoutController,
   ),
-  OrbitalBinding.singleton<ShellPeerControllers>((i) => shellPeerControllers),
   OrbitalBinding.lazySingleton<AppConfigRepository>(
     (i) => AppConfigRepositoryImpl(restClient: i.get<RestClient>()),
   ),

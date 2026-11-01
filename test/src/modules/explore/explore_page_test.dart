@@ -26,6 +26,8 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
+    // Let the weather request (C12) finish so no timer outlives the test.
+    await tester.pump(const Duration(seconds: 2));
     await tester.tap(find.text('About'));
     await tester.pumpAndSettle();
     expect(find.textContaining('no DI scope'), findsOneWidget);
@@ -51,6 +53,7 @@ void main() {
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('Find your next stop'), findsOneWidget);
-    expect(restClient.calls, 2);
+    // Two destination fetches plus the single weather request (C12).
+    expect(restClient.calls, 3);
   });
 }

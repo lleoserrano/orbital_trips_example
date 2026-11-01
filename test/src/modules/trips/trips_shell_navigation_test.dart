@@ -87,7 +87,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_liveBranchScopes(log), unorderedEquals(_allBranchScopes));
-    expect(restClient.calls, 4);
+    // One fetch per tab plus Explore's weather request (C12).
+    expect(restClient.calls, 5);
 
     await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
@@ -117,7 +118,7 @@ void main() {
     // for the next traveler.
     await logIn(tester);
     expect(find.text('Your trips'), findsOneWidget);
-    expect(restClient.calls, 4 + 1 + 4);
+    expect(restClient.calls, 5 + 1 + 5);
     expect(_liveBranchScopes(log), unorderedEquals(_allBranchScopes));
   });
 }

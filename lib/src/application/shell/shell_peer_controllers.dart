@@ -5,6 +5,9 @@ import '../../modules/bookings/presentation/controller/bookings_controller.dart'
 import '../../modules/trips/presentation/controller/trips_list_controller.dart';
 
 /// Wires cross-tab listeners after eager shell branches mount (S04).
+///
+/// Bound in `tripsShellModule`, so each signed-in shell gets a fresh
+/// instance (see the binding there).
 final class ShellPeerControllers {
   TripsListController? tripsList;
   BookingsController? bookings;
@@ -40,5 +43,3 @@ final class ShellPeerControllers {
     _wired = false;
   }
 }
-
-final shellPeerControllers = ShellPeerControllers();

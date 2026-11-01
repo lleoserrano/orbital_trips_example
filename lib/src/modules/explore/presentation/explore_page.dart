@@ -55,6 +55,7 @@ class _ExplorePage extends StatefulWidget {
 
 class _ExplorePageState extends State<_ExplorePage> {
   var _tagsApplied = false;
+  late final Future<String> _weatherSummary;
 
   @override
   void didChangeDependencies() {
@@ -63,6 +64,15 @@ class _ExplorePageState extends State<_ExplorePage> {
       return;
     }
     _tagsApplied = true;
+    // C12: isReady<WeatherService>() only reports readiness, it never starts
+    // the async binding. Resolve it once here, then rebuild so the warm-up
+    // line gives way to the summary.
+    _weatherSummary = context.orbitalScope.getAsync<WeatherService>().then((
+      service,
+    ) {
+      if (mounted) setState(() {});
+      return service.summaryFor('dest-nva');
+    });
     final tags = widget.routeContext.queryParametersAll['tag'] ?? const [];
     if (tags.isNotEmpty) {
       context.getOrbital<ExploreController>().applyTags(tags);
@@ -98,9 +108,7 @@ class _ExplorePageState extends State<_ExplorePage> {
                   Text('Filters: ${activeTags.join(', ')}'),
                 if (weatherReady)
                   FutureBuilder<String>(
-                    future: scope.getAsync<WeatherService>().then(
-                      (s) => s.summaryFor('dest-nva'),
-                    ),
+                    future: _weatherSummary,
                     builder: (context, snapshot) {
                       return Text(snapshot.data ?? 'Weather loading…');
                     },

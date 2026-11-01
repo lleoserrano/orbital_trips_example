@@ -83,20 +83,20 @@ void main() {
     final shell = await pumpShell(tester);
 
     // Only Trips is on screen, yet all four branches exist and each tab's
-    // controller already ran its fetch.
+    // controller already ran its fetch (plus Explore's weather request, C12).
     expect(_activeTab(tester), 0);
     expect(
       [for (var i = 0; i < 4; i++) shell.isBranchCreated(i)],
       [true, true, true, true],
     );
-    expect(restClient.calls, 4);
+    expect(restClient.calls, 5);
 
     // Profile opens already loaded: no loader, no new request.
     await tester.tap(find.byTooltip('Profile'));
     await tester.pump();
     expect(find.bySemanticsLabel('Loading your profile'), findsNothing);
     expect(find.text('Tabs created: 4 of 4'), findsOneWidget);
-    expect(restClient.calls, 4);
+    expect(restClient.calls, 5);
   });
 
   // Pins CURRENT behaviour of orbital_shell_controller.dart

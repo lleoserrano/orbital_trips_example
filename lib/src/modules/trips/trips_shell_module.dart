@@ -2,6 +2,7 @@
 import 'package:orbital/orbital.dart';
 
 import '../../application/auth/auth_guard_middleware.dart';
+import '../../application/shell/shell_peer_controllers.dart';
 import '../../application/widgets/trips_page_factory.dart';
 import '../bookings/bookings_module.dart';
 import '../explore/explore_module.dart';
@@ -24,6 +25,17 @@ import 'trips_module.dart';
 final tripsShellModule = OrbitalModule(
   path: '/app',
   middlewares: [const AuthGuardMiddleware()],
+  bindings: [
+    // Scoped to the shell, not the root: the peers it wires are the branch
+    // controllers of one signed-in session. Both sign-out paths (Profile and
+    // the session timeout) dispose the branches and leave the shell, like
+    // the bank, so the next sign-in gets a fresh instance instead of one
+    // still holding (and marked wired to) the previous session's
+    // controllers. No reset call has to be kept in sync with each path.
+    OrbitalBinding.singleton<ShellPeerControllers>(
+      (i) => ShellPeerControllers(),
+    ),
+  ],
   routes: [
     OrbitalShellRoute(
       path: '/',
