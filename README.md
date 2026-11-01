@@ -221,26 +221,43 @@ files below 100%, prints the total and exits non-zero below `COVERAGE_MIN` (defa
 
 ## Deviations from the reference app (F1)
 
-- **Sign-in stays at `/auth` (`authModule`).** ORB-16 calls it `/login`; the bank names
-  the module and route `auth`, and bank naming wins.
+The items below were reviewed and accepted as deviations for ORB-16.
+
+- **Sign-in stays at `/auth` (`authModule`)**, matching the bank's module and route name.
+  `/auth` accepts `?redirectTo` and returns there after sign-in. The bank does not
+  validate `redirectTo`, so neither does this app (no allow-list). Covered by
+  `test/src/modules/trips/trips_shell_middleware_order_test.dart` (R17) and
+  `test/auth_redirect_after_login_test.dart`.
 - **`AppConfig` is bound on the splash route, not in `appBindings`.** A root
   `singletonAsync` holds the router's bootstrap, and Orbital 0.6.0 renders the not-found
   page until the root scope is ready (pinned in
   `test/src/application/router/app_router_retention_async_test.dart`). A route-level
   `singletonAsync` goes through async navigation, so the splash can show its loading
-  view. The bank's splash has no async config at all.
-- **Sign-in and the splash land on `/app`, not on a tab URI.** `eagerBranches` only applies
-  when the shell mounts on its own path; a tab deep link mounts only that branch (pinned in
-  `trips_shell_features_test.dart`).
-- **Tab deep links come back through Orbital, not `redirectTo`.** The shell guard sees the
-  shell URI, so `redirectTo=/app`; the router keeps the tab URI as a pending shell
-  navigation and applies it after sign-in. A deep-linked ticket is alone in the Bookings
-  stack, so its Back button replaces it with the list.
-- **The session timeout handler has no UI blocker.** The trips app has no `uiBlocker`;
-  the notice uses a `ScaffoldMessenger` key instead of the bank's `showAppSnackBar`.
-  `LoanSessionTimeoutState` was not ported (no feature needs other thresholds yet).
-- **Bookings uses module-level eager `singleton`s** (the bank's `spacesModule` uses
-  `lazySingleton` + `dependsOn`) so the ordered eager init is observable.
+  view. The bank's splash has no async config. Tracked as Orbital bug ORB-24
+  (target 0.7.0).
+- **Sign-in and the splash land on `/app`, not on a tab URI.** `eagerBranches` only
+  applies when the shell mounts on its own path; a tab deep link mounts only that branch
+  (pinned in `trips_shell_features_test.dart`).
+- **Tab deep links come back through Orbital, not `redirectTo`.** The shell guard sees
+  the shell URI, so `redirectTo=/app`; the router keeps the tab URI as a pending shell
+  navigation and applies it after sign-in.
+- **A deep-linked ticket is alone in the Bookings stack**, so its Back button replaces
+  it with `/bookings`.
+- **Onboarding lives at `/onboarding`** (the bank uses `/landing`).
+- **Bookings uses module-level eager singletons with `dependsOn`** (the bank's
+  `spacesModule` uses `lazySingleton` + `dependsOn`) so the ordered eager init is
+  observable.
+- **The Bookings sync middleware is `BookingsTicketMiddleware`**, named after what it
+  guards: the ticket route.
+- **Session timeout:** 2 minutes idle, 30 seconds in the background; a pointer-down
+  resets the idle timer. On timeout the branches are disposed, the app goes to `/auth`
+  and a snackbar shows through a `ScaffoldMessenger` key.
+
+Not ported in F1:
+
+- The UI blocker (planned in ORB-18).
+- The text-scale clamp (planned in ORB-20).
+- `LoanSessionTimeoutState`: it does not apply to the trips app (no loan feature).
 
 ## Known limitations
 
