@@ -285,12 +285,15 @@ Not ported in F1:
 - **Loading skeletons** live under `lib/src/application/widgets/skeletons/` (ported from the bank with layout fixes). `SkeletonProfile` uses a scrollable, height-aware layout so landscape phones (~844×390) do not overflow (ORB-14); the bank’s fixed-height column overflowed by ~160px.
 - **Shimmer** uses the shared `ShimmerBox` helper; widget tests wrap apps in `MediaQuery(disableAnimations: true)` so `pumpAndSettle` does not hang on infinite shimmer animations.
 - **Trip detail deep links in tests** use `initialUri: '/trips/:id'` and helpers in `test/helpers/test_router.dart` so tiles are on-stage (shell horizontal transitions otherwise push taps off-screen).
-- **Itinerary day “Explore”** is covered with a harness `OrbitalShellContext` fake in `itinerary_day_i02_test.dart` (full-shell taps were unreliable under tab page transitions).
+- **Itinerary day “Explore”** is covered end-to-end by `F2 day stack survives explore tab switch` in `test/src/modules/trips/trips_routes_r07_r34_r35_r37_r50_test.dart` (Day 3 › day-page Explore › Trips tab › still Day 3); the harness `OrbitalShellContext` fake in `itinerary_day_i02_test.dart` is kept for the unit-level branch-switch check.
+- **Auditing scope factory parent identity:** the app’s `AuditingScopeFactory` wrapper (`lib/src/application/logging/auditing_scope_factory.dart`) used to expose the inner container as `parent`, which made Orbital dispose persistent `trip:<id>` page scopes instead of retaining them; child wrappers now point at their wrapper parent. Any custom `OrbitalScopeFactory` wrapper must preserve parent identity.
 - **Explore weather** tests register `exploreModule` bindings and a `FlakyRestClient` so the sample weather line resolves without waiting on real network latency.
 - **Retention policy** is `maxPageScopes: 3` for trip detail scopes (bank uses a higher default on some routes); explore keeps `persistentScope` on the module (R33).
 - **Fictitious itineraries** (e.g. Lisbon → Tokyo, flight TP1234) are trips-only; the bank has no matching feature set — structure follows the bank’s module brick either way.
 
 ### Pending manual / DevTools checks (F2)
+
+Retention (exact keys) and the Day 3 cross-tab flow are now automated in widget tests; the items below are kept for reference, but only the DevTools Router panel visuals and device runs remain manual.
 
 - **R37:** mid-animation pop shows exiting entries in the Router panel (badge on exiting route).
 - **Retention:** open four trip details → DevTools shows `retainedPageScopes = 3`.
