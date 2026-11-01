@@ -2,16 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital_trips_example/src/application/router/app_router.dart';
 
 void main() {
-  test('resolveTripsInitialUri defaults to onboarding', () {
+  test('resolveTripsInitialUri defaults to the splash', () {
     TestWidgetsFlutterBinding.ensureInitialized();
-    expect(AppRouter.resolveTripsInitialUri(), Uri.parse('/onboarding'));
+    expect(AppRouter.resolveTripsInitialUri(), Uri.parse('/splash'));
     expect(
       AppRouter.resolveTripsInitialUri(platformRouteName: '/'),
-      Uri.parse('/onboarding'),
+      Uri.parse('/splash'),
     );
     expect(
       AppRouter.resolveTripsInitialUri(platformRouteName: ''),
-      Uri.parse('/onboarding'),
+      Uri.parse('/splash'),
     );
   });
 

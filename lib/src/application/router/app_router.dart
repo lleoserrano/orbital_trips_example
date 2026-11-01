@@ -4,6 +4,7 @@ import 'package:orbital/orbital.dart';
 import '../../modules/auth/auth_module.dart';
 import '../../modules/lab/lab_module.dart';
 import '../../modules/onboarding/onboarding_module.dart';
+import '../../modules/splash/splash_module.dart';
 import '../../modules/trips/trips_shell_module.dart';
 import '../bindings/app_bindings.dart';
 import '../logging/app_logging.dart';
@@ -44,7 +45,13 @@ final class AppRouter {
 
   static final _routingConfig = ValueNotifier<OrbitalRoutingConfig>(
     OrbitalRoutingConfig(
-      modules: [onboardingModule, authModule, tripsShellModule, labModule],
+      modules: [
+        splashModule,
+        onboardingModule,
+        authModule,
+        tripsShellModule,
+        labModule,
+      ],
       notFoundPageBuilder: (context) => const NotFoundView(),
       // Global page factory: branded transition on every route, a custom
       // OrbitalPageFactory at the routing config level.
@@ -81,16 +88,16 @@ final class AppRouter {
 
   /// Resolves the cold-start URI (testable without building the router).
   ///
-  /// Defaults cold starts to `/onboarding`, but only when the platform hasn't
+  /// Defaults cold starts to `/splash`, but only when the platform hasn't
   /// handed the app a real deep link (e.g. `/bookings`). Passing a hardcoded
-  /// `/onboarding` unconditionally would silently discard any cold-start
-  /// deep link.
+  /// `/splash` unconditionally would silently discard any cold-start deep
+  /// link.
   static Uri resolveTripsInitialUri({String? platformRouteName}) {
     final platformRoute =
         platformRouteName ??
         WidgetsBinding.instance.platformDispatcher.defaultRouteName;
     if (platformRoute.isEmpty || platformRoute == '/') {
-      return Uri.parse('/onboarding');
+      return Uri.parse('/splash');
     }
     return Uri.parse(platformRoute);
   }
