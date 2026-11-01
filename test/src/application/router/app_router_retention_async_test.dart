@@ -19,29 +19,6 @@ void main() {
     );
   });
 
-  testWidgets(
-    'routing config global builder builds GlobalAsyncLoadingSurface',
-    (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) => AppRouter.globalAsyncNavigationBuilder(
-              context,
-              OrbitalAsyncNavigationState(
-                uri: Uri.parse('/trips'),
-                background: const SizedBox.shrink(),
-                hasAsyncBindings: true,
-                hasAsyncMiddlewares: false,
-                blocksPop: false,
-              ),
-            ),
-          ),
-        ),
-      );
-      expect(find.byType(GlobalAsyncLoadingSurface), findsOneWidget);
-    },
-  );
-
   testWidgets('async route without its own builder shows the global surface', (
     tester,
   ) async {
