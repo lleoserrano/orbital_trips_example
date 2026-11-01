@@ -39,6 +39,17 @@ class _BookingsPageState extends State<_BookingsPage> {
                   'Flights, stays and tickets you book will be listed here, ready to open offline.',
               scrollController:
                   BottomNavigationReselect.bookingsScrollController,
+              actions: [
+                for (final ticket in data.tickets)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.airplane_ticket_outlined),
+                    title: Text(ticket.routeLabel),
+                    subtitle: Text('${ticket.fromCode} → ${ticket.toCode}'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.pushNamed('/bookings/${ticket.id}'),
+                  ),
+              ],
             ),
             BookingsError() => ErrorRetryView(
               message:

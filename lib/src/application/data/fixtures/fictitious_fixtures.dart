@@ -87,4 +87,14 @@ abstract final class FictitiousFixtures {
           .toList(growable: false),
     );
   }
+
+  /// The booked ticket with [id], or null when no booking holds it.
+  static Ticket? ticketById(String id) {
+    for (final ticket in bookingsSummary().tickets) {
+      if (ticket.id == id) {
+        return ticket;
+      }
+    }
+    return null;
+  }
 }
