@@ -9,6 +9,7 @@ import 'package:orbital_trips_example/src/modules/explore/domain/repositories/ex
 import 'package:orbital_trips_example/src/modules/explore/domain/usecases/explore_usecase.dart';
 import 'package:orbital_trips_example/src/application/data/fixtures/fictitious_fixtures.dart';
 import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
+import 'package:orbital_trips_example/src/modules/trips/trips_module.dart';
 
 import '../../../helpers/orbital_event_log.dart';
 import '../../../helpers/test_router.dart';
@@ -139,6 +140,39 @@ void main() {
         .element(find.text('Find your next stop'))
         .getOrbital<ExploreController>();
     expect(identical(controllerBefore, controllerAfter), isTrue);
+  });
+
+  testWidgets('R33 leaving the explore module entirely keeps its module '
+      'scope: same ExploreUseCase and tag filters on return', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        modules: [tripsModule, exploreModule],
+        initialUri: '/explore?tag=museum',
+        restClient: FlakyRestClient(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Filters: museum'), findsOneWidget);
+    final useCaseBefore = tester
+        .element(find.text('Find your next stop'))
+        .getOrbital<ExploreUseCase>();
+
+    await testDelegate(tester).pushNamedAndRemoveAll('/trips');
+    await tester.pumpAndSettle();
+    expect(find.text('Your trips'), findsOneWidget);
+    expect(
+      find.text('Find your next stop', skipOffstage: false),
+      findsNothing,
+      reason: 'no explore page may remain on any stack',
+    );
+
+    await testDelegate(tester).pushNamed('/explore');
+    await tester.pumpAndSettle();
+    final useCaseAfter = tester
+        .element(find.text('Find your next stop'))
+        .getOrbital<ExploreUseCase>();
+    expect(useCaseAfter, same(useCaseBefore));
+    expect(find.textContaining('Filters: museum'), findsOneWidget);
   });
 
   testWidgets('R08 explore list opens destination with map fragment', (

@@ -1,0 +1,4 @@
+# The whole suite runs in well under a minute. A test that hangs (a stuck
+# pump, an error handler left overridden) must fail fast instead of waiting
+# for package:test's 10 minute default.
+timeout: 60s

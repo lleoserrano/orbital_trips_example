@@ -51,6 +51,11 @@ class FakeAppConfigRepository implements AppConfigRepository {
 ///
 /// Pass [logger] to observe the router's events (middleware order, scope
 /// lifecycle); it defaults to a silent logger.
+///
+/// Pages see the test view's real [MediaQueryData] (size from
+/// `tester.view.physicalSize` / `devicePixelRatio`, text scale from
+/// `tester.platformDispatcher.textScaleFactorTestValue`); only
+/// [disableAnimations] is overridden on top of it.
 Widget testApp({
   required List<OrbitalModule> modules,
   required String initialUri,
@@ -63,38 +68,45 @@ Widget testApp({
   OrbitalScopeFactory? scopeFactory,
 }) {
   final client = restClient ?? RestClient();
-  return MediaQuery(
-    data: MediaQueryData(disableAnimations: disableAnimations),
-    child: MaterialApp.router(
-      routerConfig: OrbitalRouter(
-        pageFactory: tripsPageFactory,
-        modules: modules,
-        notFoundPageBuilder: (context) => const NotFoundView(),
-        bindings: [
-          OrbitalBinding.singleton<RestClient>((i) => client),
-          OrbitalBinding.singleton<AuthSessionController>(
-            (i) => session ?? AuthSessionController(),
-          ),
-          OrbitalBinding.singleton<AppShellController>(
-            (i) => shellController ?? AppShellController(),
-          ),
-          OrbitalBinding.singleton<ShellPeerControllers>(
-            (i) => ShellPeerControllers(),
-          ),
-          OrbitalBinding.lazySingleton<AppConfigRepository>(
-            (i) =>
-                appConfigRepository ??
-                AppConfigRepositoryImpl(restClient: i.get<RestClient>()),
-          ),
-        ],
-        initialUri: Uri.parse(initialUri),
-        retentionPolicy: AppRouter.retentionPolicy,
-        scopeFactory: scopeFactory ?? AppRouter.tripsOrbitalScopeFactory,
-        logger:
-            logger ??
-            OrbitalLogger(config: const OrbitalLoggerConfig(enabled: false)),
-        enableDevtoolsBridge: false,
-      ),
+  // Built once, outside the Builder: a view change (size, text scale) must
+  // rebuild the MediaQuery, never recreate the router.
+  final app = MaterialApp.router(
+    routerConfig: OrbitalRouter(
+      pageFactory: tripsPageFactory,
+      modules: modules,
+      notFoundPageBuilder: (context) => const NotFoundView(),
+      bindings: [
+        OrbitalBinding.singleton<RestClient>((i) => client),
+        OrbitalBinding.singleton<AuthSessionController>(
+          (i) => session ?? AuthSessionController(),
+        ),
+        OrbitalBinding.singleton<AppShellController>(
+          (i) => shellController ?? AppShellController(),
+        ),
+        OrbitalBinding.singleton<ShellPeerControllers>(
+          (i) => ShellPeerControllers(),
+        ),
+        OrbitalBinding.lazySingleton<AppConfigRepository>(
+          (i) =>
+              appConfigRepository ??
+              AppConfigRepositoryImpl(restClient: i.get<RestClient>()),
+        ),
+      ],
+      initialUri: Uri.parse(initialUri),
+      retentionPolicy: AppRouter.retentionPolicy,
+      scopeFactory: scopeFactory ?? AppRouter.tripsOrbitalScopeFactory,
+      logger:
+          logger ??
+          OrbitalLogger(config: const OrbitalLoggerConfig(enabled: false)),
+      enableDevtoolsBridge: false,
+    ),
+  );
+  return Builder(
+    builder: (context) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(disableAnimations: disableAnimations),
+      child: app,
     ),
   );
 }

@@ -6,6 +6,7 @@ import 'domain/repositories/explore_repository.dart';
 import 'domain/services/weather_service.dart';
 import 'domain/usecases/explore_usecase.dart';
 import 'presentation/controller/explore_controller.dart';
+import 'presentation/controller/explore_filters.dart';
 import 'presentation/explore_page.dart';
 
 final exploreModule = OrbitalModule(
@@ -18,6 +19,7 @@ final exploreModule = OrbitalModule(
     OrbitalBinding.lazySingleton<ExploreUseCase>(
       (i) => ExploreUseCase(repository: i.get<ExploreRepository>()),
     ),
+    OrbitalBinding.lazySingleton<ExploreFilters>((_) => ExploreFilters()),
     OrbitalBinding.lazySingletonAsync<WeatherService>((i) async {
       await i.get<RestClient>().fakeRequest('/weather');
       return WeatherService();
@@ -28,7 +30,10 @@ final exploreModule = OrbitalModule(
       path: '/',
       bindings: [
         OrbitalBinding.singleton<ExploreController>(
-          (i) => ExploreController(useCase: i.get<ExploreUseCase>()),
+          (i) => ExploreController(
+            useCase: i.get<ExploreUseCase>(),
+            filters: i.get<ExploreFilters>(),
+          ),
         ),
       ],
       builder: exploreBuild,

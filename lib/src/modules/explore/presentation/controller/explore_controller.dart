@@ -2,16 +2,18 @@ import 'package:orbital/orbital.dart';
 
 import '../../domain/entities/explore.dart';
 import '../../domain/usecases/explore_usecase.dart';
+import 'explore_filters.dart';
 
 part 'explore_state.dart';
 
 class ExploreController extends OrbitalLifecycle with StateMixin<ExploreState> {
-  ExploreController({required this._useCase});
+  ExploreController({required this._useCase, ExploreFilters? filters})
+    : _filters = filters ?? ExploreFilters();
 
   final ExploreUseCase _useCase;
-  List<String> _activeTags = const [];
+  final ExploreFilters _filters;
 
-  List<String> get activeTags => _activeTags;
+  List<String> get activeTags => _filters.tags;
 
   @override
   void onInit() {
@@ -20,10 +22,10 @@ class ExploreController extends OrbitalLifecycle with StateMixin<ExploreState> {
   }
 
   void applyTags(List<String> tags) {
-    _activeTags = List.unmodifiable(tags);
+    _filters.tags = List.unmodifiable(tags);
     final current = state;
     if (current is ExploreSuccess) {
-      emit(ExploreSuccess(current.data, activeTags: _activeTags));
+      emit(ExploreSuccess(current.data, activeTags: activeTags));
     }
   }
 
@@ -31,7 +33,7 @@ class ExploreController extends OrbitalLifecycle with StateMixin<ExploreState> {
     emit(const ExploreLoading());
     try {
       final data = await _useCase();
-      emit(ExploreSuccess(data, activeTags: _activeTags));
+      emit(ExploreSuccess(data, activeTags: activeTags));
     } catch (e) {
       emit(ExploreError(e.toString()));
     }

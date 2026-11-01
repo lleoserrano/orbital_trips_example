@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/application/auth/app_shell_controller.dart';
 import 'package:orbital_trips_example/src/application/router/app_router.dart';
+import 'package:orbital_trips_example/src/modules/trips/presentation/controller/itinerary_day_controller.dart';
+import 'package:orbital_trips_example/src/modules/trips/presentation/itinerary_day_page.dart';
 import '../../../helpers/test_router.dart';
 
 List<Page<Object?>> _branchPages(WidgetTester tester, String text) => tester
@@ -134,6 +137,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Visits: 1'), findsNothing);
     expect(find.text('Your trips'), findsOneWidget);
+  });
+
+  testWidgets('R37 mid-exit pop of a non-persistent day page keeps its scope '
+      'alive until the exit animation ends, then disposes it', (tester) async {
+    await pumpSignedInTripsShell(tester, disableAnimations: false);
+    addTearDown(() => restoreTestAnimationMode(tester));
+    await openTripFromList(tester, 'Lisbon → Tokyo');
+    await testDelegate(tester).pushNamed('/trips/lis-tyo-2027/days/3');
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Shibuya + Harajuku'), findsOneWidget);
+    final dayPage = find.byType(ItineraryDayPage);
+    final scope = tester.widget<ItineraryDayPage>(dayPage).routeContext.scope;
+    final controller = tester
+        .element(dayPage)
+        .getOrbital<ItineraryDayController>();
+
+    await tester.tap(
+      find.descendant(of: dayPage, matching: find.byType(BackButton)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(
+      find.text('Shibuya + Harajuku'),
+      findsOneWidget,
+      reason: 'the day page must still be animating out',
+    );
+    expect(
+      scope.isDisposed,
+      isFalse,
+      reason: 'page scope must outlive the exit animation',
+    );
+    expect(controller.isDisposed, isFalse);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpAndSettle();
+    expect(find.text('Shibuya + Harajuku'), findsNothing);
+    expect(find.text('Visits: 1'), findsOneWidget);
+    expect(
+      scope.isDisposed,
+      isTrue,
+      reason: 'a non-persistent page scope is released once its exit ends',
+    );
+    expect(controller.isDisposed, isTrue);
   });
 
   testWidgets('F2 day stack survives explore tab switch', (tester) async {
