@@ -12,6 +12,9 @@ import 'package:orbital_trips_example/src/application/rest/rest_client.dart';
 import 'package:orbital_trips_example/src/application/widgets/not_found_view.dart';
 import 'package:orbital_trips_example/src/application/widgets/trips_page_factory.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
+import 'package:orbital_trips_example/src/modules/trips/presentation/controller/trip_detail_controller.dart';
+import 'package:orbital_trips_example/src/modules/trips/presentation/trip_detail_page.dart';
+import 'package:orbital_trips_example/src/modules/trips/presentation/itinerary_day_page.dart';
 import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
 
 /// A [RestClient] whose first [failures] requests throw, then succeed
@@ -101,6 +104,9 @@ Widget testApp({
 Future<void> pumpSignedInTripsShell(
   WidgetTester tester, {
   RestClient? restClient,
+  AppShellController? shellController,
+  bool disableAnimations = true,
+  OrbitalScopeFactory? scopeFactory,
 }) async {
   await tester.binding.setSurfaceSize(const Size(1280, 900));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -110,6 +116,9 @@ Future<void> pumpSignedInTripsShell(
       initialUri: '/trips',
       session: AuthSessionController()..login(),
       restClient: restClient ?? FlakyRestClient(),
+      shellController: shellController,
+      disableAnimations: disableAnimations,
+      scopeFactory: scopeFactory,
     ),
   );
   await pumpRouteSettled(tester);
@@ -154,12 +163,47 @@ Future<void> openTripFromList(WidgetTester tester, String title) async {
     scrollable: _scrollableFor(finder),
   );
   await tester.tap(finder);
-  await tester.pump(const Duration(seconds: 2));
-  await tester.pump();
+  await tester.pumpAndSettle();
   expect(find.text('Visits: 1'), findsOneWidget);
 }
 
-/// Scrolls until [finder] is visible, then taps it.
+Finder _tripDetailBackButton(WidgetTester tester) {
+  return find.descendant(
+    of: find.byType(TripDetailPage),
+    matching: find.byType(BackButton),
+  );
+}
+
+/// Pops trip detail the way users do: AppBar back on the branch stack.
+Future<void> popTripDetailFromAppBar(WidgetTester tester) async {
+  await tester.tap(_tripDetailBackButton(tester));
+  await tester.pumpAndSettle();
+}
+
+/// Starts an AppBar back pop without waiting for the exit transition.
+Future<void> startPopTripDetailFromAppBar(WidgetTester tester) async {
+  await tester.tap(_tripDetailBackButton(tester));
+  await tester.pump();
+}
+
+/// [TripDetailController] for the visible detail route (branch stack).
+TripDetailController visibleTripDetailController(WidgetTester tester) {
+  final context = tester.element(find.byType(TripDetailPage));
+  return context.getOrbital<TripDetailController>();
+}
+
+/// Invokes the itinerary day page Explore control (branch switch to Explore).
+Future<void> tapItineraryDayExplore(WidgetTester tester) async {
+  final exploreOnDay = find.descendant(
+    of: find.byType(ItineraryDayPage),
+    matching: find.widgetWithText(OutlinedButton, 'Explore'),
+  );
+  final button = tester.widget<OutlinedButton>(exploreOnDay);
+  expect(button.onPressed, isNotNull);
+  button.onPressed!();
+  await tester.pumpAndSettle();
+}
+
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.scrollUntilVisible(
     finder,

@@ -76,7 +76,7 @@ void main() {
     expect(root.getOrNull<String>(), 'ready');
 
     final child = root.createChild(name: 'child', persistent: true);
-    expect(child.parent, isNotNull);
+    expect(child.parent, same(root));
     expect(child.persistent, isTrue);
     await child.dispose();
   });

@@ -45,17 +45,26 @@ OrbitalContainer innerOrbitalContainer(OrbitalScope scope) {
 }
 
 final class _AuditingScope implements OrbitalScope {
-  _AuditingScope(this._inner, this._store, {this.isRoot = false});
+  _AuditingScope(
+    this._inner,
+    this._store, {
+    this.isRoot = false,
+    this._parentScope,
+  });
 
   final OrbitalScope _inner;
   final AuditingLogStore _store;
   final bool isRoot;
 
+  /// Wrapper parent for Orbital retention/ref-count identity (not the inner
+  /// container parent, which would break `survivingScopes.contains`).
+  final OrbitalScope? _parentScope;
+
   @override
   String get name => _inner.name;
 
   @override
-  OrbitalScope? get parent => _inner.parent;
+  OrbitalScope? get parent => isRoot ? null : _parentScope;
 
   @override
   bool get persistent => _inner.persistent;
@@ -74,7 +83,7 @@ final class _AuditingScope implements OrbitalScope {
       'scope $name created under ${_inner.name}',
       name: 'scope_created',
     );
-    return _AuditingScope(child, _store);
+    return _AuditingScope(child, _store, parentScope: this);
   }
 
   @override

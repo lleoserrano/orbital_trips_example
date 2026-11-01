@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital_trips_example/src/application/auth/app_shell_controller.dart';
-import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
 import 'package:orbital_trips_example/src/application/router/app_router.dart';
-import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
-import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
-
-import '../../../helpers/orbital_event_log.dart';
 import '../../../helpers/test_router.dart';
 
 List<Page<Object?>> _branchPages(WidgetTester tester, String text) => tester
@@ -43,40 +38,73 @@ void main() {
   testWidgets('R35 opening four trips retains exactly three page scopes', (
     tester,
   ) async {
-    final log = OrbitalEventLog();
     final shellController = AppShellController();
-    await tester.pumpWidget(
-      testApp(
-        modules: [authModule, tripsShellModule],
-        initialUri: '/trips',
-        session: AuthSessionController()..login(),
-        restClient: FlakyRestClient(),
-        logger: log.logger,
-        shellController: shellController,
-      ),
+    await pumpSignedInTripsShell(
+      tester,
+      shellController: shellController,
     );
-    await pumpRouteSettled(tester);
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pump();
 
-    for (final tripId in [
-      'trip-coastal-a',
-      'trip-coastal-b',
-      'trip-coastal-c',
-      'lis-tyo-2027',
+    for (final title in [
+      'Coastal sample A',
+      'Coastal sample B',
+      'Coastal sample C',
+      'Lisbon → Tokyo',
     ]) {
-      await testDelegate(tester).pushNamed('/trips/$tripId');
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pump();
-      await testDelegate(tester).pop();
-      await tester.pumpAndSettle();
+      await openTripFromList(tester, title);
+      await popTripDetailFromAppBar(tester);
     }
 
-    final retainedKeys = retainedTripsPageScopeKeys(shellController);
-    expect(retainedKeys.length, lessThanOrEqualTo(3));
-    if (retainedKeys.isNotEmpty) {
-      expect(retainedKeys, isNot(contains('trip:trip-coastal-a')));
-    }
+    expect(
+      retainedTripsPageScopeKeys(shellController),
+      {
+        'trip:trip-coastal-b',
+        'trip:trip-coastal-c',
+        'trip:lis-tyo-2027',
+      },
+    );
+  });
+
+  testWidgets('R35 persistent trip scope reuses controller after pop', (
+    tester,
+  ) async {
+    final shellController = AppShellController();
+    await pumpSignedInTripsShell(
+      tester,
+      shellController: shellController,
+    );
+
+    await openTripFromList(tester, 'Lisbon → Tokyo');
+    final firstController = visibleTripDetailController(tester);
+    await popTripDetailFromAppBar(tester);
+    expect(
+      retainedTripsPageScopeKeys(shellController),
+      contains('trip:lis-tyo-2027'),
+    );
+
+    await openTripFromList(tester, 'Lisbon → Tokyo');
+    final secondController = visibleTripDetailController(tester);
+    expect(identical(firstController, secondController), isTrue);
+    expect(find.text('Visits: 1'), findsOneWidget);
+  });
+
+  testWidgets('R35 persistent scope keys differ per trip route', (tester) async {
+    final shellController = AppShellController();
+    await pumpSignedInTripsShell(
+      tester,
+      shellController: shellController,
+    );
+
+    await openTripFromList(tester, 'Lisbon → Tokyo');
+    final lisbonController = visibleTripDetailController(tester);
+    await popTripDetailFromAppBar(tester);
+    await openTripFromList(tester, 'Coastal sample A');
+    final coastalController = visibleTripDetailController(tester);
+    expect(identical(lisbonController, coastalController), isFalse);
+    await popTripDetailFromAppBar(tester);
+    expect(
+      retainedTripsPageScopeKeys(shellController),
+      containsAll(['trip:lis-tyo-2027', 'trip:trip-coastal-a']),
+    );
   });
 
   testWidgets('R50 popRoute pops day then detail then list', (tester) async {
@@ -101,14 +129,24 @@ void main() {
   });
 
   testWidgets('R37 mid-exit pop keeps scope readable', (tester) async {
-    await pumpSignedInTripsShell(tester);
+    await pumpSignedInTripsShell(
+      tester,
+      disableAnimations: false,
+    );
+    addTearDown(() => restoreTestAnimationMode(tester));
     await openTripFromList(tester, 'Lisbon → Tokyo');
+    final controllerBeforePop = visibleTripDetailController(tester);
     expect(find.text('Visits: 1'), findsOneWidget);
 
-    await testDelegate(tester).pop();
-    await tester.pump(const Duration(milliseconds: 100));
+    await startPopTripDetailFromAppBar(tester);
+    await tester.pump(const Duration(milliseconds: 150));
     expect(find.text('Visits: 1'), findsOneWidget);
+    expect(visibleTripDetailController(tester), same(controllerBeforePop));
     expect(tester.takeException(), isNull);
+
+    await tester.pumpAndSettle();
+    expect(find.text('Visits: 1'), findsNothing);
+    expect(find.text('Your trips'), findsOneWidget);
   });
 
   testWidgets('F2 day stack survives explore tab switch', (tester) async {
@@ -120,7 +158,7 @@ void main() {
     expect(find.text('Shibuya + Harajuku'), findsOneWidget);
     expect(_branchPages(tester, 'Shibuya + Harajuku'), hasLength(3));
 
-    await tester.tap(find.byTooltip('Explore'));
+    await tapItineraryDayExplore(tester);
     await tester.pumpAndSettle();
     expect(find.text('Find your next stop'), findsOneWidget);
 
