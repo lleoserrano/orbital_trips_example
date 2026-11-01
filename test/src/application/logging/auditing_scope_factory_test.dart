@@ -80,4 +80,43 @@ void main() {
     expect(child.persistent, isTrue);
     await child.dispose();
   });
+
+  group('innerOrbitalContainer', () {
+    test('unwraps the container of root and child auditing scopes', () async {
+      final root = AuditingScopeFactory(AuditingLogStore()).createRoot(
+        logger: OrbitalLogger(
+          config: const OrbitalLoggerConfig(enabled: false),
+        ),
+      );
+      addTearDown(root.dispose);
+      final child = root.createChild(name: 'child');
+
+      final rootContainer = innerOrbitalContainer(root);
+      final childContainer = innerOrbitalContainer(child);
+
+      expect(rootContainer.name, 'root');
+      expect(childContainer.name, 'child');
+      expect(childContainer.disposeTimeout, const Duration(seconds: 3));
+    });
+
+    test('throws ArgumentError for scopes from another factory', () async {
+      final plain = const DefaultOrbitalScopeFactory().createRoot(
+        logger: OrbitalLogger(
+          config: const OrbitalLoggerConfig(enabled: false),
+        ),
+      );
+      addTearDown(plain.dispose);
+
+      expect(
+        () => innerOrbitalContainer(plain),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            contains('AuditingScopeFactory'),
+          ),
+        ),
+      );
+    });
+  });
 }

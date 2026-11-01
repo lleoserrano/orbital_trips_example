@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:orbital/orbital.dart';
 
 import 'auditing_log_store.dart';
@@ -22,9 +23,26 @@ final class AuditingScopeFactory implements OrbitalScopeFactory {
   }
 }
 
-/// Returns the inner [OrbitalContainer] for scopes created by [AuditingScopeFactory].
-OrbitalContainer innerOrbitalContainer(OrbitalScope scope) =>
-    (scope as _AuditingScope)._inner as OrbitalContainer;
+/// Returns the [OrbitalContainer] that an auditing [scope] decorates.
+///
+/// Scopes produced by [AuditingScopeFactory] wrap the containers created by
+/// [AuditingScopeFactory.inner], which hides container-only settings such as
+/// [OrbitalContainer.disposeTimeout]. Tests use this to assert those settings
+/// on real router scopes.
+///
+/// Only accepts scopes created by [AuditingScopeFactory] (roots and their
+/// children). Throws an [ArgumentError] for any other [OrbitalScope].
+@visibleForTesting
+OrbitalContainer innerOrbitalContainer(OrbitalScope scope) {
+  if (scope is! _AuditingScope) {
+    throw ArgumentError.value(
+      scope,
+      'scope',
+      'was not created by AuditingScopeFactory',
+    );
+  }
+  return scope._inner as OrbitalContainer;
+}
 
 final class _AuditingScope implements OrbitalScope {
   _AuditingScope(this._inner, this._store, {this.isRoot = false});
