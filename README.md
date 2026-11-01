@@ -7,8 +7,11 @@ dependency injection, together with `orbital_state`, `orbital_core`, `orbital_ro
 realistic app — not just to look like a complete travel app. All people, places and
 bookings in the app are sample data.
 
-This is phase **F0**: the scaffold and the shell. Feature work (itineraries, booking
-wizard, tickets, premium area, lab experiments) lands in later phases.
+Phase **F0** built the scaffold and the shell; phase **F1** (ORB-16) adds the splash with
+async `AppConfig`, the shell features (eager branches, per-branch stacks, `switchError`
+banner, shell sign-out), Bookings `dependsOn` + a sync middleware, and the session
+timeout. Feature work (itineraries, booking wizard, premium area, lab experiments) lands
+in later phases.
 
 ## How to run
 
@@ -27,7 +30,8 @@ bash tool/coverage.sh
 ```
 
 Sign-in is fictitious: **any email + passcode `123456`**. The session lives in memory
-only, so every cold start begins signed out.
+only, so every cold start begins signed out. After **2 minutes without a touch** (or 30s
+in the background) the session expires and the app returns to sign-in.
 
 ## Dependencies (Orbital 0.6.0)
 
@@ -41,12 +45,24 @@ paths).
 ## Navigation map
 
 ```
-/onboarding → /auth (sign-in, ?redirectTo=…) → /app (shell, auth-guarded)
-                                                  ├─ branch trips    (/trips)
-                                                  ├─ branch explore  (/explore)
-                                                  ├─ branch bookings (/bookings)
-                                                  └─ branch profile  (/profile)
+/splash (async AppConfig) ─┬─ onboarding on → /onboarding → /auth (sign-in, ?redirectTo=…)
+                           └─ onboarding off → /app ─(guard)→ /auth?redirectTo=/app
+/auth ──sign-in──► /app (shell, auth-guarded, eager branches)
+                     ├─ branch trips    (/trips)
+                     ├─ branch explore  (/explore)
+                     ├─ branch bookings (/bookings, /bookings/:ticketId — sync middleware)
+                     └─ branch profile  (/profile — "Tabs created", Sign out)
 ```
+
+Flows:
+
+1. **Return to destination (Flow 1).** Signed out, any guarded URI goes to
+   `/auth?redirectTo=…`; sign-in returns there. Host routes (e.g. `/lab`) come back
+   through `redirectTo`; tab deep links (e.g. `/bookings/TK-NVA-MER-1104`) come back
+   through Orbital's pending shell navigation (see "Deviations").
+2. **Shell sign-out (Flow 2).** Profile → Sign out closes the session, calls
+   `disposeBranches()` and lands on `/auth` with no branch scope left. The session
+   timeout runs the same teardown and shows "Signed out after a period of inactivity."
 
 Top-level routes (outside the shell): `/lab` (debug builds, from Profile). Any other URI
 renders the router's not-found page ("Lost in transit").
@@ -55,11 +71,15 @@ renders the router's not-found page ("Lost in transit").
 
 | Feature | Routes | What it does | Orbital capability | How to validate / where in the code |
 |---|---|---|---|---|
-| **Onboarding** | `/onboarding` | Welcome page with the sample route line; "Get started" opens sign-in | `OrbitalPageRoute`, `context.pushNamed` | Cold start. Code: `lib/src/modules/onboarding/` |
+| **Splash** | `/splash` | Loading view while `AppConfig` resolves (2s fake request), then the brand for 1.2s, then onboarding (or the shell when `onboardingEnabled` is off) | `OrbitalBinding.singletonAsync<AppConfig>` on the splash route + route-level `asyncNavigationBuilder` (async navigation), `pushReplacementNamed` | Cold start. Test: `test/src/modules/splash/splash_page_test.dart` |
+| **Onboarding** | `/onboarding` | Welcome page with the sample route line; "Get started" opens sign-in | `OrbitalPageRoute`, `context.pushNamed` | After the splash. Code: `lib/src/modules/onboarding/` |
 | **Sign-in** | `/auth` | Email + passcode form, fake 2s request, inline validation | Full module layers, `StateMixin` sealed state, `queryParams['redirectTo']`, `pushNamedAndRemoveAll` | Wrong passcode shows an error. Tests: `test/src/modules/auth/` |
 | **Auth gate** | `/app` | Signed-out navigation into the shell redirects to `/auth?redirectTo=…`, then back | `AuthGuardMiddleware` (`OrbitalMiddlewareResult.redirect`) once at the shell module | Deep link `/bookings` while signed out. Test: `test/auth_redirect_after_login_test.dart` |
-| **Shell (4 tabs)** | `/trips`, `/explore`, `/bookings`, `/profile` | Floating pill nav bar (`TripsFloatingNavBar`); each tab is a brick-generated placeholder module | `OrbitalShellRoute` + `OrbitalShellBranchStack`, `BottomNavigationReselect` scroll-to-top on reselect, tab `pageFactory` inherited by branches | Switch tabs; re-tap a tab to scroll to top. Test: `test/src/modules/trips/trips_shell_navigation_test.dart` |
-| **Sign-out** | Profile tab | Closes the session, disposes the branches, returns to `/auth` | `OrbitalShellState.disposeBranches()` via `AppShellController` | Profile → Sign out. Tests: `test/src/modules/profile/` |
+| **Shell (4 tabs)** | `/app` → `/trips`, `/explore`, `/bookings`, `/profile` | Floating pill nav bar (`TripsFloatingNavBar`); independent stack per tab; all tabs load at sign-in; Profile shows "Tabs created: 4 of 4" | `OrbitalShellRoute(eagerBranches: true)` + `OrbitalShellBranchStack`, `isBranchCreated`, `OrbitalShellContext`, `BottomNavigationReselect` scroll-to-top on reselect, tab `pageFactory` inherited by branches | Switch tabs; re-tap a tab to scroll to top. Test: `test/src/modules/trips/trips_shell_features_test.dart` |
+| **Switch error banner** | any tab | A branch link that a middleware blocks (e.g. `/bookings/TK-NOT-BOOKED`) keeps the current tab and shows a dismissible banner | `OrbitalShellState.switchError` (`OrbitalNavigationBlockedException`) | Test: `test/src/modules/trips/trips_shell_features_test.dart` |
+| **Bookings + tickets** | `/bookings`, `/bookings/:ticketId` | Ticket list; a ticket opens inside the Bookings tab; unknown ticket ids are blocked | Module-level eager `singleton`s with `dependsOn` (`BookingsRepository` → `AuthSessionController`), sync `BookingsTicketMiddleware` after the shell guard | Tests: `test/src/modules/bookings/bookings_module_bindings_test.dart`, `test/src/modules/trips/trips_shell_middleware_order_test.dart` |
+| **Sign-out** | Profile tab | Closes the session, disposes the branches, returns to `/auth` | `OrbitalShellState.disposeBranches()` via `AppShellController` | Profile → Sign out. Tests: `test/src/modules/trips/trips_shell_navigation_test.dart`, `test/src/modules/profile/` |
+| **Session timeout** | app-wide | 2 min idle or 30s backgrounded signs out, disposes the branches, lands on `/auth` with a snackbar; any touch restarts the countdown | `SessionTimeoutController` (root binding + global, `WidgetsBindingObserver`), `Listener` in `MaterialApp.builder` | Tests: `test/src/application/session/`, `test/session_timeout_logout_test.dart` |
 | **Not found** | any unknown URI | "Lost in transit" page with "Go back" | `notFoundPageBuilder` (not-found is a result, not an exception) | Navigate to an unknown path. Test: `test/src/application/widgets/not_found_view_test.dart` |
 | **Lab** | `/lab` | Debug-only placeholder (no experiments in F0) | Auth-guarded host-level module pushed from inside a branch | Profile → Open Lab (debug builds). Code: `lib/src/modules/lab/` |
 
@@ -106,7 +126,7 @@ lib/src/modules/<feature>/
 
 ### Simplified pattern (modules without data)
 
-`onboarding` and `lab` only have `presentation/` (page, no controller), like the
+`splash`, `onboarding` and `lab` only have `presentation/` (page, no controller), like the
 reference's `splash`. The shell lives next to the trips branch, mirroring the reference's
 `home/home_shell_module.dart`: `trips/trips_shell_module.dart`,
 `trips/presentation/trips_shell_page.dart` and
@@ -115,12 +135,14 @@ reference's `splash`. The shell lives next to the trips branch, mirroring the re
 ### `application/` layer (app-wide infra)
 
 Everything cross-cutting lives in `lib/src/application/`: `auth` (session, shell
-controller, guard), `bindings`, `data/fixtures`, `logging` (`tripsLogger`,
-`AuditingScopeFactory`), `rest` (fake `RestClient`), `router` (`AppRouter.tripsRouter` via
+controller, guard), `bindings`, `config` (`AppConfig` + repository), `data/fixtures`, `logging` (`tripsLogger`,
+`AuditingScopeFactory`), `rest` (fake `RestClient`), `session` (`SessionTimeoutController`,
+`SessionTimeoutState`), `router` (`AppRouter.tripsRouter` via
 `.routingConfig`, `OrbitalRetentionPolicy(64/64)`, global `GlobalAsyncLoadingSurface`),
 `theme` and `widgets` (tab page factory, not-found, friendly/error/loading views,
 `BottomNavigationReselect`, `FriendlyErrorView`). Global infra singletons are top-level `final`s
-(`authSessionController`, `appShellController`, `tripsLogger`, `auditingLogStore`)
+(`authSessionController`, `appShellController`, `sessionTimeoutController`, `tripsLogger`,
+`auditingLogStore`)
 exposed to every module through `application/bindings/app_bindings.dart`.
 
 [`main.dart`](lib/main.dart) sets `ErrorWidget.builder` to [`FriendlyErrorView`](lib/src/application/widgets/friendly_error_view.dart),
@@ -157,16 +179,25 @@ so restore them before committing.
 
 | Area | Files | What they prove |
 |---|---|---|
-| Full journey | `test/widget_test.dart` | `main()` → onboarding → sign-in → 4 tabs → lab → sign-out |
+| Full journey | `test/widget_test.dart` | `main()` → splash → onboarding → sign-in → 4 tabs → lab → sign-out |
 | Protected deep link | `test/auth_redirect_after_login_test.dart` | Cold start on `/bookings` → `/auth?redirectTo=…` → back on Bookings |
-| Shell | `test/src/modules/trips/trips_shell_navigation_test.dart` | Branches stay alive across switches, reselect, sign-out disposes branches |
+| Splash (C04, R22) | `test/src/modules/splash/splash_page_test.dart` | Loading view while `AppConfig` resolves, then splash, then onboarding; onboarding off → guard → sign-in → Trips |
+| Middlewares (R15, R17) | `test/src/modules/trips/trips_shell_middleware_order_test.dart` | Shell `AuthGuardMiddleware` runs before the sync `BookingsTicketMiddleware`, both continue; signed out, the guard redirects and returns to the deep-linked ticket |
+| Shell (R43–R45, R48) | `test/src/modules/trips/trips_shell_features_test.dart` | 4 tabs, eager branches + "Tabs created", deep-link eager limitation, reselect, `switchError` banner, per-branch stacks |
+| Shell sign-out (R46) | `test/src/modules/trips/trips_shell_navigation_test.dart` | Sign-out lands on sign-in with no `shell-branch:*` scope alive; signing in mounts fresh branches |
+| DI (C09, I03) | `test/src/modules/bookings/bookings_module_bindings_test.dart` | `dependsOn` readies the session before the repository; eager init order; register → wait → ready event order |
+| Session timeout | `test/src/application/session/session_timeout_controller_test.dart`, `test/session_timeout_logout_test.dart` | Fake-time thresholds, activity reset, background resume, `applyState`/`resetState`; in the app, a touch resets and expiry lands on sign-in with a snackbar |
 | Auth | `test/src/modules/auth/` | Controller states; validation, wrong passcode, keyboard submit, `redirectTo` |
 | Tabs | `test/src/modules/{trips,explore,bookings,profile}/` | Labelled loader, placeholder, friendly error + retry, sign-out, lab entry |
 | Infra | `test/src/application/` | Guard redirect, page factory transitions, not-found fallback, theme brand contract (WCAG AA), `tripsLogger`, `AuditingScopeFactory` (3s dispose timeout), DevTools via `configureOrbitalDevtools`, retention/async router wiring, redirect loop guard, `FriendlyErrorView`, `ErrorRetryView`, `GlobalAsyncLoadingSurface` |
 | Scope harness | `test/helpers/orbital_scope_harness.dart`, used by `test/src/modules/trips/trips_page_scope_harness_test.dart` | `OrbitalScopeProvider` wrapper for widget tests: the Trips page renders data from a fake `TripsRepository` injected through the harness scope, and a failing fake drives the error → "Try again" → success path |
 
-Shared helpers live in `test/helpers/` (`log_in.dart`, `test_router.dart`,
-`orbital_scope_harness.dart`). Use `orbital_scope_harness.dart`
+Shared helpers live in `test/helpers/` (`app_start.dart`, `log_in.dart`,
+`orbital_event_log.dart`, `test_router.dart`, `orbital_scope_harness.dart`).
+`OrbitalEventLog` records a verbose logger's events so tests can assert the order of
+middleware, scope and injector events. Tests that pump the real `OrbitalTripsApp` must call
+`sessionTimeoutController.dispose()` in a `finally`, or the 2-minute idle timer is left
+pending. Use `orbital_scope_harness.dart`
 (`createTestOrbitalScope` + `pumpWithOrbitalScope`) to test a page in isolation
 with fake dependencies, as `trips_page_scope_harness_test.dart` does.
 
@@ -187,6 +218,29 @@ COVERAGE_MIN=95 bash tool/coverage.sh # custom threshold
 The script runs `flutter test --coverage`, fails if any test fails, sums `LF`/`LH` for
 every `lib/` file in `coverage/lcov.info` with `awk` (no `lcov`/`genhtml` needed), lists
 files below 100%, prints the total and exits non-zero below `COVERAGE_MIN` (default 100).
+
+## Deviations from the reference app (F1)
+
+- **Sign-in stays at `/auth` (`authModule`).** ORB-16 calls it `/login`; the bank names
+  the module and route `auth`, and bank naming wins.
+- **`AppConfig` is bound on the splash route, not in `appBindings`.** A root
+  `singletonAsync` holds the router's bootstrap, and Orbital 0.6.0 renders the not-found
+  page until the root scope is ready (pinned in
+  `test/src/application/router/app_router_retention_async_test.dart`). A route-level
+  `singletonAsync` goes through async navigation, so the splash can show its loading
+  view. The bank's splash has no async config at all.
+- **Sign-in and the splash land on `/app`, not on a tab URI.** `eagerBranches` only applies
+  when the shell mounts on its own path; a tab deep link mounts only that branch (pinned in
+  `trips_shell_features_test.dart`).
+- **Tab deep links come back through Orbital, not `redirectTo`.** The shell guard sees the
+  shell URI, so `redirectTo=/app`; the router keeps the tab URI as a pending shell
+  navigation and applies it after sign-in. A deep-linked ticket is alone in the Bookings
+  stack, so its Back button replaces it with the list.
+- **The session timeout handler has no UI blocker.** The trips app has no `uiBlocker`;
+  the notice uses a `ScaffoldMessenger` key instead of the bank's `showAppSnackBar`.
+  `LoanSessionTimeoutState` was not ported (no feature needs other thresholds yet).
+- **Bookings uses module-level eager `singleton`s** (the bank's `spacesModule` uses
+  `lazySingleton` + `dependsOn`) so the ordered eager init is observable.
 
 ## Known limitations
 
