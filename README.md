@@ -79,7 +79,7 @@ renders the router's not-found page ("Lost in transit").
 | **Switch error banner** | any tab | A branch link that a middleware blocks (e.g. `/bookings/TK-NOT-BOOKED`) keeps the current tab and shows a dismissible banner | `OrbitalShellState.switchError` (`OrbitalNavigationBlockedException`) | Test: `test/src/modules/trips/trips_shell_features_test.dart` |
 | **Bookings + tickets** | `/bookings`, `/bookings/:ticketId` | Ticket list; a ticket opens inside the Bookings tab; unknown ticket ids are blocked | Module-level eager `singleton`s with `dependsOn` (`BookingsRepository` → `AuthSessionController`), sync `BookingsTicketMiddleware` after the shell guard | Tests: `test/src/modules/bookings/bookings_module_bindings_test.dart`, `test/src/modules/trips/trips_shell_middleware_order_test.dart` |
 | **Sign-out** | Profile tab | Closes the session, disposes the branches, returns to `/auth` | `OrbitalShellState.disposeBranches()` via `AppShellController` | Profile → Sign out. Tests: `test/src/modules/trips/trips_shell_navigation_test.dart`, `test/src/modules/profile/` |
-| **Session timeout** | app-wide | 2 min idle or 30s backgrounded signs out, disposes the branches, lands on `/auth` with a snackbar; any touch restarts the countdown | `SessionTimeoutController` (root binding + global, `WidgetsBindingObserver`), `Listener` in `MaterialApp.builder` | Tests: `test/src/application/session/`, `test/session_timeout_logout_test.dart` |
+| **Session timeout** | app-wide | 2 min idle or 30s backgrounded signs out, disposes the branches, lands on `/auth` with a snackbar; any touch restarts the countdown | `SessionTimeoutController` (root binding + global, `WidgetsBindingObserver`), `Listener` in `MaterialApp.builder` | Tests: `test/src/application/session/`, `test/session_timeout_logout_test.dart`, `test/session_background_timeout_test.dart` |
 | **Not found** | any unknown URI | "Lost in transit" page with "Go back" | `notFoundPageBuilder` (not-found is a result, not an exception) | Navigate to an unknown path. Test: `test/src/application/widgets/not_found_view_test.dart` |
 | **Lab** | `/lab` | Debug-only placeholder (no experiments in F0) | Auth-guarded host-level module pushed from inside a branch | Profile → Open Lab (debug builds). Code: `lib/src/modules/lab/` |
 
@@ -183,19 +183,21 @@ so restore them before committing.
 | Protected deep link | `test/auth_redirect_after_login_test.dart` | Cold start on `/bookings` → `/auth?redirectTo=…` → back on Bookings |
 | Splash (C04, R22) | `test/src/modules/splash/splash_page_test.dart` | Loading view while `AppConfig` resolves, then splash, then onboarding; onboarding off → guard → sign-in → Trips |
 | Middlewares (R15, R17) | `test/src/modules/trips/trips_shell_middleware_order_test.dart` | Shell `AuthGuardMiddleware` runs before the sync `BookingsTicketMiddleware`, both continue; signed out, the guard redirects and returns to the deep-linked ticket |
-| Shell (R43–R45, R48) | `test/src/modules/trips/trips_shell_features_test.dart` | 4 tabs, eager branches + "Tabs created", deep-link eager limitation, reselect, `switchError` banner, per-branch stacks |
-| Shell sign-out (R46) | `test/src/modules/trips/trips_shell_navigation_test.dart` | Sign-out lands on sign-in with no `shell-branch:*` scope alive; signing in mounts fresh branches |
-| DI (C09, I03) | `test/src/modules/bookings/bookings_module_bindings_test.dart` | `dependsOn` readies the session before the repository; eager init order; register → wait → ready event order |
-| Session timeout | `test/src/application/session/session_timeout_controller_test.dart`, `test/session_timeout_logout_test.dart` | Fake-time thresholds, activity reset, background resume, `applyState`/`resetState`; in the app, a touch resets and expiry lands on sign-in with a snackbar |
+| Shell (R43–R45, R48) | `test/src/modules/trips/trips_shell_features_test.dart` | 4 tabs, eager branches + "Tabs created", deep-link eager limitation, reselect, `switchError` banner, per-branch stacks; Back on a ticket opened from the list pops to the same list page (same page key and `State`, no refetch) |
+| Shell sign-out (R46) | `test/src/modules/trips/trips_shell_navigation_test.dart` | Signed out, `/app` redirects to `/auth?redirectTo=/app` before the shell mounts (no branch scope, no fetch); sign-out disposes every `shell-branch:*` scope before navigating to `/auth`, and signing in mounts fresh branches |
+| DI (C09, I03) | `test/src/modules/bookings/bookings_module_bindings_test.dart` | `dependsOn` creates and readies the lazy session before the repository is created; both bindings eager; register → wait → ready event order |
+| Session timeout | `test/src/application/session/session_timeout_controller_test.dart`, `test/session_timeout_logout_test.dart` | Fake-time thresholds, activity reset, background resume, `applyState`/`resetState`; in the app, a touch resets; 2 min idle or 30s backgrounded (29s is not enough) disposes every branch before `/auth` is pushed, then a snackbar shows |
 | Auth | `test/src/modules/auth/` | Controller states; validation, wrong passcode, keyboard submit, `redirectTo` |
 | Tabs | `test/src/modules/{trips,explore,bookings,profile}/` | Labelled loader, placeholder, friendly error + retry, sign-out, lab entry |
 | Infra | `test/src/application/` | Guard redirect, page factory transitions, not-found fallback, theme brand contract (WCAG AA), `tripsLogger`, `AuditingScopeFactory` (3s dispose timeout), DevTools via `configureOrbitalDevtools`, retention/async router wiring, redirect loop guard, `FriendlyErrorView`, `ErrorRetryView`, `GlobalAsyncLoadingSurface` |
 | Scope harness | `test/helpers/orbital_scope_harness.dart`, used by `test/src/modules/trips/trips_page_scope_harness_test.dart` | `OrbitalScopeProvider` wrapper for widget tests: the Trips page renders data from a fake `TripsRepository` injected through the harness scope, and a failing fake drives the error → "Try again" → success path |
 
 Shared helpers live in `test/helpers/` (`app_start.dart`, `log_in.dart`,
-`orbital_event_log.dart`, `test_router.dart`, `orbital_scope_harness.dart`).
-`OrbitalEventLog` records a verbose logger's events so tests can assert the order of
-middleware, scope and injector events. Tests that pump the real `OrbitalTripsApp` must call
+`orbital_event_log.dart`, `test_router.dart`, `orbital_scope_harness.dart`,
+`shell_teardown_probe.dart`). `OrbitalEventLog` records a verbose logger's events so
+tests can assert the order of middleware, scope and injector events.
+`ShellTeardownProbe` does the same for the real app: it records which branch scopes
+`auditingLogStore` saw disposed when `tripsLogger` reports the navigation to `/auth`. Tests that pump the real `OrbitalTripsApp` must call
 `sessionTimeoutController.dispose()` in a `finally`, or the 2-minute idle timer is left
 pending. Use `orbital_scope_harness.dart`
 (`createTestOrbitalScope` + `pumpWithOrbitalScope`) to test a page in isolation
@@ -252,11 +254,21 @@ The items below were reviewed and accepted as deviations for ORB-16.
 - **Session timeout:** 2 minutes idle, 30 seconds in the background; a pointer-down
   resets the idle timer. On timeout the branches are disposed, the app goes to `/auth`
   and a snackbar shows through a `ScaffoldMessenger` key.
+- **Profile sign-out has no UI blocker `try`/`finally`.** The bank wraps sign-out in its
+  uiBlocker; the trips app has none yet (planned in ORB-18), so sign-out calls
+  `disposeBranches()` and `pushNamedAndRemoveAll('/auth')` directly.
+- **The timeout snackbar is a plain `SnackBar`**, not error-styled. The bank uses
+  `AppSnackBarType.error`; the trips app has no `AppSnackBar` yet.
+- **The splash brand shows for 1.2s** (the bank's shows for 3s): shorter for the demo.
+- **`const OrbitalTripsApp({super.key});` carries `// coverage:ignore-line`.** Every call
+  site is `const`, so the constructor is canonicalized at compile time and the VM never
+  reports the line as hit. It is the only ignore in `lib/`.
 
 Not ported in F1:
 
 - The UI blocker (planned in ORB-18).
-- The text-scale clamp (planned in ORB-20).
+- The text-scale clamp (planned in ORB-20): the bank clamps `textScaler` to 1.1; the
+  trips app does not clamp it yet.
 - `LoanSessionTimeoutState`: it does not apply to the trips app (no loan feature).
 
 ## Known limitations
