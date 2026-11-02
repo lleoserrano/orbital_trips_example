@@ -20,7 +20,7 @@ void main() {
     await testDelegate(tester).pushNamed('/trips/qxx-qxm-2027/days/3');
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
-    expect(find.text('Shibuya + Harajuku'), findsOneWidget);
+    expect(find.text('Brannick + Tolvane'), findsOneWidget);
     expect(find.textContaining('Trips module'), findsOneWidget);
   });
 
@@ -65,7 +65,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    expect(find.text('Shibuya + Harajuku'), findsOneWidget);
+    expect(find.text('Brannick + Tolvane'), findsOneWidget);
     await tester.tap(find.text('Explore'));
     await tester.pump();
     expect(shell.switchedToBranch, 1);
@@ -150,7 +150,7 @@ class _DayTripsRepo implements TripsRepository {
     return ItineraryDay(
       tripId: tripId,
       dayIndex: dayIndex,
-      title: 'Shibuya + Harajuku',
+      title: 'Brannick + Tolvane',
       activities: const ['Meiji Shrine walk'],
     );
   }

@@ -166,7 +166,7 @@ void main() {
           (
             '/trips/qxx-qxm-2027/days/3',
             SkeletonItineraryDay,
-            find.text('Shibuya + Harajuku'),
+            find.text('Brannick + Tolvane'),
           ),
           ('/explore', SkeletonExplore, find.text('Find your next stop')),
           ('/explore/dest-qxn', null, find.text('Destination id: dest-qxn')),

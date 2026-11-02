@@ -144,13 +144,13 @@ void main() {
 
     // A stale ticket link: BookingsTicketMiddleware blocks it in the
     // Bookings branch.
-    await testDelegate(tester).pushNamed('/bookings/OB-NOT-BOOKED');
+    await testDelegate(tester).pushNamed('/bookings/OB-UNBOOKED-0000');
     await tester.pumpAndSettle();
 
     expect(shell.switchError, isA<OrbitalNavigationBlockedException>());
     expect(
       (shell.switchError! as OrbitalNavigationBlockedException).uri.path,
-      '/bookings/OB-NOT-BOOKED',
+      '/bookings/OB-UNBOOKED-0000',
     );
     expect(
       find.text("We couldn't open that. The link may be out of date."),
@@ -164,7 +164,7 @@ void main() {
     expect(find.byType(MaterialBanner), findsNothing);
 
     // The same blocked link again is a new error, so the banner returns.
-    await testDelegate(tester).pushNamed('/bookings/OB-NOT-BOOKED');
+    await testDelegate(tester).pushNamed('/bookings/OB-UNBOOKED-0000');
     await tester.pumpAndSettle();
     expect(find.byType(MaterialBanner), findsOneWidget);
 

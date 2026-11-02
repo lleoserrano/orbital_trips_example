@@ -28,7 +28,7 @@ void main() {
     await tapVisible(tester, find.text('Day 3'));
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
-    expect(find.text('Shibuya + Harajuku'), findsOneWidget);
+    expect(find.text('Brannick + Tolvane'), findsOneWidget);
   });
 
   testWidgets('C15 duplicate FlightWatcher registration is handled', (

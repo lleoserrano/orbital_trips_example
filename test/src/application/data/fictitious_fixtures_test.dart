@@ -12,8 +12,11 @@ void main() {
         explore.destinations.map((d) => d.code),
         containsAll(['QXN', 'QXM', 'QXX']),
       );
-      expect(explore.destinations.map((d) => d.code), isNot(contains('NVA')));
-      expect(explore.destinations.map((d) => d.code), isNot(contains('MER')));
+      expect(
+        explore.destinations.every((d) => d.code.startsWith('QX')),
+        isTrue,
+        reason: 'destination codes stay in the unassigned QX block',
+      );
 
       final trips = FictitiousFixtures.tripsSummary();
       expect(trips.legCodes, isNotEmpty);

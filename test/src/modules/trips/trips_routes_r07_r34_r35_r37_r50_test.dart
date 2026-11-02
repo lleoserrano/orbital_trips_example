@@ -35,7 +35,7 @@ void main() {
     await testDelegate(tester).pushNamed('/trips/qxx-qxm-2027/days/3');
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
-    expect(find.text('Shibuya + Harajuku'), findsOneWidget);
+    expect(find.text('Brannick + Tolvane'), findsOneWidget);
   });
 
   testWidgets('R35 opening four trips retains exactly three page scopes', (
@@ -88,11 +88,11 @@ void main() {
     await pumpSignedInTripsShell(tester, shellController: shellController);
 
     await openTripFromList(tester, 'Vexley → Spires');
-    final lisbonController = visibleTripDetailController(tester);
+    final vexleyController = visibleTripDetailController(tester);
     await popTripDetailFromAppBar(tester);
     await openTripFromList(tester, 'Coastal sample A');
     final coastalController = visibleTripDetailController(tester);
-    expect(identical(lisbonController, coastalController), isFalse);
+    expect(identical(vexleyController, coastalController), isFalse);
     await popTripDetailFromAppBar(tester);
     expect(
       retainedTripsPageScopeKeys(shellController),
@@ -147,7 +147,7 @@ void main() {
     await testDelegate(tester).pushNamed('/trips/qxx-qxm-2027/days/3');
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(find.text('Shibuya + Harajuku'), findsOneWidget);
+    expect(find.text('Brannick + Tolvane'), findsOneWidget);
     final dayPage = find.byType(ItineraryDayPage);
     final scope = tester.widget<ItineraryDayPage>(dayPage).routeContext.scope;
     final controller = tester
@@ -160,7 +160,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));
     expect(
-      find.text('Shibuya + Harajuku'),
+      find.text('Brannick + Tolvane'),
       findsOneWidget,
       reason: 'the day page must still be animating out',
     );
@@ -173,7 +173,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.pumpAndSettle();
-    expect(find.text('Shibuya + Harajuku'), findsNothing);
+    expect(find.text('Brannick + Tolvane'), findsNothing);
     expect(find.text('Visits: 1'), findsOneWidget);
     expect(
       scope.isDisposed,
@@ -189,8 +189,8 @@ void main() {
     await testDelegate(tester).pushNamed('/trips/qxx-qxm-2027/days/3');
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
-    expect(find.text('Shibuya + Harajuku'), findsOneWidget);
-    expect(_branchPages(tester, 'Shibuya + Harajuku'), hasLength(3));
+    expect(find.text('Brannick + Tolvane'), findsOneWidget);
+    expect(_branchPages(tester, 'Brannick + Tolvane'), hasLength(3));
 
     await tapItineraryDayExplore(tester);
     await tester.pumpAndSettle();
@@ -198,7 +198,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Trips'));
     await tester.pumpAndSettle();
-    expect(find.text('Shibuya + Harajuku'), findsOneWidget);
-    expect(_branchPages(tester, 'Shibuya + Harajuku'), hasLength(3));
+    expect(find.text('Brannick + Tolvane'), findsOneWidget);
+    expect(_branchPages(tester, 'Brannick + Tolvane'), hasLength(3));
   });
 }

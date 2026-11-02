@@ -111,11 +111,11 @@ abstract final class FictitiousFixtures {
     final titles = switch (tripId) {
       'qxx-qxm-2027' => [
         'Arrival day',
-        'Shinjuku stroll',
-        'Shibuya + Harajuku',
+        'Quillmere stroll',
+        'Brannick + Tolvane',
         'Lumen Garden day',
-        'Kyoto sample',
-        'Osaka food crawl',
+        'Ossevar sample',
+        'Drelmoor food crawl',
         'Free day',
         'Last shopping',
         'Departure',
