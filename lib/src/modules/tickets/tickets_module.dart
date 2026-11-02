@@ -32,10 +32,12 @@ final ticketsModule = OrbitalModule(
       asyncNavigationPageFactory: ticketSlideUpAsyncPageFactory,
       asyncNavigationBuilder: ticketSlideUpAsyncNavigationBuilder,
       bindings: [
-        OrbitalBinding.singleton<TicketController>(
+        // Lazy: scopes are built before middlewares run, and only the token
+        // middleware knows the verified ticket id and warms the crypto.
+        OrbitalBinding.lazySingleton<TicketController>(
           (i) => TicketController(
-            ticketId: i.get<TicketRequestContext>().activeTicketId ?? '',
-            cryptoFuture: i.getAsync<TicketCrypto>(),
+            ticketId: i.get<TicketRequestContext>().activeTicketId!,
+            crypto: i.get<TicketCrypto>(),
           ),
         ),
       ],

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/modules/tickets/domain/services/ticket_vault.dart';
 
 void main() {

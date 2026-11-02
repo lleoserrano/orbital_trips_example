@@ -258,16 +258,29 @@ OrbitalRouterDelegate testDelegate(WidgetTester tester) {
   return (app.routerConfig! as OrbitalRouter).routerDelegate;
 }
 
-/// Pops or replaces the boarding route so QR timers are cancelled before teardown.
+/// Runs a router call to completion. Guarded navigations only finish once a
+/// frame is pumped, so awaiting the call before pumping would deadlock.
+Future<void> navigateAndSettle(
+  WidgetTester tester,
+  Future<void> Function() navigate,
+) async {
+  final navigation = navigate();
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 100));
+  await navigation;
+  await tester.pumpAndSettle();
+}
+
+/// Leaves the boarding route, so its QR timer is cancelled before teardown,
+/// and disposes the router of [testApp].
 Future<void> leaveTicketRoute(WidgetTester tester) async {
-  if (find.byType(MaterialApp).evaluate().isEmpty) {
-    return;
-  }
   final router =
       tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig!
           as OrbitalRouter;
-  await router.routerDelegate.pushUriAndRemoveAll(Uri.parse('/app/trips'));
-  await tester.pumpAndSettle();
+  await navigateAndSettle(
+    tester,
+    () => router.routerDelegate.pushUriAndRemoveAll(Uri.parse('/trips')),
+  );
   router.dispose();
   await tester.pump();
 }

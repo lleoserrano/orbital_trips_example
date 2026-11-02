@@ -4,13 +4,11 @@ import 'presentation/controller/membership_controller.dart';
 
 /// Redirects non-members away from premium lounges (Flow 6).
 final class PremiumGuard extends OrbitalMiddleware {
-  const PremiumGuard({this.excludeUpsell = true});
-
-  final bool excludeUpsell;
+  const PremiumGuard();
 
   @override
   bool appliesTo(OrbitalRouteContext context) =>
-      !excludeUpsell || context.uri.path != '/premium/upsell';
+      context.uri.path != '/premium/upsell';
 
   @override
   OrbitalMiddlewareResult run(OrbitalRouteContext context) {

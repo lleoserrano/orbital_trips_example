@@ -73,11 +73,21 @@ class PremiumLoungesDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text('Lounge $loungeId')),
-      body: Padding(
+      body: ListView(
         padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Text(
-          'Sample lounge amenities for $loungeId. Orbitair travelers only.',
-        ),
+        children: [
+          Text(
+            'Sample lounge amenities for $loungeId. Orbitair travelers only.',
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          // Flow 6: the membership lapses here; going back re-runs the guard.
+          OutlinedButton(
+            onPressed: context
+                .getOrbital<MembershipController>()
+                .expireMembership,
+            child: const Text('Let membership expire (sample)'),
+          ),
+        ],
       ),
     );
   }

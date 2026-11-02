@@ -9,15 +9,11 @@ part 'ticket_state.dart';
 /// Boarding-pass controller: refreshes the QR on ready and on a timer (C10/C11).
 final class TicketController extends OrbitalLifecycle
     with StateMixin<TicketState> {
-  TicketController({
-    required this.ticketId,
-    required Future<TicketCrypto> cryptoFuture,
-  }) : _cryptoFuture = cryptoFuture;
+  TicketController({required this.ticketId, required this._crypto});
 
   final String ticketId;
-  final Future<TicketCrypto> _cryptoFuture;
+  final TicketCrypto _crypto;
 
-  Timer? _refreshTimer;
   static const refreshInterval = Duration(seconds: 30);
 
   @override
@@ -25,24 +21,19 @@ final class TicketController extends OrbitalLifecycle
     emit(const TicketInitial());
   }
 
+  // Synchronous on purpose: a Future here would keep the binding "not ready"
+  // for the page. TicketTokenMiddleware already resolved the crypto.
   @override
-  Future<void> onReady() async {
-    final crypto = await _cryptoFuture;
-    await _refresh(crypto);
-    _refreshTimer = Timer.periodic(refreshInterval, (_) async {
-      await _refresh(crypto);
-    });
-    addDisposer(_refreshTimer!.cancel);
+  void onReady() {
+    _refresh();
+    final timer = Timer.periodic(refreshInterval, (_) => _refresh());
+    addDisposer(timer.cancel);
   }
 
-  Future<void> _refresh(TicketCrypto crypto) async {
-    await Future<void>.delayed(Duration.zero);
-    if (isDisposed) {
-      return;
-    }
+  void _refresh() {
     emit(
       TicketReady(
-        qrPayload: crypto.qrPayloadFor(ticketId),
+        qrPayload: _crypto.qrPayloadFor(ticketId),
         refreshedAt: DateTime.now(),
       ),
     );

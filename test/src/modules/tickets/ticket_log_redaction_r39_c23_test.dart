@@ -2,8 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
-import 'package:orbital_trips_example/src/modules/booking/booking_module.dart';
-import 'package:orbital_trips_example/src/modules/premium/premium_module.dart';
 import 'package:orbital_trips_example/src/modules/tickets/domain/services/ticket_vault.dart';
 import 'package:orbital_trips_example/src/modules/tickets/tickets_module.dart';
 import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
@@ -13,102 +11,32 @@ import '../../../helpers/test_router.dart';
 
 const _secret = TicketVaultImpl.sampleDeepLinkToken;
 const _ticketUri = '/tickets/TK-LIS-TYO-0312?token=$_secret';
+final _scopeName = RegExp(r'^route:/tickets/TK-LIS-TYO-0312#[0-9a-f]{8}$');
 
 void main() {
-  bool eventContainsSecret(OrbitalLogEvent event) =>
-      event.message.contains(_secret) ||
-      event.details.values.any(
-        (value) => value is String && value.contains(_secret),
-      );
-
-  void expectNoSecretInLog(OrbitalEventLog log) {
-    expect(log.events.where(eventContainsSecret), isEmpty);
+  void expectNoToken(OrbitalEventLog log, [String token = _secret]) {
+    expect(log.events, isNotEmpty);
+    final leaks = log.events.where(
+      (e) => '${e.message} ${e.details}'.contains(token),
+    );
+    expect(leaks, isEmpty);
   }
 
-  testWidgets('C23 R39 push keeps token out of Orbital log events', (
-    tester,
-  ) async {
-    final log = OrbitalEventLog();
-    await tester.pumpWidget(
-      testApp(
-        modules: [
-          authModule,
-          tripsShellModule,
-          ticketsModule,
-          premiumModule,
-          bookingModule,
-        ],
-        initialUri: '/trips',
-        session: AuthSessionController()..login(),
-        restClient: FlakyRestClient(),
-        logger: log.logger,
-      ),
-    );
-    await pumpRouteSettled(tester);
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pumpAndSettle();
+  void expectRedactedScope(OrbitalEventLog log) {
+    final names = log
+        .named(OrbitalLogEventName.scopeCreated)
+        .map((e) => '${e.details['scopeName']}')
+        .where((name) => name.startsWith('route:/tickets/'));
+    expect(names, isNotEmpty);
+    expect(names, everyElement(matches(_scopeName)));
+  }
 
-    final delegate = testDelegate(tester);
-    await delegate.pushUri(Uri.parse(_ticketUri));
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pumpAndSettle();
+  List<OrbitalLogEvent> ticketReplaces(OrbitalEventLog log) => log
+      .named(OrbitalLogEventName.routeReplace)
+      .where((e) => '${e.details['to']}'.startsWith('/tickets/'))
+      .toList();
 
-    expectNoSecretInLog(log);
-    expect(
-      delegate.debugSnapshot().currentUri.toString(),
-      contains('token=$_secret'),
-    );
-    expect(
-      log.events
-          .where((e) => e.name == OrbitalLogEventName.scopeCreated)
-          .map((e) => e.details['scopeName'] as String?),
-      anyElement(
-        allOf(
-          contains('route:/tickets/TK-LIS-TYO-0312'),
-          isNot(contains(_secret)),
-        ),
-      ),
-    );
-    await leaveTicketRoute(tester);
-  });
-
-  testWidgets(
-    'C23 R39 pushReplacementUri redacts token in route_replace logs',
-    (tester) async {
-      final log = OrbitalEventLog();
-      await tester.pumpWidget(
-        testApp(
-          modules: [authModule, tripsShellModule, ticketsModule],
-          initialUri: _ticketUri,
-          session: AuthSessionController()..login(),
-          restClient: FlakyRestClient(),
-          logger: log.logger,
-        ),
-      );
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
-
-      final delegate = testDelegate(tester);
-      await delegate.pushReplacementUri(
-        Uri.parse('/tickets/TK-LIS-TYO-0312?token=orbit-board-TK-LIS-TYO-0312'),
-      );
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
-
-      expectNoSecretInLog(log);
-      final replaces = log.named(OrbitalLogEventName.routeReplace);
-      expect(replaces, isNotEmpty);
-      for (final event in replaces) {
-        expect(event.message, isNot(contains('orbit-board')));
-        expect(event.message, contains('<redacted>'));
-      }
-      await leaveTicketRoute(tester);
-    },
-  );
-
-  testWidgets('C23 R39 pushUriAndRemoveAll redacts token in logs', (
-    tester,
-  ) async {
+  Future<OrbitalEventLog> pumpTrips(WidgetTester tester) async {
     final log = OrbitalEventLog();
     await tester.pumpWidget(
       testApp(
@@ -122,12 +50,125 @@ void main() {
     await pumpRouteSettled(tester);
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
+    return log;
+  }
 
-    await testDelegate(tester).pushUriAndRemoveAll(Uri.parse(_ticketUri));
-    await tester.pump(const Duration(seconds: 2));
+  testWidgets('C23 R39 push keeps the token out of every log event and in '
+      'the debug snapshot', (tester) async {
+    final log = await pumpTrips(tester);
+    final delegate = testDelegate(tester);
+
+    await navigateAndSettle(
+      tester,
+      () => delegate.pushUri(Uri.parse(_ticketUri)),
+    );
+
+    expectNoToken(log);
+    expectRedactedScope(log);
+    expect(
+      delegate.debugSnapshot().currentUri.toString(),
+      contains('token=$_secret'),
+    );
+    await leaveTicketRoute(tester);
+  });
+
+  testWidgets('C23 R39 orbitaltrips deep link logs a redacted deep_link event '
+      'and keeps the token in the debug snapshot', (tester) async {
+    final log = await pumpTrips(tester);
+
+    await tester.binding.handlePushRoute(
+      'orbitaltrips:///tickets/TK-LIS-TYO-0312?token=$_secret',
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
 
-    expectNoSecretInLog(log);
+    expect(find.text('Boarding TK-LIS-TYO-0312'), findsOneWidget);
+    expectNoToken(log);
+    expectRedactedScope(log);
+    expect(
+      log.events.where(
+        (e) => '${e.message} ${e.details}'.contains('<redacted>'),
+      ),
+      isNotEmpty,
+    );
+    expect(
+      testDelegate(tester).debugSnapshot().currentUri.toString(),
+      contains('token=$_secret'),
+    );
     await leaveTicketRoute(tester);
+  });
+
+  testWidgets('C23 R39 pushReplacementUri route_replace events carry the '
+      'redacted URI (analysis.md section 8 leak does not reproduce)', (
+    tester,
+  ) async {
+    final log = await pumpTrips(tester);
+    final delegate = testDelegate(tester);
+    await navigateAndSettle(
+      tester,
+      () => delegate.pushUri(Uri.parse(_ticketUri)),
+    );
+    final replacement = TicketVaultImpl.tokenForBookingId('OB-LIS-TYO-0312');
+
+    await navigateAndSettle(
+      tester,
+      () => delegate.pushReplacementUri(
+        Uri.parse('/tickets/TK-LIS-TYO-0312?token=$replacement'),
+      ),
+    );
+
+    final replaces = ticketReplaces(log);
+    expect(replaces, isNotEmpty);
+    for (final event in replaces) {
+      expect('${event.details['to']}', endsWith('?<redacted>'));
+    }
+    expectNoToken(log);
+    expectNoToken(log, replacement);
+    expectRedactedScope(log);
+    expect(
+      delegate.debugSnapshot().currentUri.toString(),
+      contains('token=$replacement'),
+    );
+    await leaveTicketRoute(tester);
+  });
+
+  testWidgets('C23 R39 pushUriAndRemoveAll route_replace events carry the '
+      'redacted URI', (tester) async {
+    final log = await pumpTrips(tester);
+    final delegate = testDelegate(tester);
+
+    await navigateAndSettle(
+      tester,
+      () => delegate.pushUriAndRemoveAll(Uri.parse(_ticketUri)),
+    );
+
+    expect(
+      ticketReplaces(log).map((e) => e.details['to']),
+      everyElement('/tickets/TK-LIS-TYO-0312?<redacted>'),
+    );
+    expect(ticketReplaces(log), isNotEmpty);
+    expectNoToken(log);
+    expect(
+      delegate.debugSnapshot().currentUri.toString(),
+      contains('token=$_secret'),
+    );
+    await leaveTicketRoute(tester);
+  });
+
+  testWidgets('C23 R39 a blocked link keeps the rejected token out of the log '
+      'events', (tester) async {
+    final log = await pumpTrips(tester);
+    const rejected = 'rejected-qr-token';
+
+    await navigateAndSettle(
+      tester,
+      () => testDelegate(
+        tester,
+      ).pushUri(Uri.parse('/tickets/TK-LIS-TYO-0312?token=$rejected')),
+    );
+
+    expect(log.named(OrbitalLogEventName.middlewareBlocked), isNotEmpty);
+    expectNoToken(log, rejected);
   });
 }

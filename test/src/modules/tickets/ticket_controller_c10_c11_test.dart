@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
@@ -7,76 +5,54 @@ import 'package:orbital_trips_example/src/application/rest/rest_client.dart';
 import 'package:orbital_trips_example/src/modules/tickets/domain/services/ticket_crypto.dart';
 import 'package:orbital_trips_example/src/modules/tickets/presentation/controller/ticket_controller.dart';
 
+OrbitalContainer _scope(FakeAsync async) {
+  final crypto = TicketCrypto(RestClient())..warmUp();
+  async.elapse(const Duration(seconds: 2));
+  final root = OrbitalContainer.createRoot(
+    logger: OrbitalLogger(config: const OrbitalLoggerConfig(enabled: false)),
+  );
+  root.register(
+    OrbitalBinding.lazySingleton<TicketController>(
+      (_) => TicketController(ticketId: 'TK-LIS-TYO-0312', crypto: crypto),
+    ),
+  );
+  root.initialize();
+  async.flushMicrotasks();
+  return root;
+}
+
 void main() {
-  test('C10 onReady refreshes QR payload via TicketCrypto', () {
+  test('C10 onReady refreshes the QR and the periodic timer refreshes it '
+      'again', () {
     fakeAsync((async) {
-      final root = OrbitalContainer.createRoot(
-        logger: OrbitalLogger(
-          config: const OrbitalLoggerConfig(enabled: false),
-        ),
-      );
-      root.register(OrbitalBinding.singleton<RestClient>((_) => RestClient()));
-      root.register(
-        OrbitalBinding.lazySingletonAsync<TicketCrypto>((i) async {
-          final crypto = TicketCrypto(i.get<RestClient>());
-          await crypto.warmUp();
-          return crypto;
-        }),
-      );
-      root.register(
-        OrbitalBinding.singleton<TicketController>(
-          (i) => TicketController(
-            ticketId: 'TK-LIS-TYO-0312',
-            cryptoFuture: i.getAsync<TicketCrypto>(),
-          ),
-        ),
-      );
-      root.initialize();
-      async.flushMicrotasks();
-      async.elapse(const Duration(seconds: 2));
-      async.flushMicrotasks();
+      final root = _scope(async);
+      expect(async.periodicTimerCount, 0);
 
       final controller = root.get<TicketController>();
-      expect(controller.state, isA<TicketReady>());
-      final ready = controller.state as TicketReady;
-      expect(ready.qrPayload, contains('TK-LIS-TYO-0312'));
-    });
-  });
+      final first = controller.state as TicketReady;
+      expect(first.qrPayload, 'orbit-signing-v1:TK-LIS-TYO-0312');
+      expect(async.periodicTimerCount, 1);
 
-  test('C11 timer cancelled and isDisposed after scope dispose', () {
-    fakeAsync((async) {
-      final root = OrbitalContainer.createRoot(
-        logger: OrbitalLogger(
-          config: const OrbitalLoggerConfig(enabled: false),
-        ),
-      );
-      root.register(OrbitalBinding.singleton<RestClient>((_) => RestClient()));
-      root.register(
-        OrbitalBinding.lazySingletonAsync<TicketCrypto>((i) async {
-          final crypto = TicketCrypto(i.get<RestClient>());
-          await crypto.warmUp();
-          return crypto;
-        }),
-      );
-      root.register(
-        OrbitalBinding.singleton<TicketController>(
-          (i) => TicketController(
-            ticketId: 'TK-LIS-TYO-0312',
-            cryptoFuture: i.getAsync<TicketCrypto>(),
-          ),
-        ),
-      );
-      root.initialize();
-      async.flushMicrotasks();
-      async.elapse(const Duration(seconds: 2));
-      async.flushMicrotasks();
-
-      final controller = root.get<TicketController>();
+      async.elapse(TicketController.refreshInterval);
+      expect(identical(controller.state, first), isFalse);
       expect(controller.state, isA<TicketReady>());
 
       root.dispose();
-      async.elapse(TicketController.refreshInterval);
       async.flushMicrotasks();
+    });
+  });
+
+  test('C11 exit cancels the refresh timer and isDisposed is true', () {
+    fakeAsync((async) {
+      final root = _scope(async);
+      final controller = root.get<TicketController>();
+      expect(async.periodicTimerCount, 1);
+      expect(controller.isDisposed, isFalse);
+
+      root.dispose();
+      async.flushMicrotasks();
+
+      expect(async.periodicTimerCount, 0);
       expect(controller.isDisposed, isTrue);
     });
   });

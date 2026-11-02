@@ -337,6 +337,38 @@ void main() {
       _expectSeesView(tester, find.text('Plan: Orbital+'), size, textScale);
     });
 
+    testWidgets('F4 lounge detail page fits the signed-in shell, $view', (
+      tester,
+    ) async {
+      _useView(tester, size, textScale);
+      final membership = MembershipController();
+      final errors = await _layoutErrors(() async {
+        await tester.pumpWidget(
+          testApp(
+            modules: [authModule, tripsShellModule, premiumModule],
+            initialUri: '/premium/upsell',
+            session: AuthSessionController()..login(),
+            membership: membership,
+            restClient: RestClient(),
+          ),
+        );
+        await pumpRouteSettled(tester);
+        await tester.pump(const Duration(seconds: 2));
+        membership.enrollOrbitalPlus();
+        await testDelegate(
+          tester,
+        ).pushUri(Uri.parse('/premium/lounges/qxn-harbor'));
+        await tester.pumpAndSettle();
+      });
+      expect(errors, isEmpty, reason: view);
+      _expectSeesView(
+        tester,
+        find.text('Let membership expire (sample)'),
+        size,
+        textScale,
+      );
+    });
+
     testWidgets('F4 premium upsell page fits the signed-in shell, $view', (
       tester,
     ) async {

@@ -4,10 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:orbital/orbital.dart';
 
 import 'domain/entities/ticket_request_context.dart';
+import 'domain/services/ticket_crypto.dart';
 import 'domain/services/ticket_vault.dart';
 
-/// Validates the boarding token before the ticket page mounts (Flow 5).
-final class TicketTokenMiddleware extends OrbitalMiddleware {
+/// Validates the boarding token, then warms [TicketCrypto] before the ticket
+/// page mounts (Flow 5). Implementing [OrbitalAsyncMiddleware] makes the route
+/// async, so its slide-up `asyncNavigationPageFactory` is used; a rejected
+/// link never builds the crypto.
+final class TicketTokenMiddleware extends OrbitalMiddleware
+    implements OrbitalAsyncMiddleware {
   const TicketTokenMiddleware();
 
   static const invalidMessage = 'Invalid or expired ticket';
@@ -26,19 +31,15 @@ final class TicketTokenMiddleware extends OrbitalMiddleware {
   }
 
   @override
-  OrbitalMiddlewareResult run(OrbitalRouteContext context) {
-    final ticketId = context.pathParams['ticketId'];
-    if (ticketId != null) {
-      context.scope.get<TicketRequestContext>().activeTicketId = ticketId;
-    }
+  Future<OrbitalMiddlewareResult> run(OrbitalRouteContext context) async {
+    final ticketId = context.pathParams['ticketId']!;
     final token = context.queryParams['token'];
-    final valid = context.scope.get<TicketVault>().verify(
-      ticketId ?? '',
-      token,
-    );
-    return valid
-        ? OrbitalMiddlewareResult.continueNavigation
-        : OrbitalMiddlewareResult.block(message: invalidMessage);
+    if (!context.scope.get<TicketVault>().verify(ticketId, token)) {
+      return OrbitalMiddlewareResult.block(message: invalidMessage);
+    }
+    context.scope.get<TicketRequestContext>().activeTicketId = ticketId;
+    await context.scope.getAsync<TicketCrypto>();
+    return OrbitalMiddlewareResult.continueNavigation;
   }
 
   @override
@@ -48,19 +49,9 @@ final class TicketTokenMiddleware extends OrbitalMiddleware {
     OrbitalMiddlewareResult result,
   ) {
     if (result.action == OrbitalMiddlewareAction.block) {
-      ScaffoldMessenger.of(context).showMaterialBanner(
-        MaterialBanner(
-          content: Text(result.message ?? invalidMessage),
-          actions: [
-            TextButton(
-              onPressed: () {
-                ScaffoldMessenger.of(context).hideCurrentMaterialBanner();
-              },
-              child: const Text('Dismiss'),
-            ),
-          ],
-        ),
-      );
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(result.message!)));
     }
   }
 }

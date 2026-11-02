@@ -15,7 +15,9 @@ scopes, keyed currency formatters, runtime flight follow), explore filters and d
 profile `getOrNull` perks, bookings listening to the selected trip, loading skeletons, and
 the route/retention behaviours listed in the table below. Phase **F3** (ORB-18) adds the
 `/booking` wizard (module scope, `onInit`/`onExit`, keyed async quote, price-lock
-middleware, UI blocker on finish, issued booking receipt with Share/Open ticket).
+middleware, UI blocker on finish, issued booking receipt with Share/Open ticket). Phase
+**F4** (ORB-19) adds `orbitaltrips:///` ticket deep links with token verification and log
+redaction, plus the `/premium` area with its guard and reactivation policy.
 
 ## How to run
 
@@ -57,6 +59,8 @@ paths).
                      ├─ branch bookings (/bookings, /bookings/:bookingId, /bookings/:bookingId/ticket — sync middleware)
                      └─ branch profile  (/profile — "Tabs created", Sign out)
 /booking (auth-guarded overlay) ─ /booking/flight (TripSummary args) → /booking/review (async QuoteRequest, PriceLockMiddleware)
+/tickets/:ticketId?token=… (auth-guarded, async TicketTokenMiddleware, slide-up) ─ "Open booking" → bookings branch
+/premium (auth + PremiumGuard, reactivation) ─ /premium/lounges → /premium/lounges/:loungeId; non-members → /premium/upsell
 ```
 
 Flows:
@@ -90,6 +94,8 @@ renders the router's not-found page ("Lost in transit").
 | **Profile perks (F2)** | `/profile` | Premium line via optional binding | `getOrNull<PremiumPerks>()` (C12) | Tests: `profile_premium_c12_test.dart`, `premium_perks_c12_test.dart` |
 | **Bookings ↔ trips (F2)** | Bookings tab | Linked trip title follows selection | `BookingsController.listen(..., fireImmediately: true)` (S04) | Test: `bookings_listen_s04_test.dart` |
 | **Booking wizard (F3)** | `/booking`, `/booking/flight`, `/booking/review`, `/bookings/:bookingId` | Trip detail **Book this trip** → flight step (traveler name) → review (price lock) → issued receipt; Cancel/Finish via delegate URIs; Share uses keyed `ShareDraft` factory | Module scope `module:/booking` with `onInit`/`onExit`; keyed `factoryAsync<QuoteRequest>` (C06); `OfflineQuoteCache` + `dispose:` → `close()` (C07/I04); `PriceLockMiddleware` (R20); presentation precedence page > module > app (R23); module-scoped `BookingWizardController` (S05); UI blocker on finish (R12 critical step) | Tests: `test/src/modules/booking/` (`booking_routes_test.dart`, `quote_request_c06_test.dart`, `offline_quote_cache_i04_test.dart`, `booking_wizard_controller_s05_test.dart`, `share_draft_c03_test.dart` in bookings/, `booking_wizard_ui_blocker_test.dart`, `test/src/application/ui/ui_blocker_*_test.dart`); overflow cases in `skeleton_overflow_landscape_test.dart` |
+| **Ticket deep links (F4)** | `/tickets/:ticketId?token=…`, `orbitaltrips:///tickets/TK-LIS-TYO-0312?token=s3cr3t-qr` | Boarding pass with a QR payload refreshed every 30s, opened by deep link or **Open ticket**; an invalid token shows "Invalid or expired ticket" and keeps the previous page; **Open booking** goes to the bookings branch | `TicketTokenMiddleware` block + UI hooks (R16, R19); `lazySingletonAsync<TicketCrypto>` (C05); `onReady` + `addDisposer(timer.cancel)` (C10, C11); slide-up page and async page factories (R24); scheme parsing and manifests (R38); redaction (R39, C23); branch link (R49) | Tests: `test/src/modules/tickets/`, `test/ticket_flow5_real_app_test.dart` |
+| **Premium area (F4)** | `/premium/lounges`, `/premium/lounges/:loungeId`, `/premium/upsell` | Profile **Orbital+ lounges**; non-members land on upsell; a membership that expires on a lounge detail redirects to upsell on Back | `PremiumGuard` `redirect` + `appliesTo` (R18); `rerunModuleMiddlewaresOnReactivate` (R36); root-bound `MembershipController` | Tests: `test/src/modules/premium/` |
 | **Sign-out** | Profile tab | Closes the session, disposes the branches, returns to `/auth` | `OrbitalShellState.disposeBranches()` via `AppShellController` | Profile → Sign out. Tests: `test/src/modules/trips/trips_shell_navigation_test.dart`, `test/src/modules/profile/` |
 | **Session timeout** | app-wide | 2 min idle or 30s backgrounded signs out, disposes the branches, lands on `/auth` with a snackbar; any touch restarts the countdown | `SessionTimeoutController` (root binding + global, `WidgetsBindingObserver`), `Listener` in `MaterialApp.builder` | Tests: `test/src/application/session/`, `test/session_timeout_logout_test.dart`, `test/session_background_timeout_test.dart` |
 | **Not found** | any unknown URI | "Lost in transit" page with "Go back"; scrolls instead of overflowing on a landscape phone at large text | `notFoundPageBuilder` (not-found is a result, not an exception) | Navigate to an unknown path. Test: `test/src/application/widgets/not_found_view_test.dart` |
@@ -205,6 +211,7 @@ so restore them before committing.
 | Scope harness | `test/helpers/orbital_scope_harness.dart`, used by `test/src/modules/trips/trips_page_scope_harness_test.dart` | `OrbitalScopeProvider` wrapper for widget tests: the Trips page renders data from a fake `TripsRepository` injected through the harness scope, and a failing fake drives the error → "Try again" → success path |
 | **F2 Orbital features** | `test/src/modules/trips/*_{c01,c02,c08,c13,i02,r07,r34,r35,r37,r50,s01,s02}_*.dart`, `trip_detail_c01_c15_r47_s03_test.dart`, `explore/explore_r03_r08_r33_test.dart`, `explore_weather_c12_test.dart`, `profile/profile_premium_c12_test.dart`, `bookings/bookings_listen_s04_test.dart`, `application/shell/shell_peer_controllers_test.dart`, `application/widgets/skeletons/skeleton_overflow_landscape_test.dart` | Each test name includes the feature id it proves (C01, R35, S03, …). |
 | **F3 booking wizard** | `test/src/modules/booking/*.dart`, `test/src/modules/bookings/share_draft_c03_test.dart`, `test/src/application/ui/ui_blocker_controller_test.dart`, `test/src/application/ui/ui_blocker_overlay_test.dart` | C03, C06, C07, I04, R06, R09, R12, R20, R23, S05; UI blocker counter/taps/back; scope re-entry; overflow sweep for booking pages |
+| **F4 tickets and premium** | `test/src/modules/tickets/*.dart`, `test/src/modules/premium/*.dart`, `test/ticket_flow5_real_app_test.dart` | C05, C10, C11, C23, R16, R18, R19, R24, R36, R38, R39, R49; overflow cases in `skeleton_overflow_landscape_test.dart` |
 
 Shared helpers live in `test/helpers/` (`app_start.dart`, `log_in.dart`,
 `orbital_event_log.dart`, `test_router.dart`, `orbital_scope_harness.dart`,
@@ -310,6 +317,16 @@ Not ported in F1:
 - **Wizard booking ids** are synthetic `OB-QXN-QXM-11xx` from `BookingRepositoryImpl`; tickets without a fixture row render a synthetic Orbitair QXN → QXM ticket on the ticket page.
 - **Share snackbar** uses a plain `SnackBar` with the fictitious `ShareDraft.message` (no bank `AppSnackBar` helper).
 - **Presentation markers** on booking async surfaces use `BookingPresentationMarker` strings (`booking factory: page`, `booking async builder: module`, …) checked in tests instead of visible chrome text (R23).
+
+## Deviations from the reference app (F4)
+
+- **`TicketTokenMiddleware` is async** (`OrbitalAsyncMiddleware`), unlike the synchronous sketch in the port notes. It rejects the token first, then awaits `TicketCrypto`, the same shape as the bank's `CardDetailLoadMiddleware`. A rejected link never builds the crypto, and the route gets its async page factory and loading surface.
+- **`TicketController` takes the resolved `TicketCrypto` and is a `lazySingleton` on the route.** Orbital builds page scopes before middlewares run, so an eager controller could not see the verified id; the middleware passes it through the module-level `TicketRequestContext`. `onReady` is synchronous because an async `onReady` keeps the binding "not ready" for the page.
+- **The R49 link uses `OB-LIS-QXN-0312`** (the existing fixture id format), not `BK-0312`. Ticket ids map to booking ids by swapping `TK-` for `OB-`, except the sample `TK-LIS-TYO-0312`, which maps to that fixture.
+- **"Open ticket" on the issued receipt now opens `/tickets/TK-…`** with a token from `TicketVaultImpl`; the F3 `/bookings/:bookingId/ticket` route still exists.
+- **The block message is a plain `SnackBar`** (no bank `AppSnackBar` helper), and it clears the "Verifying boarding pass…" snackbar shown by `onBeforeRun`.
+- **Lounge detail has a "Let membership expire (sample)" button** so Flow 6 can be run by hand. The Lab "redirect loop" toggle is out of scope, so `PremiumGuard` has no `excludeUpsell` flag.
+- **Redaction:** `route_replace` is redacted in Orbital 0.6.0 (`orbital_navigation_stack_controller.dart:425-426, 500-501, 518-519`), so the leak suspected in the port notes does not reproduce and the app needs no mitigation. `engine.lastBlocked.toString()` does contain the raw URI, but no log event carries it; the app never logs or displays that exception.
 
 ### Pending manual / DevTools checks (F2)
 

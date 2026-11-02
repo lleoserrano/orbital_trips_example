@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
@@ -8,44 +9,56 @@ import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart'
 
 import '../../../helpers/test_router.dart';
 
-void main() {
-  testWidgets(
-    'R19 TicketTokenMiddleware onBeforeRun and onAfterRun are visible',
-    (tester) async {
-      await tester.pumpWidget(
-        testApp(
-          modules: [authModule, tripsShellModule, ticketsModule],
-          initialUri: '/trips',
-          session: AuthSessionController()..login(),
-          restClient: FlakyRestClient(),
-        ),
-      );
-      await pumpRouteSettled(tester);
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
-
-      final delegate = testDelegate(tester);
-      final valid = Uri.parse(
-        '/tickets/TK-LIS-TYO-0312?token=${TicketVaultImpl.sampleDeepLinkToken}',
-      );
-      await delegate.pushUri(valid);
-      await tester.pump();
-      expect(find.text('Verifying boarding pass…'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
-
-      await delegate.pop();
-      await tester.pumpAndSettle();
-
-      await delegate.pushUriAndRemoveAll(Uri.parse('/app/trips'));
-      await tester.pumpAndSettle();
-
-      await delegate.pushUri(Uri.parse('/tickets/TK-LIS-TYO-0312?token=bad'));
-      await tester.pumpAndSettle();
-      expect(find.text(TicketTokenMiddleware.invalidMessage), findsOneWidget);
-      await tester.tap(find.text('Dismiss'));
-      await tester.pumpAndSettle();
-      await leaveTicketRoute(tester);
-    },
+Future<void> _pumpTrips(WidgetTester tester) async {
+  await tester.pumpWidget(
+    testApp(
+      modules: [authModule, tripsShellModule, ticketsModule],
+      initialUri: '/trips',
+      session: AuthSessionController()..login(),
+      restClient: FlakyRestClient(),
+    ),
   );
+  await pumpRouteSettled(tester);
+  await tester.pump(const Duration(seconds: 2));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('R19 onBeforeRun shows the verifying snackbar on a valid token '
+      'and onAfterRun stays silent', (tester) async {
+    await _pumpTrips(tester);
+
+    final navigation = testDelegate(tester).pushUri(
+      Uri.parse(
+        '/tickets/TK-LIS-TYO-0312?token=${TicketVaultImpl.sampleDeepLinkToken}',
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Verifying boarding pass…'), findsOneWidget);
+    await navigation;
+    await tester.pumpAndSettle();
+
+    expect(find.text('Boarding TK-LIS-TYO-0312'), findsOneWidget);
+    expect(find.text(TicketTokenMiddleware.invalidMessage), findsNothing);
+    await leaveTicketRoute(tester);
+  });
+
+  testWidgets('R19 onAfterRun replaces the verifying snackbar with the block '
+      'message on an invalid token', (tester) async {
+    await _pumpTrips(tester);
+
+    await navigateAndSettle(
+      tester,
+      () => testDelegate(
+        tester,
+      ).pushUri(Uri.parse('/tickets/TK-LIS-TYO-0312?token=bad')),
+    );
+    // SnackBars dismiss on a timer; settle only proves the entrance finished.
+    expect(
+      find.widgetWithText(SnackBar, 'Invalid or expired ticket'),
+      findsOneWidget,
+    );
+    expect(find.text('Verifying boarding pass…'), findsNothing);
+  });
 }
