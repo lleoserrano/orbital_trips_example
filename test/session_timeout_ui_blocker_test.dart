@@ -18,6 +18,14 @@ void main() {
   testWidgets('session timeout sign-out releases UI blocker after teardown', (
     tester,
   ) async {
+    final blockedSnapshots = <bool>[];
+    void recordBlocked() {
+      blockedSnapshots.add(uiBlocker.blocked);
+    }
+
+    uiBlocker.addListener(recordBlocked);
+    addTearDown(() => uiBlocker.removeListener(recordBlocked));
+
     try {
       await tester.pumpWidget(const OrbitalTripsApp());
       await pumpPastSplash(tester);
@@ -29,6 +37,7 @@ void main() {
       await tester.pump(const Duration(minutes: 2));
       await tester.pumpAndSettle();
 
+      expect(blockedSnapshots, contains(isTrue));
       expect(uiBlocker.blocked, isFalse);
       expect(
         find.text('Pick up your trips where you left them.'),
