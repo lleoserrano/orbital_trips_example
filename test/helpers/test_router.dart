@@ -167,7 +167,7 @@ Future<void> pumpSignedInTripsShell(
 /// Opens trip detail via deep link (avoids off-stage transition layout in tests).
 Future<void> pumpSignedInTripDetail(
   WidgetTester tester, {
-  String tripId = 'lis-qxm-2027',
+  String tripId = 'qxx-qxm-2027',
   RestClient? restClient,
 }) async {
   await tester.binding.setSurfaceSize(const Size(1280, 900));

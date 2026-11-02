@@ -10,7 +10,7 @@ final class TicketVaultImpl implements TicketVault {
   /// Valid QR token for the sample deep link (R38 / Flow 5).
   static const sampleDeepLinkToken = 's3cr3t-qr';
 
-  static const _sampleDeepLinkTicketId = 'OB-PASS-LIS-QXN-0312';
+  static const _sampleDeepLinkTicketId = 'OB-PASS-QXX-QXN-0312';
 
   @override
   bool verify(String ticketId, String? token) {

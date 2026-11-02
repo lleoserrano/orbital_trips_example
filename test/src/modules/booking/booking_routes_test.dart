@@ -30,7 +30,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
         logger: log.logger,
@@ -60,7 +60,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
       ),
@@ -69,15 +69,15 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     final summary = tripSummaryFromDetail(
-      tripId: 'lis-qxm-2027',
-      title: 'Lisbon → Spires',
+      tripId: 'qxx-qxm-2027',
+      title: 'Vexley → Spires',
       routeLabel: 'Orbitair QXN → QXM',
       flightNumber: 'Orbitair 1234',
       priceEurCents: 450_000,
     );
     await testDelegate(tester).pushNamed('/booking/flight', arguments: summary);
     await tester.pumpAndSettle();
-    expect(find.text('Lisbon → Spires'), findsOneWidget);
+    expect(find.text('Vexley → Spires'), findsOneWidget);
     expect(find.textContaining('Orbitair 1234'), findsOneWidget);
   });
 
@@ -87,7 +87,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
       ),
@@ -116,7 +116,7 @@ void main() {
       await tester.pumpWidget(
         testApp(
           modules: [authModule, tripsShellModule, bookingWithSpy],
-          initialUri: '/trips/lis-qxm-2027',
+          initialUri: '/trips/qxx-qxm-2027',
           session: AuthSessionController()..login(),
           restClient: FlakyRestClient(),
         ),
@@ -145,7 +145,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
       ),
@@ -191,7 +191,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
       ),
@@ -225,7 +225,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
       ),
@@ -240,7 +240,7 @@ void main() {
         .getOrbital<OfflineQuoteCache>();
     final snapshot = cache.snapshot;
     expect(snapshot, isNotNull);
-    expect(snapshot!.tripId, 'lis-qxm-2027');
+    expect(snapshot!.tripId, 'qxx-qxm-2027');
     expect(snapshot.passengerName, 'Sample Traveler');
     expect(snapshot.priceEurCents, 248_000);
   });
@@ -251,7 +251,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
       ),
@@ -273,7 +273,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
       ),
@@ -299,7 +299,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
       ),
@@ -326,7 +326,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
       ),
@@ -342,7 +342,7 @@ void main() {
     await tester.tap(find.text('Finish booking'));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    await testDelegate(tester).pushNamed('/trips/lis-qxm-2027');
+    await testDelegate(tester).pushNamed('/trips/qxx-qxm-2027');
     await tester.pumpAndSettle();
     await startBookingWizard(tester);
     final second = tester
@@ -357,7 +357,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
       ),

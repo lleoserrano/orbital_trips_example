@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:orbital/orbital.dart';
 
@@ -47,35 +48,41 @@ final class AppRouter {
     OrbitalAsyncNavigationState state,
   ) => GlobalAsyncLoadingSurface(state: state);
 
-  static final _routingConfig = ValueNotifier<OrbitalRoutingConfig>(
-    OrbitalRoutingConfig(
-      modules: [
-        splashModule,
-        onboardingModule,
-        authModule,
-        tripsShellModule,
-        bookingModule,
-        ticketsModule,
-        premiumModule,
-        labModule,
-      ],
-      notFoundPageBuilder: (context) => const NotFoundView(),
-      // Global page factory: branded transition on every route, a custom
-      // OrbitalPageFactory at the routing config level.
-      pageFactory: tripsPageFactory,
-      asyncNavigationBuilder: globalAsyncNavigationBuilder,
-    ),
-  );
+  static ValueNotifier<OrbitalRoutingConfig> _routingConfig({
+    required bool includeLab,
+  }) {
+    return ValueNotifier(
+      OrbitalRoutingConfig(
+        modules: [
+          splashModule,
+          onboardingModule,
+          authModule,
+          tripsShellModule,
+          bookingModule,
+          ticketsModule,
+          premiumModule,
+          if (includeLab) labModule,
+        ],
+        notFoundPageBuilder: (context) => const NotFoundView(),
+        // Global page factory: branded transition on every route, a custom
+        // OrbitalPageFactory at the routing config level.
+        pageFactory: tripsPageFactory,
+        asyncNavigationBuilder: globalAsyncNavigationBuilder,
+      ),
+    );
+  }
 
   /// Builds the trips app router (production defaults keep the DevTools bridge on).
   static OrbitalRouter buildTripsRouter({
+    bool includeLab = kDebugMode,
     bool enableDevtoolsBridge = true,
     String devtoolsAppId = AppRouter.devtoolsAppId,
+    Uri? initialUri,
   }) {
     return OrbitalRouter.routingConfig(
-      routingConfig: _routingConfig,
+      routingConfig: _routingConfig(includeLab: includeLab),
       bindings: appBindings,
-      initialUri: resolveTripsInitialUri(),
+      initialUri: initialUri ?? resolveTripsInitialUri(),
       navigatorKey: navigatorKey,
       scopeFactory: tripsOrbitalScopeFactory,
       retentionPolicy: retentionPolicy,
@@ -92,7 +99,16 @@ final class AppRouter {
   ///
   /// Host-level routes use [tripsPageFactory]; tab pushes inside the shell
   /// still inherit [tripsTabPageFactory] from [tripsShellModule].
-  static final tripsRouter = buildTripsRouter();
+  static OrbitalRouter? _tripsRouter;
+
+  static OrbitalRouter get tripsRouter => _tripsRouter ??= buildTripsRouter();
+
+  /// Tears down the production router and its route scopes (host-level tickets
+  /// included). Safe to call when no [MaterialApp.router] still references it.
+  static void disposeTripsRouter() {
+    _tripsRouter?.dispose();
+    _tripsRouter = null;
+  }
 
   /// Resolves the cold-start URI (testable without building the router).
   ///

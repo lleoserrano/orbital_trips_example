@@ -13,7 +13,7 @@ import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart'
 import '../../../helpers/test_router.dart';
 
 const _ticketUri =
-    '/tickets/OB-PASS-LIS-QXN-0312?token=${TicketVaultImpl.sampleDeepLinkToken}';
+    '/tickets/OB-PASS-QXX-QXN-0312?token=${TicketVaultImpl.sampleDeepLinkToken}';
 
 class _GatedCryptoRestClient extends RestClient {
   final gate = Completer<void>();
@@ -44,7 +44,7 @@ double _slideDy(WidgetTester tester) {
   final slide = tester.widget<SlideTransition>(
     find
         .ancestor(
-          of: find.text('Boarding OB-PASS-LIS-QXN-0312'),
+          of: find.text('Boarding OB-PASS-QXX-QXN-0312'),
           matching: find.byType(SlideTransition),
         )
         .first,

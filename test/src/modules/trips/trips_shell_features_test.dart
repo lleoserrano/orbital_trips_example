@@ -190,27 +190,27 @@ void main() {
     final callsBefore = restClient.calls;
     await tester.tap(find.text('Harbor hop'));
     await tester.pumpAndSettle();
-    expect(find.text('LIS → QXN'), findsOneWidget);
-    expect(find.text('Ticket OB-LIS-QXN-0312'), findsOneWidget);
+    expect(find.text('QXX → QXN'), findsOneWidget);
+    expect(find.text('Ticket OB-QXX-QXN-0312'), findsOneWidget);
 
     // Trips is still on its root: the push stayed inside Bookings.
     await tester.tap(find.byTooltip('Trips'));
     await tester.pumpAndSettle();
     expect(_activeTab(tester), 0);
     expect(find.text('Your trips'), findsOneWidget);
-    expect(find.text('Ticket OB-LIS-QXN-0312'), findsNothing);
+    expect(find.text('Ticket OB-QXX-QXN-0312'), findsNothing);
 
     // Back on Bookings, the ticket is still on top of its list.
     await tester.tap(find.byTooltip('Bookings'));
     await tester.pumpAndSettle();
-    expect(find.text('Ticket OB-LIS-QXN-0312'), findsOneWidget);
-    final stackWithTicket = _branchPages(tester, 'Ticket OB-LIS-QXN-0312');
+    expect(find.text('Ticket OB-QXX-QXN-0312'), findsOneWidget);
+    final stackWithTicket = _branchPages(tester, 'Ticket OB-QXX-QXN-0312');
     expect(stackWithTicket, hasLength(2));
     expect(stackWithTicket.first.key, listPage.key);
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('Ticket OB-LIS-QXN-0312'), findsNothing);
+    expect(find.text('Ticket OB-QXX-QXN-0312'), findsNothing);
     expect(find.text('Your bookings'), findsOneWidget);
     expect(_activeTab(tester), 2);
 

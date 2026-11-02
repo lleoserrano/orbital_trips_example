@@ -24,18 +24,18 @@ abstract final class FictitiousFixtures {
       region: 'Highland Belt',
     ),
     DestinationFixture(
-      id: 'dest-lis',
-      code: 'LIS',
-      displayName: 'Lisbon Sample Port',
+      id: 'dest-qxx',
+      code: 'QXX',
+      displayName: 'Vexley Sample Port',
       region: 'Harbor District',
     ),
   ];
 
   static const tickets = <TicketFixture>[
     TicketFixture(
-      id: 'OB-LIS-QXN-0312',
+      id: 'OB-QXX-QXN-0312',
       routeLabel: 'Harbor hop',
-      fromCode: 'LIS',
+      fromCode: 'QXX',
       toCode: 'QXN',
     ),
     TicketFixture(
@@ -46,14 +46,14 @@ abstract final class FictitiousFixtures {
     ),
   ];
 
-  static const tripLegCodes = ['LIS', 'QXN', 'QXM'];
+  static const tripLegCodes = ['QXX', 'QXN', 'QXM'];
 
   static const tripSummaries = <TripSummary>[
     TripSummary(
-      id: 'lis-qxm-2027',
-      title: 'Lisbon → Spires',
+      id: 'qxx-qxm-2027',
+      title: 'Vexley → Spires',
       dateLabel: '12–20 Mar 2027',
-      legCodes: ['LIS', 'QXM'],
+      legCodes: ['QXX', 'QXM'],
     ),
     TripSummary(
       id: 'trip-harbor-loop',
@@ -65,7 +65,7 @@ abstract final class FictitiousFixtures {
       id: 'trip-coastal-a',
       title: 'Coastal sample A',
       dateLabel: 'Apr 2027',
-      legCodes: ['LIS', 'QXN'],
+      legCodes: ['QXX', 'QXN'],
     ),
     TripSummary(
       id: 'trip-coastal-b',
@@ -77,7 +77,7 @@ abstract final class FictitiousFixtures {
       id: 'trip-coastal-c',
       title: 'Coastal sample C',
       dateLabel: 'Jun 2027',
-      legCodes: ['QXM', 'LIS'],
+      legCodes: ['QXM', 'QXX'],
     ),
   ];
 
@@ -96,12 +96,12 @@ abstract final class FictitiousFixtures {
       id: summary.id,
       title: summary.title,
       dateLabel: summary.dateLabel,
-      budgetEurCents: summary.id == 'lis-qxm-2027' ? 248000 : 120000,
-      budgetJpyCents: summary.id == 'lis-qxm-2027' ? 4120000 : 900000,
-      flightNumber: summary.id == 'lis-qxm-2027'
+      budgetEurCents: summary.id == 'qxx-qxm-2027' ? 248000 : 120000,
+      budgetJpyCents: summary.id == 'qxx-qxm-2027' ? 4120000 : 900000,
+      flightNumber: summary.id == 'qxx-qxm-2027'
           ? 'Orbitair 1234'
           : 'Orbitair 9001',
-      dayCount: summary.id == 'lis-qxm-2027' ? 9 : 5,
+      dayCount: summary.id == 'qxx-qxm-2027' ? 9 : 5,
     );
   }
 
@@ -109,7 +109,7 @@ abstract final class FictitiousFixtures {
     final detail = tripDetail(tripId);
     final index = dayIndex.clamp(1, detail.dayCount);
     final titles = switch (tripId) {
-      'lis-qxm-2027' => [
+      'qxx-qxm-2027' => [
         'Arrival day',
         'Shinjuku stroll',
         'Shibuya + Harajuku',

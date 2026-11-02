@@ -10,7 +10,7 @@ import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart'
 import '../../../helpers/test_router.dart';
 
 const _ticketUri =
-    '/tickets/OB-PASS-LIS-QXN-0312?token=${TicketVaultImpl.sampleDeepLinkToken}';
+    '/tickets/OB-PASS-QXX-QXN-0312?token=${TicketVaultImpl.sampleDeepLinkToken}';
 
 void main() {
   Future<AppShellController> pumpTicket(WidgetTester tester) async {
@@ -31,7 +31,7 @@ void main() {
       tester,
       () => testDelegate(tester).pushUri(Uri.parse(_ticketUri)),
     );
-    expect(find.text('Boarding OB-PASS-LIS-QXN-0312'), findsOneWidget);
+    expect(find.text('Boarding OB-PASS-QXX-QXN-0312'), findsOneWidget);
     return shell;
   }
 
@@ -39,13 +39,13 @@ void main() {
       'booking', (tester) async {
     final shell = await pumpTicket(tester);
 
-    await tester.tap(find.text('Open booking OB-LIS-QXN-0312'));
+    await tester.tap(find.text('Open booking OB-QXX-QXN-0312'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
 
     expect(find.text('Booking issued'), findsOneWidget);
-    expect(find.textContaining('OB-LIS-QXN-0312'), findsWidgets);
+    expect(find.textContaining('OB-QXX-QXN-0312'), findsWidgets);
     expect(shell.currentShell!.activeIndex, 2);
     await leaveTicketRoute(tester);
   });
@@ -55,7 +55,7 @@ void main() {
     final shell = await pumpTicket(tester);
 
     await tester.binding.handlePushRoute(
-      'orbitaltrips:///bookings/OB-LIS-QXN-0312',
+      'orbitaltrips:///bookings/OB-QXX-QXN-0312',
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));

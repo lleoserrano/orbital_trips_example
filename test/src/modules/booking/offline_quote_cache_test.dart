@@ -46,7 +46,7 @@ void main() {
     final cache = _CloseGuardSpyCache();
     cache.store(
       const QuoteSnapshot(
-        tripId: 'lis-qxm-2027',
+        tripId: 'qxx-qxm-2027',
         priceEurCents: 100,
         passengerName: 'Sample Traveler',
       ),
@@ -70,7 +70,7 @@ void main() {
       await tester.pumpWidget(
         testApp(
           modules: [authModule, tripsShellModule, bookingWithSpy],
-          initialUri: '/trips/lis-qxm-2027',
+          initialUri: '/trips/qxx-qxm-2027',
           session: AuthSessionController()..login(),
           restClient: FlakyRestClient(),
         ),

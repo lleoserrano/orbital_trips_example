@@ -13,7 +13,7 @@ OrbitalContainer _scope(FakeAsync async) {
   );
   root.register(
     OrbitalBinding.lazySingleton<TicketController>(
-      (_) => TicketController(ticketId: 'OB-PASS-LIS-QXN-0312', crypto: crypto),
+      (_) => TicketController(ticketId: 'OB-PASS-QXX-QXN-0312', crypto: crypto),
     ),
   );
   root.initialize();
@@ -35,12 +35,37 @@ void main() {
         reason: 'C10 onReady must refresh the QR before any timer tick',
       );
       final first = controller.state as TicketReady;
-      expect(first.qrPayload, 'orbit-signing-v1:OB-PASS-LIS-QXN-0312');
+      expect(first.qrPayload, 'orbit-signing-v1:OB-PASS-QXX-QXN-0312');
       expect(async.periodicTimerCount, 1);
 
       async.elapse(TicketController.refreshInterval);
       expect(identical(controller.state, first), isFalse);
       expect(controller.state, isA<TicketReady>());
+
+      root.dispose();
+      async.flushMicrotasks();
+    });
+  });
+
+  test('C10 periodic refresh waits 30 seconds between ticks', () {
+    fakeAsync((async) {
+      final root = _scope(async);
+      final controller = root.get<TicketController>();
+      final first = controller.state as TicketReady;
+
+      async.elapse(const Duration(seconds: 29));
+      expect(
+        identical(controller.state, first),
+        isTrue,
+        reason: 'C10 must not refresh the QR before 30s',
+      );
+
+      async.elapse(const Duration(seconds: 1));
+      expect(
+        identical(controller.state, first),
+        isFalse,
+        reason: 'C10 must refresh the QR at 30s',
+      );
 
       root.dispose();
       async.flushMicrotasks();

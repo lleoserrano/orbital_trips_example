@@ -10,7 +10,7 @@ void main() {
       expect(explore.destinations.every((d) => d.code.length == 3), isTrue);
       expect(
         explore.destinations.map((d) => d.code),
-        containsAll(['QXN', 'QXM', 'LIS']),
+        containsAll(['QXN', 'QXM', 'QXX']),
       );
       expect(explore.destinations.map((d) => d.code), isNot(contains('NVA')));
       expect(explore.destinations.map((d) => d.code), isNot(contains('MER')));
@@ -31,8 +31,8 @@ void main() {
 
       expect(FictitiousFixtures.ticketById('missing'), isNull);
       expect(
-        FictitiousFixtures.ticketById('OB-LIS-QXN-0312')!.id,
-        'OB-LIS-QXN-0312',
+        FictitiousFixtures.ticketById('OB-QXX-QXN-0312')!.id,
+        'OB-QXX-QXN-0312',
       );
     },
   );

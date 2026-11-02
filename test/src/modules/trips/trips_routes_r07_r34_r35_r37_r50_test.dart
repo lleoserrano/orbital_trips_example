@@ -31,8 +31,8 @@ void main() {
     tester,
   ) async {
     await pumpSignedInTripsShell(tester);
-    await openTripFromList(tester, 'Lisbon → Spires');
-    await testDelegate(tester).pushNamed('/trips/lis-qxm-2027/days/3');
+    await openTripFromList(tester, 'Vexley → Spires');
+    await testDelegate(tester).pushNamed('/trips/qxx-qxm-2027/days/3');
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
     expect(find.text('Shibuya + Harajuku'), findsOneWidget);
@@ -48,7 +48,7 @@ void main() {
       'Coastal sample A',
       'Coastal sample B',
       'Coastal sample C',
-      'Lisbon → Spires',
+      'Vexley → Spires',
     ]) {
       await openTripFromList(tester, title);
       await popTripDetailFromAppBar(tester);
@@ -57,7 +57,7 @@ void main() {
     expect(retainedTripsPageScopeKeys(shellController), {
       'trip:trip-coastal-b',
       'trip:trip-coastal-c',
-      'trip:lis-qxm-2027',
+      'trip:qxx-qxm-2027',
     });
   });
 
@@ -67,15 +67,15 @@ void main() {
     final shellController = AppShellController();
     await pumpSignedInTripsShell(tester, shellController: shellController);
 
-    await openTripFromList(tester, 'Lisbon → Spires');
+    await openTripFromList(tester, 'Vexley → Spires');
     final firstController = visibleTripDetailController(tester);
     await popTripDetailFromAppBar(tester);
     expect(
       retainedTripsPageScopeKeys(shellController),
-      contains('trip:lis-qxm-2027'),
+      contains('trip:qxx-qxm-2027'),
     );
 
-    await openTripFromList(tester, 'Lisbon → Spires');
+    await openTripFromList(tester, 'Vexley → Spires');
     final secondController = visibleTripDetailController(tester);
     expect(identical(firstController, secondController), isTrue);
     expect(find.text('Visits: 1'), findsOneWidget);
@@ -87,7 +87,7 @@ void main() {
     final shellController = AppShellController();
     await pumpSignedInTripsShell(tester, shellController: shellController);
 
-    await openTripFromList(tester, 'Lisbon → Spires');
+    await openTripFromList(tester, 'Vexley → Spires');
     final lisbonController = visibleTripDetailController(tester);
     await popTripDetailFromAppBar(tester);
     await openTripFromList(tester, 'Coastal sample A');
@@ -96,14 +96,14 @@ void main() {
     await popTripDetailFromAppBar(tester);
     expect(
       retainedTripsPageScopeKeys(shellController),
-      containsAll(['trip:lis-qxm-2027', 'trip:trip-coastal-a']),
+      containsAll(['trip:qxx-qxm-2027', 'trip:trip-coastal-a']),
     );
   });
 
   testWidgets('R50 popRoute pops day then detail then list', (tester) async {
     await pumpSignedInTripsShell(tester);
-    await openTripFromList(tester, 'Lisbon → Spires');
-    await testDelegate(tester).pushNamed('/trips/lis-qxm-2027/days/1');
+    await openTripFromList(tester, 'Vexley → Spires');
+    await testDelegate(tester).pushNamed('/trips/qxx-qxm-2027/days/1');
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
@@ -124,7 +124,7 @@ void main() {
   testWidgets('R37 mid-exit pop keeps scope readable', (tester) async {
     await pumpSignedInTripsShell(tester, disableAnimations: false);
     addTearDown(() => restoreTestAnimationMode(tester));
-    await openTripFromList(tester, 'Lisbon → Spires');
+    await openTripFromList(tester, 'Vexley → Spires');
     final controllerBeforePop = visibleTripDetailController(tester);
     expect(find.text('Visits: 1'), findsOneWidget);
 
@@ -143,8 +143,8 @@ void main() {
       'alive until the exit animation ends, then disposes it', (tester) async {
     await pumpSignedInTripsShell(tester, disableAnimations: false);
     addTearDown(() => restoreTestAnimationMode(tester));
-    await openTripFromList(tester, 'Lisbon → Spires');
-    await testDelegate(tester).pushNamed('/trips/lis-qxm-2027/days/3');
+    await openTripFromList(tester, 'Vexley → Spires');
+    await testDelegate(tester).pushNamed('/trips/qxx-qxm-2027/days/3');
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text('Shibuya + Harajuku'), findsOneWidget);
@@ -185,8 +185,8 @@ void main() {
 
   testWidgets('F2 day stack survives explore tab switch', (tester) async {
     await pumpSignedInTripsShell(tester);
-    await openTripFromList(tester, 'Lisbon → Spires');
-    await testDelegate(tester).pushNamed('/trips/lis-qxm-2027/days/3');
+    await openTripFromList(tester, 'Vexley → Spires');
+    await testDelegate(tester).pushNamed('/trips/qxx-qxm-2027/days/3');
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
     expect(find.text('Shibuya + Harajuku'), findsOneWidget);

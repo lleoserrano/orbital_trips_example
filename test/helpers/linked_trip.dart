@@ -6,7 +6,7 @@ import 'test_router.dart';
 /// Bookings, which must show exactly one "Linked trip" line for it (S04/R47).
 Future<void> expectOpenedTripLinkedInBookings(
   WidgetTester tester, {
-  String title = 'Lisbon → Spires',
+  String title = 'Vexley → Spires',
 }) async {
   await openTripFromList(tester, title);
   await tester.tap(find.byTooltip('Bookings'));

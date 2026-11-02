@@ -33,7 +33,7 @@ void main() {
 
       expect(find.text('Every leg of the trip, in one place.'), findsOneWidget);
       expect(
-        find.bySemanticsLabel('Sample route from LIS to QXM'),
+        find.bySemanticsLabel('Sample route from QXX to QXM'),
         findsOneWidget,
       );
 

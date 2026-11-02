@@ -6,8 +6,8 @@ import 'package:orbital_trips_example/src/modules/booking/domain/entities/trip_s
 void main() {
   test('Q23 booking ids are sequenced per repository instance', () async {
     const summary = TripSummary(
-      tripId: 'lis-qxm-2027',
-      title: 'Lisbon → Spires',
+      tripId: 'qxx-qxm-2027',
+      title: 'Vexley → Spires',
       routeLabel: 'Orbitair QXN → QXM',
       flightNumber: 'Orbitair 1234',
       priceEurCents: 120_000,

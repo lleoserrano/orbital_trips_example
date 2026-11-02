@@ -34,8 +34,8 @@ OrbitalModule bookingModuleWithOfflineQuoteCache(
 
 Future<void> startBookingWizard(WidgetTester tester) async {
   final summary = tripSummaryFromDetail(
-    tripId: 'lis-qxm-2027',
-    title: 'Lisbon → Spires',
+    tripId: 'qxx-qxm-2027',
+    title: 'Vexley → Spires',
     routeLabel: 'Orbitair QXN → QXM',
     flightNumber: 'Orbitair 1234',
     priceEurCents: 248_000,

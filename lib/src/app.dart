@@ -27,6 +27,7 @@ class _OrbitalTripsAppState extends State<OrbitalTripsApp> {
   @override
   void dispose() {
     sessionTimeoutController.dispose();
+    AppRouter.disposeTripsRouter();
     super.dispose();
   }
 

@@ -29,7 +29,7 @@ class _OnboardingPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const Spacer(),
-                        const _RouteLine(from: 'LIS', to: 'QXM'),
+                        const _RouteLine(from: 'QXX', to: 'QXM'),
                         const SizedBox(height: AppSpacing.xxl),
                         Semantics(
                           header: true,

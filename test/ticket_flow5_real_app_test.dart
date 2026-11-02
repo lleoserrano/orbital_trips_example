@@ -11,7 +11,7 @@ import 'helpers/app_start.dart';
 import 'helpers/log_in.dart';
 
 const _secret = 's3cr3t-qr';
-const _replacement = 'orbit-board-OB-PASS-LIS-QXN-0312';
+const _replacement = 'orbit-board-OB-PASS-QXX-QXN-0312';
 
 void main() {
   // AppRouter.tripsRouter and tripsLogger are app-wide singletons, so Flow 5
@@ -47,11 +47,11 @@ void main() {
       await logIn(tester);
 
       await settleLink(
-        'orbitaltrips:///tickets/OB-PASS-LIS-QXN-0312?token=$_secret',
+        'orbitaltrips:///tickets/OB-PASS-QXX-QXN-0312?token=$_secret',
       );
-      expect(find.text('Boarding OB-PASS-LIS-QXN-0312'), findsOneWidget);
+      expect(find.text('Boarding OB-PASS-QXX-QXN-0312'), findsOneWidget);
       expect(
-        find.text('orbit-signing-v1:OB-PASS-LIS-QXN-0312'),
+        find.text('orbit-signing-v1:OB-PASS-QXX-QXN-0312'),
         findsOneWidget,
       );
       expect(
@@ -61,7 +61,7 @@ void main() {
 
       await settle(
         delegate.pushReplacementUri(
-          Uri.parse('/tickets/OB-PASS-LIS-QXN-0312?token=$_replacement'),
+          Uri.parse('/tickets/OB-PASS-QXX-QXN-0312?token=$_replacement'),
         ),
       );
       expect(
@@ -70,14 +70,14 @@ void main() {
       );
 
       await tester.binding.handlePushRoute(
-        'orbitaltrips:///tickets/OB-PASS-LIS-QXN-0312?token=wrong',
+        'orbitaltrips:///tickets/OB-PASS-QXX-QXN-0312?token=wrong',
       );
       await tester.pump();
       // Shorter than the block snackbar's 4s, so it is still on screen.
       for (var frame = 0; frame < 5; frame++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.text('Boarding OB-PASS-LIS-QXN-0312'), findsOneWidget);
+      expect(find.text('Boarding OB-PASS-QXX-QXN-0312'), findsOneWidget);
       expect(delegate.engine.lastBlocked, isNotNull);
       expect(delegate.engine.lastBlocked.toString(), isNot(contains('wrong')));
       expect(
@@ -93,12 +93,12 @@ void main() {
       }
       expect(
         logged.where(
-          (line) => line.contains('/tickets/OB-PASS-LIS-QXN-0312?<redacted>'),
+          (line) => line.contains('/tickets/OB-PASS-QXX-QXN-0312?<redacted>'),
         ),
         isNotEmpty,
       );
 
-      await settleLink('orbitaltrips:///bookings/OB-LIS-QXN-0312');
+      await settleLink('orbitaltrips:///bookings/OB-QXX-QXN-0312');
       expect(find.text('Booking issued'), findsOneWidget);
       expect(appShellController.currentShell!.activeIndex, 2);
       // The eager bookings list is still on its one fake request (2s).

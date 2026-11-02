@@ -30,16 +30,24 @@ void main() {
 
     final navigation = testDelegate(tester).pushUri(
       Uri.parse(
-        '/tickets/OB-PASS-LIS-QXN-0312?token=${TicketVaultImpl.sampleDeepLinkToken}',
+        '/tickets/OB-PASS-QXX-QXN-0312?token=${TicketVaultImpl.sampleDeepLinkToken}',
       ),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
+    final verifying = tester.widget<SnackBar>(
+      find.widgetWithText(SnackBar, 'Verifying boarding pass…'),
+    );
+    expect(
+      verifying.duration,
+      const Duration(milliseconds: 400),
+      reason: 'R19 verifying snackbar must stay on screen for 400 ms',
+    );
     expect(find.text('Verifying boarding pass…'), findsOneWidget);
     await navigation;
     await tester.pumpAndSettle();
 
-    expect(find.text('Boarding OB-PASS-LIS-QXN-0312'), findsOneWidget);
+    expect(find.text('Boarding OB-PASS-QXX-QXN-0312'), findsOneWidget);
     expect(find.text(TicketTokenMiddleware.invalidMessage), findsNothing);
     await leaveTicketRoute(tester);
   });
@@ -52,7 +60,7 @@ void main() {
       tester,
       () => testDelegate(
         tester,
-      ).pushUri(Uri.parse('/tickets/OB-PASS-LIS-QXN-0312?token=bad')),
+      ).pushUri(Uri.parse('/tickets/OB-PASS-QXX-QXN-0312?token=bad')),
     );
     // SnackBars dismiss on a timer; settle only proves the entrance finished.
     expect(
@@ -65,7 +73,7 @@ void main() {
   testWidgets('R19 a repeated block starts its message on the next frame '
       'instead of waiting for the previous snackbar to exit', (tester) async {
     await _pumpTrips(tester);
-    const link = '/tickets/OB-PASS-LIS-QXN-0312?token=bad';
+    const link = '/tickets/OB-PASS-QXX-QXN-0312?token=bad';
     await navigateAndSettle(
       tester,
       () => testDelegate(tester).pushUri(Uri.parse(link)),

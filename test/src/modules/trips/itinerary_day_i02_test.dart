@@ -16,8 +16,8 @@ import '../../../helpers/test_router.dart';
 void main() {
   testWidgets('I02 itinerary day reads Trips module marker', (tester) async {
     await pumpSignedInTripsShell(tester);
-    await openTripFromList(tester, 'Lisbon → Spires');
-    await testDelegate(tester).pushNamed('/trips/lis-qxm-2027/days/3');
+    await openTripFromList(tester, 'Vexley → Spires');
+    await testDelegate(tester).pushNamed('/trips/qxx-qxm-2027/days/3');
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
     expect(find.text('Shibuya + Harajuku'), findsOneWidget);
@@ -42,9 +42,9 @@ void main() {
     );
     addTearDown(scope.dispose);
     final routeContext = OrbitalRouteContext(
-      uri: Uri.parse('/trips/lis-qxm-2027/days/3'),
-      path: '/trips/lis-qxm-2027/days/3',
-      pathParams: const {'tripId': 'lis-qxm-2027', 'dayIndex': '3'},
+      uri: Uri.parse('/trips/qxx-qxm-2027/days/3'),
+      path: '/trips/qxx-qxm-2027/days/3',
+      pathParams: const {'tripId': 'qxx-qxm-2027', 'dayIndex': '3'},
       queryParams: const {},
       queryParametersAll: const {},
       fragment: '',

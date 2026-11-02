@@ -16,10 +16,10 @@ void main() {
       eurFormatter: EurTripCurrencyFormatter(),
       jpyFormatter: JpyTripCurrencyFormatter(),
     );
-    await controller.load('lis-qxm-2027');
-    await controller.load('lis-qxm-2027');
+    await controller.load('qxx-qxm-2027');
+    await controller.load('qxx-qxm-2027');
     expect(controller.visitCount, 1);
-    expect(controller.tripId, 'lis-qxm-2027');
+    expect(controller.tripId, 'qxx-qxm-2027');
     expect(TripDetailInitial(), isA<TripDetailState>());
     expect(ItineraryDayInitial(), isA<ItineraryDayState>());
   });

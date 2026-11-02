@@ -47,7 +47,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
     expect(find.text('Bookings'), findsOneWidget);
-    expect(find.textContaining('Linked trip: Lisbon → Spires'), findsOneWidget);
+    expect(find.textContaining('Linked trip: Vexley → Spires'), findsOneWidget);
   });
 
   testWidgets('S03 watch rebuilds list after refresh', (tester) async {

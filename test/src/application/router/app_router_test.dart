@@ -24,9 +24,9 @@ void main() {
     expect(
       AppRouter.resolveTripsInitialUri(
         platformRouteName:
-            'orbitaltrips:///tickets/OB-PASS-LIS-QXN-0312?token=s3cr3t-qr',
+            'orbitaltrips:///tickets/OB-PASS-QXX-QXN-0312?token=s3cr3t-qr',
       ),
-      Uri.parse('/tickets/OB-PASS-LIS-QXN-0312?token=s3cr3t-qr'),
+      Uri.parse('/tickets/OB-PASS-QXX-QXN-0312?token=s3cr3t-qr'),
     );
   });
 

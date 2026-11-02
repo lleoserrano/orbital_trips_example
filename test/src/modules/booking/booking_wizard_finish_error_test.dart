@@ -36,8 +36,8 @@ void main() {
       final controller = root.get<BookingWizardController>();
       controller.startFromSummary(
         const TripSummary(
-          tripId: 'lis-qxm-2027',
-          title: 'Lisbon → Spires',
+          tripId: 'qxx-qxm-2027',
+          title: 'Vexley → Spires',
           routeLabel: 'Orbitair QXN → QXM',
           flightNumber: 'Orbitair 1234',
           priceEurCents: 120_000,
@@ -80,8 +80,8 @@ void main() {
       final controller = root.get<BookingWizardController>()
         ..startFromSummary(
           const TripSummary(
-            tripId: 'lis-qxm-2027',
-            title: 'Lisbon → Spires',
+            tripId: 'qxx-qxm-2027',
+            title: 'Vexley → Spires',
             routeLabel: 'Orbitair QXN → QXM',
             flightNumber: 'Orbitair 1234',
             priceEurCents: 120_000,

@@ -24,7 +24,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
       ),
@@ -43,7 +43,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
       ),
@@ -64,7 +64,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: PriceLockFailureRestClient(),
       ),
@@ -88,7 +88,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: ExceptionBookingRestClient(),
       ),
@@ -109,7 +109,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: PriceLockFailureRestClient(),
       ),
@@ -131,7 +131,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: PriceLockFailureRestClient(),
       ),
@@ -195,7 +195,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule, bookingsModule],
-        initialUri: '/trips/lis-qxm-2027',
+        initialUri: '/trips/qxx-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
       ),

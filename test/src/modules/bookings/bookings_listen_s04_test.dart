@@ -13,16 +13,16 @@ void main() {
     trips.emit(
       const TripsListSuccess([
         TripSummary(
-          id: 'lis-qxm-2027',
-          title: 'Lisbon → Spires',
+          id: 'qxx-qxm-2027',
+          title: 'Vexley → Spires',
           dateLabel: 'Mar',
-          legCodes: ['LIS', 'QXM'],
+          legCodes: ['QXX', 'QXM'],
         ),
-      ], selectedTripId: 'lis-qxm-2027'),
+      ], selectedTripId: 'qxx-qxm-2027'),
     );
     final bookings = BookingsController(useCase: _NoOpBookingsUseCase());
     bookings.wireTripsList(trips);
-    expect(bookings.linkedTripTitle, 'Lisbon → Spires');
+    expect(bookings.linkedTripTitle, 'Vexley → Spires');
   });
 }
 
