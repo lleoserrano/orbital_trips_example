@@ -6,16 +6,21 @@ import 'package:orbital_trips_example/src/application/ui/ui_blocker_overlay.dart
 import 'package:orbital_trips_example/src/application/ui/ui_blocker_pop_guard.dart';
 
 void main() {
+  setUp(() {
+    while (uiBlocker.blocked) {
+      uiBlocker.hide();
+    }
+  });
+
   testWidgets('UI blocker overlay absorbs taps and blocks system back', (
     tester,
   ) async {
-    final blocker = UiBlockerController();
-    final backDispatcher = UiBlockerBackButtonDispatcher(blocker);
+    final backDispatcher = uiBlockerBackButtonDispatcher;
     var taps = 0;
     await tester.pumpWidget(
       MaterialApp(
         home: UiBlockerOverlay(
-          controller: blocker,
+          controller: uiBlocker,
           child: Navigator(
             onGenerateRoute: (settings) {
               switch (settings.name) {
@@ -23,7 +28,6 @@ void main() {
                   return MaterialPageRoute<void>(
                     settings: settings,
                     builder: (_) => UiBlockerPopGuard(
-                      controller: blocker,
                       child: Scaffold(
                         body: ElevatedButton(
                           onPressed: () => taps++,
@@ -37,7 +41,6 @@ void main() {
                   return MaterialPageRoute<void>(
                     settings: const RouteSettings(name: '/'),
                     builder: (context) => UiBlockerPopGuard(
-                      controller: blocker,
                       child: Scaffold(
                         body: ElevatedButton(
                           onPressed: () {
@@ -59,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Second route'), findsOneWidget);
 
-    blocker.show();
+    uiBlocker.show();
     await tester.pump();
     await tester.tap(find.text('Second route'), warnIfMissed: false);
     expect(taps, 0);
@@ -67,7 +70,7 @@ void main() {
     expect(await backDispatcher.didPopRoute(), isTrue);
     expect(find.text('Second route'), findsOneWidget);
 
-    blocker.hide();
+    uiBlocker.hide();
     await tester.pump();
     final nav = Navigator.of(tester.element(find.text('Second route')));
     expect(await nav.maybePop(), isTrue);
