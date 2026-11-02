@@ -1,0 +1,38 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:orbital/orbital.dart';
+import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
+import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
+import 'package:orbital_trips_example/src/modules/tickets/tickets_module.dart';
+import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
+
+import '../../../helpers/test_router.dart';
+
+void main() {
+  testWidgets(
+    'R16 invalid ticket token blocks navigation and sets lastBlocked',
+    (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          modules: [authModule, tripsShellModule, ticketsModule],
+          initialUri: '/trips',
+          session: AuthSessionController()..login(),
+          restClient: FlakyRestClient(),
+        ),
+      );
+      await pumpRouteSettled(tester);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Your trips'), findsOneWidget);
+
+      final delegate = testDelegate(tester);
+      await delegate.pushUri(
+        Uri.parse('/tickets/TK-LIS-TYO-0312?token=wrong-token'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Your trips'), findsOneWidget);
+      expect(find.text('Boarding TK-LIS-TYO-0312'), findsNothing);
+      expect(delegate.engine.lastBlocked, isNotNull);
+    },
+  );
+}

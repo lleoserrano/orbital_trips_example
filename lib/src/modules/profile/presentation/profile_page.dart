@@ -95,6 +95,12 @@ class _ProfilePageState extends State<_ProfilePage> {
                   const SizedBox(height: 12),
                 ],
                 OutlinedButton.icon(
+                  onPressed: () => context.pushNamed('/premium/lounges'),
+                  icon: const Icon(Icons.workspace_premium_outlined),
+                  label: const Text('Orbital+ lounges'),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
                   onPressed: _signOut,
                   icon: const Icon(Icons.logout_rounded),
                   label: const Text('Sign out'),

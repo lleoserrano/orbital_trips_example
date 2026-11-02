@@ -21,6 +21,13 @@ void main() {
       AppRouter.resolveTripsInitialUri(platformRouteName: '/bookings'),
       Uri.parse('/bookings'),
     );
+    expect(
+      AppRouter.resolveTripsInitialUri(
+        platformRouteName:
+            'orbitaltrips:///tickets/TK-LIS-TYO-0312?token=s3cr3t-qr',
+      ),
+      Uri.parse('/tickets/TK-LIS-TYO-0312?token=s3cr3t-qr'),
+    );
   });
 
   testWidgets(

@@ -4,6 +4,7 @@ import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
 import 'package:orbital_trips_example/src/modules/booking/booking_module.dart';
+import 'package:orbital_trips_example/src/modules/tickets/tickets_module.dart';
 import 'package:orbital_trips_example/src/application/ui/ui_blocker_controller.dart';
 import 'package:orbital_trips_example/src/modules/booking/domain/entities/booking_module_lifecycle.dart';
 import 'package:orbital_trips_example/src/modules/booking/domain/entities/offline_quote_cache.dart';
@@ -165,12 +166,12 @@ void main() {
     expect(cache.closed, isTrue);
   });
 
-  testWidgets('R12 Open ticket navigates via delegate to ticket route', (
+  testWidgets('R12 Open ticket navigates via delegate to boarding route', (
     tester,
   ) async {
     await tester.pumpWidget(
       testApp(
-        modules: [authModule, tripsShellModule, bookingModule],
+        modules: [authModule, tripsShellModule, bookingModule, ticketsModule],
         initialUri: '/bookings/OB-QXN-QXM-1104',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
@@ -178,8 +179,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open ticket'));
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(find.text('Ticket OB-QXN-QXM-1104'), findsOneWidget);
+    expect(find.text('Boarding TK-QXN-QXM-1104'), findsOneWidget);
+    await leaveTicketRoute(tester);
   });
 
   testWidgets('R20 PriceLockMiddleware redirects when lock=blocked', (

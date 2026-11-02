@@ -10,6 +10,10 @@ import 'package:orbital_trips_example/src/application/widgets/skeletons/skeleton
 import 'package:orbital_trips_example/src/application/widgets/skeletons/skeleton_trip_list.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
 import 'package:orbital_trips_example/src/modules/booking/booking_module.dart';
+import 'package:orbital_trips_example/src/modules/premium/premium_module.dart';
+import 'package:orbital_trips_example/src/modules/premium/presentation/controller/membership_controller.dart';
+import 'package:orbital_trips_example/src/modules/tickets/domain/services/ticket_vault.dart';
+import 'package:orbital_trips_example/src/modules/tickets/tickets_module.dart';
 import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
 
 import '../../../modules/booking/booking_wizard_test_helpers.dart';
@@ -284,6 +288,79 @@ void main() {
       });
       expect(errors, isEmpty, reason: view);
       _expectSeesView(tester, find.text('QXN → QXM'), size, textScale);
+    });
+
+    testWidgets('F4 boarding pass page fits the signed-in shell, $view', (
+      tester,
+    ) async {
+      _useView(tester, size, textScale);
+      final errors = await _layoutErrors(() async {
+        await tester.pumpWidget(
+          testApp(
+            modules: [authModule, tripsShellModule, ticketsModule],
+            initialUri:
+                '/tickets/TK-LIS-TYO-0312?token=${TicketVaultImpl.sampleDeepLinkToken}',
+            session: AuthSessionController()..login(),
+            restClient: RestClient(),
+          ),
+        );
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump();
+      });
+      expect(errors, isEmpty, reason: view);
+      _expectSeesView(tester, find.text('QR payload'), size, textScale);
+      await leaveTicketRoute(tester);
+    });
+
+    testWidgets('F4 premium lounges page fits the signed-in shell, $view', (
+      tester,
+    ) async {
+      _useView(tester, size, textScale);
+      final membership = MembershipController();
+      final errors = await _layoutErrors(() async {
+        await tester.pumpWidget(
+          testApp(
+            modules: [authModule, tripsShellModule, premiumModule],
+            initialUri: '/premium/upsell',
+            session: AuthSessionController()..login(),
+            membership: membership,
+            restClient: RestClient(),
+          ),
+        );
+        await pumpRouteSettled(tester);
+        await tester.pump(const Duration(seconds: 2));
+        membership.enrollOrbitalPlus();
+        await testDelegate(tester).pushUri(Uri.parse('/premium/lounges'));
+        await tester.pumpAndSettle();
+      });
+      expect(errors, isEmpty, reason: view);
+      _expectSeesView(tester, find.text('Plan: Orbital+'), size, textScale);
+    });
+
+    testWidgets('F4 premium upsell page fits the signed-in shell, $view', (
+      tester,
+    ) async {
+      _useView(tester, size, textScale);
+      final errors = await _layoutErrors(() async {
+        await tester.pumpWidget(
+          testApp(
+            modules: [authModule, tripsShellModule, premiumModule],
+            initialUri: '/premium/upsell',
+            session: AuthSessionController()..login(),
+            restClient: RestClient(),
+          ),
+        );
+        await pumpRouteSettled(tester);
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump();
+      });
+      expect(errors, isEmpty, reason: view);
+      _expectSeesView(
+        tester,
+        find.text('Join Orbital+ (sample)'),
+        size,
+        textScale,
+      );
     });
   }
 }

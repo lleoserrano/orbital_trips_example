@@ -3,6 +3,7 @@ import 'package:orbital/orbital.dart';
 
 import '../../../application/data/fixtures/fictitious_fixtures.dart';
 import '../../../application/theme/app_spacing.dart';
+import '../../tickets/domain/services/ticket_vault.dart';
 import '../domain/entities/share_draft.dart';
 
 Widget bookingIssuedBuild(
@@ -43,8 +44,10 @@ class BookingIssuedPage extends StatelessWidget {
   }
 
   Future<void> _openTicket(BuildContext context) {
+    final boardingId = TicketVaultImpl.boardingTicketIdForBooking(bookingId);
+    final token = TicketVaultImpl.tokenForBookingId(bookingId);
     return context.orbitalRouterDelegate.pushUri(
-      Uri.parse('/bookings/$bookingId/ticket'),
+      Uri(path: '/tickets/$boardingId', queryParameters: {'token': token}),
     );
   }
 

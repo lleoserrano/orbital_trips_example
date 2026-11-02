@@ -4,6 +4,8 @@ import 'package:orbital/orbital.dart';
 import '../../modules/auth/auth_module.dart';
 import '../../modules/booking/booking_module.dart';
 import '../../modules/lab/lab_module.dart';
+import '../../modules/premium/premium_module.dart';
+import '../../modules/tickets/tickets_module.dart';
 import '../../modules/onboarding/onboarding_module.dart';
 import '../../modules/splash/splash_module.dart';
 import '../../modules/trips/trips_shell_module.dart';
@@ -53,6 +55,8 @@ final class AppRouter {
         authModule,
         tripsShellModule,
         bookingModule,
+        ticketsModule,
+        premiumModule,
         labModule,
       ],
       notFoundPageBuilder: (context) => const NotFoundView(),
@@ -103,6 +107,15 @@ final class AppRouter {
     if (platformRoute.isEmpty || platformRoute == '/') {
       return Uri.parse('/splash');
     }
-    return Uri.parse(platformRoute);
+    final uri = Uri.parse(platformRoute);
+    if (uri.scheme == 'orbitaltrips') {
+      return Uri(
+        path: uri.path.isEmpty ? '/' : uri.path,
+        queryParameters: uri.queryParameters.isEmpty
+            ? null
+            : Map<String, String>.from(uri.queryParameters),
+      );
+    }
+    return uri;
   }
 }

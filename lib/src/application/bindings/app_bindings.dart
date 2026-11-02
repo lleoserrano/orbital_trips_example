@@ -6,6 +6,7 @@ import '../config/app_config_repository.dart';
 import '../config/app_config_repository_impl.dart';
 import '../rest/rest_client.dart';
 import '../session/session_timeout_controller.dart';
+import '../../modules/premium/presentation/controller/membership_controller.dart';
 
 /// Bindings available to every module in the app.
 final List<OrbitalBinding> appBindings = [
@@ -18,4 +19,5 @@ final List<OrbitalBinding> appBindings = [
   OrbitalBinding.lazySingleton<AppConfigRepository>(
     (i) => AppConfigRepositoryImpl(restClient: i.get<RestClient>()),
   ),
+  OrbitalBinding.singleton<MembershipController>((_) => MembershipController()),
 ];

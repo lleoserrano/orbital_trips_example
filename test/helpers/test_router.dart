@@ -19,6 +19,9 @@ import 'package:orbital_trips_example/src/modules/trips/presentation/controller/
 import 'package:orbital_trips_example/src/modules/trips/presentation/trip_detail_page.dart';
 import 'package:orbital_trips_example/src/modules/trips/presentation/itinerary_day_page.dart';
 import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
+import 'package:orbital_trips_example/src/modules/premium/presentation/controller/membership_controller.dart';
+
+final _testScaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
 /// A [RestClient] whose first [failures] requests throw, then succeed
 /// instantly. Lets page tests drive the error → retry → success path.
@@ -70,11 +73,16 @@ Widget testApp({
   bool disableAnimations = true,
   OrbitalScopeFactory? scopeFactory,
   bool mountProductionUiBlocker = false,
+  MembershipController? membership,
 }) {
   final client = restClient ?? RestClient();
   // Built once, outside the Builder: a view change (size, text scale) must
   // rebuild the MediaQuery, never recreate the router.
+  // Fresh key per harness so tests do not share [AppRouter.navigatorKey] with
+  // `app.main()` or each other, while still giving middleware a UI context.
+  final testNavigatorKey = GlobalKey<NavigatorState>();
   final app = MaterialApp.router(
+    scaffoldMessengerKey: _testScaffoldMessengerKey,
     routerConfig: OrbitalRouter(
       pageFactory: tripsPageFactory,
       modules: modules,
@@ -95,8 +103,12 @@ Widget testApp({
               appConfigRepository ??
               AppConfigRepositoryImpl(restClient: i.get<RestClient>()),
         ),
+        OrbitalBinding.singleton<MembershipController>(
+          (i) => membership ?? MembershipController(),
+        ),
       ],
       initialUri: Uri.parse(initialUri),
+      navigatorKey: testNavigatorKey,
       retentionPolicy: AppRouter.retentionPolicy,
       scopeFactory: scopeFactory ?? AppRouter.tripsOrbitalScopeFactory,
       logger:
@@ -114,7 +126,7 @@ Widget testApp({
               UiBlockerOverlay(controller: uiBlocker),
             ],
           )
-        : null,
+        : (context, child) => Scaffold(body: child),
   );
   return Builder(
     builder: (context) => MediaQuery(
@@ -244,6 +256,20 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
 OrbitalRouterDelegate testDelegate(WidgetTester tester) {
   final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
   return (app.routerConfig! as OrbitalRouter).routerDelegate;
+}
+
+/// Pops or replaces the boarding route so QR timers are cancelled before teardown.
+Future<void> leaveTicketRoute(WidgetTester tester) async {
+  if (find.byType(MaterialApp).evaluate().isEmpty) {
+    return;
+  }
+  final router =
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig!
+          as OrbitalRouter;
+  await router.routerDelegate.pushUriAndRemoveAll(Uri.parse('/app/trips'));
+  await tester.pumpAndSettle();
+  router.dispose();
+  await tester.pump();
 }
 
 /// Retention keys for trip detail page scopes on the Trips branch (index 0).
