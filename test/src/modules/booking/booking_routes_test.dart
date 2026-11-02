@@ -104,15 +104,17 @@ void main() {
   testWidgets(
     'Q01 Cancel closes OfflineQuoteCache before navigating to /app/trips',
     (tester) async {
-      bool? cacheClosedBeforeNav;
-      debugBeforeCancelTripsNavigation = (cache) {
-        cacheClosedBeforeNav = cache.closed;
-      };
-      addTearDown(() => debugBeforeCancelTripsNavigation = null);
+      _CancelOrderSpyCache? spy;
+      final bookingWithSpy = bookingModuleWithOfflineQuoteCache(() {
+        spy = _CancelOrderSpyCache(
+          () => testDelegate(tester).currentConfiguration,
+        );
+        return spy!;
+      });
 
       await tester.pumpWidget(
         testApp(
-          modules: [authModule, tripsShellModule, bookingModule],
+          modules: [authModule, tripsShellModule, bookingWithSpy],
           initialUri: '/trips/lis-tyo-2027',
           session: AuthSessionController()..login(),
           restClient: FlakyRestClient(),
@@ -126,7 +128,15 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
-      expect(cacheClosedBeforeNav, isTrue);
+      expect(
+        spy!.configurationWhenCloseStarted,
+        isNot(Uri.parse('/app/trips')),
+      );
+      expect(
+        testDelegate(tester).currentConfiguration,
+        Uri.parse('/app/trips'),
+      );
+      expect(spy!.closed, isTrue);
     },
   );
 
@@ -362,4 +372,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sample Traveler'), findsOneWidget);
   });
+}
+
+/// Records delegate configuration when [close] runs (Q01).
+class _CancelOrderSpyCache extends OfflineQuoteCache {
+  _CancelOrderSpyCache(this.readConfiguration);
+
+  final Uri? Function() readConfiguration;
+  Uri? configurationWhenCloseStarted;
+
+  @override
+  Future<void> close() async {
+    configurationWhenCloseStarted = readConfiguration();
+    await super.close();
+  }
 }

@@ -137,10 +137,6 @@ final bookingModule = OrbitalModule(
   ],
 );
 
-/// Test hook invoked right before Cancel navigates to `/app/trips` (R12).
-@visibleForTesting
-void Function(OfflineQuoteCache cache)? debugBeforeCancelTripsNavigation;
-
 /// Cancels the wizard via delegate URI navigation (R12).
 Future<void> cancelBookingWizard(BuildContext context) async {
   final delegate = context.orbitalRouterDelegate;
@@ -149,7 +145,6 @@ Future<void> cancelBookingWizard(BuildContext context) async {
   if (!context.mounted) {
     return;
   }
-  debugBeforeCancelTripsNavigation?.call(cache);
   await delegate.pushUriAndRemoveAll(Uri.parse('/app/trips'));
 }
 
