@@ -8,6 +8,12 @@ void main() {
       final explore = FictitiousFixtures.exploreSummary();
       expect(explore.destinations, isNotEmpty);
       expect(explore.destinations.every((d) => d.code.length == 3), isTrue);
+      expect(
+        explore.destinations.map((d) => d.code),
+        containsAll(['QXN', 'QXM', 'LIS']),
+      );
+      expect(explore.destinations.map((d) => d.code), isNot(contains('NVA')));
+      expect(explore.destinations.map((d) => d.code), isNot(contains('MER')));
 
       final trips = FictitiousFixtures.tripsSummary();
       expect(trips.legCodes, isNotEmpty);
@@ -15,7 +21,7 @@ void main() {
 
       final bookings = FictitiousFixtures.bookingsSummary();
       expect(bookings.tickets, isNotEmpty);
-      expect(bookings.tickets.every((t) => t.id.startsWith('TK-')), isTrue);
+      expect(bookings.tickets.every((t) => t.id.startsWith('OB-')), isTrue);
 
       final fallback = FictitiousFixtures.tripDetail('unknown-trip');
       expect(fallback.id, isNotEmpty);
@@ -25,8 +31,8 @@ void main() {
 
       expect(FictitiousFixtures.ticketById('missing'), isNull);
       expect(
-        FictitiousFixtures.ticketById('TK-LIS-NVA-0312')!.id,
-        'TK-LIS-NVA-0312',
+        FictitiousFixtures.ticketById('OB-LIS-QXN-0312')!.id,
+        'OB-LIS-QXN-0312',
       );
     },
   );

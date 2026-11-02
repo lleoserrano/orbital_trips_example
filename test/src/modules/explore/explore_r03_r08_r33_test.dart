@@ -74,7 +74,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [exploreModule],
-        initialUri: '/explore/dest-nva#map',
+        initialUri: '/explore/dest-qxn#map',
         restClient: FlakyRestClient(),
       ),
     );

@@ -71,7 +71,7 @@ class _ExplorePageState extends State<_ExplorePage> {
       service,
     ) {
       if (mounted) setState(() {});
-      return service.summaryFor('dest-nva');
+      return service.summaryFor('dest-qxn');
     });
     final tags = widget.routeContext.queryParametersAll['tag'] ?? const [];
     if (tags.isNotEmpty) {

@@ -33,7 +33,7 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       await tester.pump();
       expect(
-        find.text('Sample weather for dest-nva — mild and breezy.'),
+        find.text('Sample weather for dest-qxn — mild and breezy.'),
         findsOneWidget,
       );
       expect(find.text('Weather warms up…'), findsNothing);

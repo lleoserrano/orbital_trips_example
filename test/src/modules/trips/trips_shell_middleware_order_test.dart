@@ -23,7 +23,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule],
-        initialUri: '/bookings/TK-NVA-MER-1104',
+        initialUri: '/bookings/OB-QXN-QXM-1104',
         session: AuthSessionController()..login(),
         restClient: FlakyRestClient(),
         logger: log.logger,
@@ -31,7 +31,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('NVA → MER'), findsOneWidget);
+    expect(find.text('QXN → QXM'), findsOneWidget);
     expect(_middlewareTrail(log), [
       (OrbitalLogEventName.middlewareRunning, 'AuthGuardMiddleware'),
       (OrbitalLogEventName.middlewareSuccess, 'AuthGuardMiddleware'),
@@ -61,7 +61,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule],
-        initialUri: '/bookings/TK-NVA-MER-1104',
+        initialUri: '/bookings/OB-QXN-QXM-1104',
         session: session,
         restClient: FlakyRestClient(),
         logger: log.logger,
@@ -88,7 +88,7 @@ void main() {
     await logIn(tester);
 
     expect(session.isLoggedIn, isTrue);
-    expect(find.text('NVA → MER'), findsOneWidget);
+    expect(find.text('QXN → QXM'), findsOneWidget);
     // The deep-linked ticket is alone in its stack: Back opens the list.
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();

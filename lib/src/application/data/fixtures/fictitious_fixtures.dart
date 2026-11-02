@@ -12,14 +12,14 @@ import 'ticket_fixture.dart';
 abstract final class FictitiousFixtures {
   static const destinations = <DestinationFixture>[
     DestinationFixture(
-      id: 'dest-nva',
-      code: 'NVA',
+      id: 'dest-qxn',
+      code: 'QXN',
       displayName: 'Nova Arcadia',
       region: 'Coastal Isles',
     ),
     DestinationFixture(
-      id: 'dest-mer',
-      code: 'MER',
+      id: 'dest-qxm',
+      code: 'QXM',
       displayName: 'Meridian Spires',
       region: 'Highland Belt',
     ),
@@ -33,20 +33,20 @@ abstract final class FictitiousFixtures {
 
   static const tickets = <TicketFixture>[
     TicketFixture(
-      id: 'TK-LIS-NVA-0312',
+      id: 'OB-LIS-QXN-0312',
       routeLabel: 'Harbor hop',
       fromCode: 'LIS',
-      toCode: 'NVA',
+      toCode: 'QXN',
     ),
     TicketFixture(
-      id: 'TK-NVA-MER-1104',
+      id: 'OB-QXN-QXM-1104',
       routeLabel: 'Ridge express',
-      fromCode: 'NVA',
-      toCode: 'MER',
+      fromCode: 'QXN',
+      toCode: 'QXM',
     ),
   ];
 
-  static const tripLegCodes = ['LIS', 'NVA', 'MER'];
+  static const tripLegCodes = ['LIS', 'QXN', 'QXM'];
 
   static const tripSummaries = <TripSummary>[
     TripSummary(
@@ -65,19 +65,19 @@ abstract final class FictitiousFixtures {
       id: 'trip-coastal-a',
       title: 'Coastal sample A',
       dateLabel: 'Apr 2027',
-      legCodes: ['LIS', 'NVA'],
+      legCodes: ['LIS', 'QXN'],
     ),
     TripSummary(
       id: 'trip-coastal-b',
       title: 'Coastal sample B',
       dateLabel: 'May 2027',
-      legCodes: ['NVA', 'MER'],
+      legCodes: ['QXN', 'QXM'],
     ),
     TripSummary(
       id: 'trip-coastal-c',
       title: 'Coastal sample C',
       dateLabel: 'Jun 2027',
-      legCodes: ['MER', 'LIS'],
+      legCodes: ['QXM', 'LIS'],
     ),
   ];
 

@@ -163,7 +163,7 @@ void main() {
             find.text('Shibuya + Harajuku'),
           ),
           ('/explore', SkeletonExplore, find.text('Find your next stop')),
-          ('/explore/dest-nva', null, find.text('Destination id: dest-nva')),
+          ('/explore/dest-qxn', null, find.text('Destination id: dest-qxn')),
           ('/explore/about', null, find.textContaining('no DI scope')),
           ('/profile', SkeletonProfile, find.text('Avery Voyager')),
         ]) {

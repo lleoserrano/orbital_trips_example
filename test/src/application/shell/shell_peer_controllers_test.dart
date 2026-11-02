@@ -13,7 +13,7 @@ void main() {
 
   test('C12 WeatherService summaryFor returns fictitious copy', () async {
     const service = WeatherService();
-    expect(await service.summaryFor('dest-nva'), contains('dest-nva'));
+    expect(await service.summaryFor('dest-qxn'), contains('dest-qxn'));
   });
 
   test('C12 PremiumPerks entity holds lounge label', () {

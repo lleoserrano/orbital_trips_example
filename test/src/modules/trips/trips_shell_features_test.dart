@@ -144,13 +144,13 @@ void main() {
 
     // A stale ticket link: BookingsTicketMiddleware blocks it in the
     // Bookings branch.
-    await testDelegate(tester).pushNamed('/bookings/TK-NOT-BOOKED');
+    await testDelegate(tester).pushNamed('/bookings/OB-NOT-BOOKED');
     await tester.pumpAndSettle();
 
     expect(shell.switchError, isA<OrbitalNavigationBlockedException>());
     expect(
       (shell.switchError! as OrbitalNavigationBlockedException).uri.path,
-      '/bookings/TK-NOT-BOOKED',
+      '/bookings/OB-NOT-BOOKED',
     );
     expect(
       find.text("We couldn't open that. The link may be out of date."),
@@ -164,7 +164,7 @@ void main() {
     expect(find.byType(MaterialBanner), findsNothing);
 
     // The same blocked link again is a new error, so the banner returns.
-    await testDelegate(tester).pushNamed('/bookings/TK-NOT-BOOKED');
+    await testDelegate(tester).pushNamed('/bookings/OB-NOT-BOOKED');
     await tester.pumpAndSettle();
     expect(find.byType(MaterialBanner), findsOneWidget);
 
@@ -190,27 +190,27 @@ void main() {
     final callsBefore = restClient.calls;
     await tester.tap(find.text('Harbor hop'));
     await tester.pumpAndSettle();
-    expect(find.text('LIS → NVA'), findsOneWidget);
-    expect(find.text('Ticket TK-LIS-NVA-0312'), findsOneWidget);
+    expect(find.text('LIS → QXN'), findsOneWidget);
+    expect(find.text('Ticket OB-LIS-QXN-0312'), findsOneWidget);
 
     // Trips is still on its root: the push stayed inside Bookings.
     await tester.tap(find.byTooltip('Trips'));
     await tester.pumpAndSettle();
     expect(_activeTab(tester), 0);
     expect(find.text('Your trips'), findsOneWidget);
-    expect(find.text('Ticket TK-LIS-NVA-0312'), findsNothing);
+    expect(find.text('Ticket OB-LIS-QXN-0312'), findsNothing);
 
     // Back on Bookings, the ticket is still on top of its list.
     await tester.tap(find.byTooltip('Bookings'));
     await tester.pumpAndSettle();
-    expect(find.text('Ticket TK-LIS-NVA-0312'), findsOneWidget);
-    final stackWithTicket = _branchPages(tester, 'Ticket TK-LIS-NVA-0312');
+    expect(find.text('Ticket OB-LIS-QXN-0312'), findsOneWidget);
+    final stackWithTicket = _branchPages(tester, 'Ticket OB-LIS-QXN-0312');
     expect(stackWithTicket, hasLength(2));
     expect(stackWithTicket.first.key, listPage.key);
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('Ticket TK-LIS-NVA-0312'), findsNothing);
+    expect(find.text('Ticket OB-LIS-QXN-0312'), findsNothing);
     expect(find.text('Your bookings'), findsOneWidget);
     expect(_activeTab(tester), 2);
 
