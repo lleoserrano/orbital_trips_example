@@ -50,10 +50,10 @@ abstract final class FictitiousFixtures {
 
   static const tripSummaries = <TripSummary>[
     TripSummary(
-      id: 'lis-tyo-2027',
-      title: 'Lisbon → Tokyo',
+      id: 'lis-qxm-2027',
+      title: 'Lisbon → Spires',
       dateLabel: '12–20 Mar 2027',
-      legCodes: ['LIS', 'TYO'],
+      legCodes: ['LIS', 'QXM'],
     ),
     TripSummary(
       id: 'trip-harbor-loop',
@@ -96,12 +96,12 @@ abstract final class FictitiousFixtures {
       id: summary.id,
       title: summary.title,
       dateLabel: summary.dateLabel,
-      budgetEurCents: summary.id == 'lis-tyo-2027' ? 248000 : 120000,
-      budgetJpyCents: summary.id == 'lis-tyo-2027' ? 4120000 : 900000,
-      flightNumber: summary.id == 'lis-tyo-2027'
+      budgetEurCents: summary.id == 'lis-qxm-2027' ? 248000 : 120000,
+      budgetJpyCents: summary.id == 'lis-qxm-2027' ? 4120000 : 900000,
+      flightNumber: summary.id == 'lis-qxm-2027'
           ? 'Orbitair 1234'
           : 'Orbitair 9001',
-      dayCount: summary.id == 'lis-tyo-2027' ? 9 : 5,
+      dayCount: summary.id == 'lis-qxm-2027' ? 9 : 5,
     );
   }
 
@@ -109,7 +109,7 @@ abstract final class FictitiousFixtures {
     final detail = tripDetail(tripId);
     final index = dayIndex.clamp(1, detail.dayCount);
     final titles = switch (tripId) {
-      'lis-tyo-2027' => [
+      'lis-qxm-2027' => [
         'Arrival day',
         'Shinjuku stroll',
         'Shibuya + Harajuku',

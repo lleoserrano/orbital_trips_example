@@ -38,7 +38,9 @@ void main() {
 
     await navigateAndSettle(
       tester,
-      () => delegate.pushUri(Uri.parse('/tickets/TK-LIS-TYO-0312?token=bad')),
+      () => delegate.pushUri(
+        Uri.parse('/tickets/OB-PASS-LIS-QXN-0312?token=bad'),
+      ),
     );
     expect(client.cryptoRequests, isEmpty);
 
@@ -46,12 +48,12 @@ void main() {
       tester,
       () => delegate.pushUri(
         Uri.parse(
-          '/tickets/TK-LIS-TYO-0312?token=${TicketVaultImpl.sampleDeepLinkToken}',
+          '/tickets/OB-PASS-LIS-QXN-0312?token=${TicketVaultImpl.sampleDeepLinkToken}',
         ),
       ),
     );
     expect(client.cryptoRequests, hasLength(1));
-    expect(find.text('orbit-signing-v1:TK-LIS-TYO-0312'), findsOneWidget);
+    expect(find.text('orbit-signing-v1:OB-PASS-LIS-QXN-0312'), findsOneWidget);
     await leaveTicketRoute(tester);
   });
 }

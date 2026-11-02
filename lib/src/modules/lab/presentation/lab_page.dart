@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:orbital/orbital.dart';
 
 import '../../../application/theme/app_spacing.dart';
+import '../../premium/presentation/controller/membership_controller.dart';
 
 Widget labBuild(BuildContext context, OrbitalRouteContext routeContext) {
   return const _LabPage();
@@ -23,15 +24,27 @@ class _LabPage extends StatelessWidget {
         ),
         title: const Text('Lab'),
       ),
-      body: Padding(
+      body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
-        child: Text(
-          'Experiments arrive in later phases. This screen is a placeholder '
-          'for debug-only Orbital tooling.',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        children: [
+          Text(
+            'Experiments arrive in later phases. This screen is a placeholder '
+            'for debug-only Orbital tooling.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
-        ),
+          const SizedBox(height: AppSpacing.lg),
+          Text('Demo controls', style: theme.textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
+          // Flow 6: the membership lapses here; going back to a lounge re-runs
+          // the guard.
+          OutlinedButton(
+            onPressed: () =>
+                context.getOrbital<MembershipController>().expireMembership(),
+            child: const Text('Let membership expire (sample)'),
+          ),
+        ],
       ),
     );
   }

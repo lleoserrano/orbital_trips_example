@@ -26,11 +26,9 @@ class TicketBoardingPage extends StatelessWidget {
   }
 
   static String _linkedBookingId(String boardingId) {
-    if (boardingId == 'TK-LIS-TYO-0312') {
-      return 'OB-LIS-QXN-0312';
-    }
-    if (boardingId.startsWith('TK-')) {
-      return 'OB-${boardingId.substring(3)}';
+    const passPrefix = 'OB-PASS-';
+    if (boardingId.startsWith(passPrefix)) {
+      return 'OB-${boardingId.substring(passPrefix.length)}';
     }
     return 'OB-QXN-QXM-1104';
   }

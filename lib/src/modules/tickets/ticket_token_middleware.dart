@@ -49,9 +49,32 @@ final class TicketTokenMiddleware extends OrbitalMiddleware
     OrbitalMiddlewareResult result,
   ) {
     if (result.action == OrbitalMiddlewareAction.block) {
+      // clearSnackBars alone plays the current snackbar's 250ms exit first, and
+      // the new one waits in the queue; remove it so the message starts now.
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
+        ..removeCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(result.message!)));
+      _redactBlockedUri(context.orbitalRouterDelegate);
     }
+  }
+
+  /// The engine records the raw URI in `lastBlocked` after this middleware
+  /// returns, so swap it for a tokenless one when that navigation ends.
+  void _redactBlockedUri(OrbitalRouterDelegate delegate) {
+    final engine = delegate.engine;
+    void redact() {
+      if (engine.isNavigating) return;
+      engine.removeListener(redact);
+      if (engine.lastBlocked case OrbitalNavigationBlockedException(
+        :final uri,
+      )) {
+        engine.lastBlocked = OrbitalNavigationBlockedException(
+          uri: Uri(path: uri.path),
+        );
+      }
+    }
+
+    engine.addListener(redact);
   }
 }

@@ -30,7 +30,7 @@ void main() {
 
     final navigation = testDelegate(tester).pushUri(
       Uri.parse(
-        '/tickets/TK-LIS-TYO-0312?token=${TicketVaultImpl.sampleDeepLinkToken}',
+        '/tickets/OB-PASS-LIS-QXN-0312?token=${TicketVaultImpl.sampleDeepLinkToken}',
       ),
     );
     await tester.pump();
@@ -39,7 +39,7 @@ void main() {
     await navigation;
     await tester.pumpAndSettle();
 
-    expect(find.text('Boarding TK-LIS-TYO-0312'), findsOneWidget);
+    expect(find.text('Boarding OB-PASS-LIS-QXN-0312'), findsOneWidget);
     expect(find.text(TicketTokenMiddleware.invalidMessage), findsNothing);
     await leaveTicketRoute(tester);
   });
@@ -52,7 +52,7 @@ void main() {
       tester,
       () => testDelegate(
         tester,
-      ).pushUri(Uri.parse('/tickets/TK-LIS-TYO-0312?token=bad')),
+      ).pushUri(Uri.parse('/tickets/OB-PASS-LIS-QXN-0312?token=bad')),
     );
     // SnackBars dismiss on a timer; settle only proves the entrance finished.
     expect(
@@ -60,5 +60,25 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Verifying boarding pass…'), findsNothing);
+  });
+
+  testWidgets('R19 a repeated block starts its message on the next frame '
+      'instead of waiting for the previous snackbar to exit', (tester) async {
+    await _pumpTrips(tester);
+    const link = '/tickets/OB-PASS-LIS-QXN-0312?token=bad';
+    await navigateAndSettle(
+      tester,
+      () => testDelegate(tester).pushUri(Uri.parse(link)),
+    );
+
+    final navigation = testDelegate(tester).pushUri(Uri.parse(link));
+    await tester.pump();
+    await navigation;
+
+    final bar = tester.widget<SnackBar>(
+      find.widgetWithText(SnackBar, TicketTokenMiddleware.invalidMessage),
+    );
+    expect(bar.animation!.status, AnimationStatus.forward);
+    await tester.pumpAndSettle();
   });
 }

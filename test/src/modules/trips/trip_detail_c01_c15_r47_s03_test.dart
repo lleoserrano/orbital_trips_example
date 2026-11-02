@@ -47,7 +47,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
     expect(find.text('Bookings'), findsOneWidget);
-    expect(find.textContaining('Linked trip: Lisbon → Tokyo'), findsOneWidget);
+    expect(find.textContaining('Linked trip: Lisbon → Spires'), findsOneWidget);
   });
 
   testWidgets('S03 watch rebuilds list after refresh', (tester) async {
@@ -105,7 +105,7 @@ class _RefreshVaryingTripsRepository implements TripsRepository {
           id: 'trip-refreshed',
           title: 'Refreshed lunar hop',
           dateLabel: 'Updated',
-          legCodes: ['RL-1'],
+          legCodes: ['QXN-R1'],
         ),
       ];
     }
@@ -114,7 +114,7 @@ class _RefreshVaryingTripsRepository implements TripsRepository {
         id: 'trip-initial',
         title: 'Initial lunar hop',
         dateLabel: 'Sample',
-        legCodes: ['IL-1'],
+        legCodes: ['QXN-I1'],
       ),
     ];
   }

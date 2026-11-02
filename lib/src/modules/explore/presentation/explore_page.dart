@@ -73,6 +73,9 @@ class _ExplorePageState extends State<_ExplorePage> {
       if (mounted) setState(() {});
       return service.summaryFor('dest-qxn');
     });
+    // Nothing listens until the service is ready; disposing module:/explore
+    // while it is pending must not surface as an uncaught error.
+    _weatherSummary.ignore();
     final tags = widget.routeContext.queryParametersAll['tag'] ?? const [];
     if (tags.isNotEmpty) {
       context.getOrbital<ExploreController>().applyTags(tags);

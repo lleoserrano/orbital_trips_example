@@ -11,7 +11,7 @@ import 'helpers/app_start.dart';
 import 'helpers/log_in.dart';
 
 const _secret = 's3cr3t-qr';
-const _replacement = 'orbit-board-TK-LIS-TYO-0312';
+const _replacement = 'orbit-board-OB-PASS-LIS-QXN-0312';
 
 void main() {
   // AppRouter.tripsRouter and tripsLogger are app-wide singletons, so Flow 5
@@ -47,10 +47,13 @@ void main() {
       await logIn(tester);
 
       await settleLink(
-        'orbitaltrips:///tickets/TK-LIS-TYO-0312?token=$_secret',
+        'orbitaltrips:///tickets/OB-PASS-LIS-QXN-0312?token=$_secret',
       );
-      expect(find.text('Boarding TK-LIS-TYO-0312'), findsOneWidget);
-      expect(find.text('orbit-signing-v1:TK-LIS-TYO-0312'), findsOneWidget);
+      expect(find.text('Boarding OB-PASS-LIS-QXN-0312'), findsOneWidget);
+      expect(
+        find.text('orbit-signing-v1:OB-PASS-LIS-QXN-0312'),
+        findsOneWidget,
+      );
       expect(
         delegate.debugSnapshot().currentUri.toString(),
         contains('token=$_secret'),
@@ -58,7 +61,7 @@ void main() {
 
       await settle(
         delegate.pushReplacementUri(
-          Uri.parse('/tickets/TK-LIS-TYO-0312?token=$_replacement'),
+          Uri.parse('/tickets/OB-PASS-LIS-QXN-0312?token=$_replacement'),
         ),
       );
       expect(
@@ -67,15 +70,16 @@ void main() {
       );
 
       await tester.binding.handlePushRoute(
-        'orbitaltrips:///tickets/TK-LIS-TYO-0312?token=wrong',
+        'orbitaltrips:///tickets/OB-PASS-LIS-QXN-0312?token=wrong',
       );
       await tester.pump();
       // Shorter than the block snackbar's 4s, so it is still on screen.
       for (var frame = 0; frame < 5; frame++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.text('Boarding TK-LIS-TYO-0312'), findsOneWidget);
+      expect(find.text('Boarding OB-PASS-LIS-QXN-0312'), findsOneWidget);
       expect(delegate.engine.lastBlocked, isNotNull);
+      expect(delegate.engine.lastBlocked.toString(), isNot(contains('wrong')));
       expect(
         find.widgetWithText(SnackBar, 'Invalid or expired ticket'),
         findsOneWidget,
@@ -89,7 +93,7 @@ void main() {
       }
       expect(
         logged.where(
-          (line) => line.contains('/tickets/TK-LIS-TYO-0312?<redacted>'),
+          (line) => line.contains('/tickets/OB-PASS-LIS-QXN-0312?<redacted>'),
         ),
         isNotEmpty,
       );

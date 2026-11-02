@@ -57,7 +57,7 @@ class _FakeTripsRepository implements TripsRepository {
 const _lunarWeek = Trips(
   id: 'trip-001',
   name: 'Crater Rim Week',
-  legCodes: ['LGW-1', 'LGW-2'],
+  legCodes: ['QXN-1', 'QXN-2'],
 );
 
 Future<OrbitalScope> _scopeWith(TripsRepository repository) {

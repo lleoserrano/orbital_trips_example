@@ -8,9 +8,7 @@ import 'application/ui/ui_blocker_controller.dart';
 import 'application/ui/ui_blocker_overlay.dart';
 
 class OrbitalTripsApp extends StatefulWidget {
-  // Every call site is `const`, so the constructor is canonicalized at
-  // compile time and never runs; the VM reports the line as unhit.
-  const OrbitalTripsApp({super.key}); // coverage:ignore-line
+  const OrbitalTripsApp({super.key});
 
   @override
   State<OrbitalTripsApp> createState() => _OrbitalTripsAppState();
@@ -24,6 +22,12 @@ class _OrbitalTripsAppState extends State<OrbitalTripsApp> {
     super.initState();
     sessionTimeoutController.onSessionTimeout = _handleSessionTimeout;
     sessionTimeoutController.attach();
+  }
+
+  @override
+  void dispose() {
+    sessionTimeoutController.dispose();
+    super.dispose();
   }
 
   /// Runs after [SessionTimeoutController] has already closed the session:

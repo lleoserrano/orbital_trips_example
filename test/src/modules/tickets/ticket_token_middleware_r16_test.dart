@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
 import 'package:orbital_trips_example/src/modules/tickets/tickets_module.dart';
@@ -29,13 +30,20 @@ void main() {
     await navigateAndSettle(
       tester,
       () => delegate.pushUri(
-        Uri.parse('/tickets/TK-LIS-TYO-0312?token=wrong-token'),
+        Uri.parse('/tickets/OB-PASS-LIS-QXN-0312?token=wrong-token'),
       ),
     );
 
     expect(find.text('Your trips'), findsOneWidget);
-    expect(find.text('Boarding TK-LIS-TYO-0312'), findsNothing);
-    expect(delegate.engine.lastBlocked, isNotNull);
+    expect(find.text('Boarding OB-PASS-LIS-QXN-0312'), findsNothing);
+    expect(
+      delegate.engine.lastBlocked,
+      isA<OrbitalNavigationBlockedException>().having(
+        (blocked) => blocked.uri.toString(),
+        'uri',
+        '/tickets/OB-PASS-LIS-QXN-0312',
+      ),
+    );
     expect(delegate.debugSnapshot().currentUri, before);
   });
 }

@@ -17,7 +17,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Every leg of the trip, in one place.'), findsOneWidget);
     expect(
-      find.bySemanticsLabel('Sample route from LIS to TYO'),
+      find.bySemanticsLabel('Sample route from LIS to QXM'),
       findsOneWidget,
     );
 

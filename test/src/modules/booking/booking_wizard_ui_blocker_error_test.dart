@@ -14,8 +14,8 @@ void main() {
     final controller = scope.get<BookingWizardController>();
     controller.startFromSummary(
       const TripSummary(
-        tripId: 'lis-tyo-2027',
-        title: 'Lisbon → Tokyo',
+        tripId: 'lis-qxm-2027',
+        title: 'Lisbon → Spires',
         routeLabel: 'Orbitair QXN → QXM',
         flightNumber: 'Orbitair 1234',
         priceEurCents: 120_000,

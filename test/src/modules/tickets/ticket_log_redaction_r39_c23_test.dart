@@ -10,8 +10,8 @@ import '../../../helpers/orbital_event_log.dart';
 import '../../../helpers/test_router.dart';
 
 const _secret = TicketVaultImpl.sampleDeepLinkToken;
-const _ticketUri = '/tickets/TK-LIS-TYO-0312?token=$_secret';
-final _scopeName = RegExp(r'^route:/tickets/TK-LIS-TYO-0312#[0-9a-f]{8}$');
+const _ticketUri = '/tickets/OB-PASS-LIS-QXN-0312?token=$_secret';
+final _scopeName = RegExp(r'^route:/tickets/OB-PASS-LIS-QXN-0312#[0-9a-f]{8}$');
 
 void main() {
   void expectNoToken(OrbitalEventLog log, [String token = _secret]) {
@@ -77,13 +77,13 @@ void main() {
     final log = await pumpTrips(tester);
 
     await tester.binding.handlePushRoute(
-      'orbitaltrips:///tickets/TK-LIS-TYO-0312?token=$_secret',
+      'orbitaltrips:///tickets/OB-PASS-LIS-QXN-0312?token=$_secret',
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
 
-    expect(find.text('Boarding TK-LIS-TYO-0312'), findsOneWidget);
+    expect(find.text('Boarding OB-PASS-LIS-QXN-0312'), findsOneWidget);
     expectNoToken(log);
     expectRedactedScope(log);
     expect(
@@ -109,12 +109,12 @@ void main() {
       tester,
       () => delegate.pushUri(Uri.parse(_ticketUri)),
     );
-    final replacement = TicketVaultImpl.tokenForBookingId('OB-LIS-TYO-0312');
+    final replacement = TicketVaultImpl.tokenForBookingId('OB-LIS-QXN-0312');
 
     await navigateAndSettle(
       tester,
       () => delegate.pushReplacementUri(
-        Uri.parse('/tickets/TK-LIS-TYO-0312?token=$replacement'),
+        Uri.parse('/tickets/OB-PASS-LIS-QXN-0312?token=$replacement'),
       ),
     );
 
@@ -145,7 +145,7 @@ void main() {
 
     expect(
       ticketReplaces(log).map((e) => e.details['to']),
-      everyElement('/tickets/TK-LIS-TYO-0312?<redacted>'),
+      everyElement('/tickets/OB-PASS-LIS-QXN-0312?<redacted>'),
     );
     expect(ticketReplaces(log), isNotEmpty);
     expectNoToken(log);
@@ -165,10 +165,28 @@ void main() {
       tester,
       () => testDelegate(
         tester,
-      ).pushUri(Uri.parse('/tickets/TK-LIS-TYO-0312?token=$rejected')),
+      ).pushUri(Uri.parse('/tickets/OB-PASS-LIS-QXN-0312?token=$rejected')),
     );
 
     expect(log.named(OrbitalLogEventName.middlewareBlocked), isNotEmpty);
     expectNoToken(log, rejected);
   });
+
+  for (final token in [_secret, 'rejected-qr-token']) {
+    testWidgets('C23 R39 lastBlocked.toString() never carries the token: '
+        '$token', (tester) async {
+      await pumpTrips(tester);
+      final delegate = testDelegate(tester);
+      // The sample token is valid only for the sample ticket, so the link
+      // to another ticket is blocked with the real secret in its URI.
+      final link = '/tickets/OB-PASS-QXN-QXM-1104?token=$token';
+
+      await navigateAndSettle(tester, () => delegate.pushUri(Uri.parse(link)));
+
+      final blocked = delegate.engine.lastBlocked.toString();
+      expect(blocked, contains('/tickets/OB-PASS-QXN-QXM-1104'));
+      expect(blocked, isNot(contains(token)));
+      expect(blocked, isNot(contains('token=')));
+    });
+  }
 }

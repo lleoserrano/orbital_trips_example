@@ -22,7 +22,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
-        initialUri: '/trips/lis-tyo-2027',
+        initialUri: '/trips/lis-qxm-2027',
         session: AuthSessionController()..login(),
         restClient: SlowBookingCompleteRestClient(),
       ),

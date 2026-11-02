@@ -13,7 +13,7 @@ OrbitalContainer _scope(FakeAsync async) {
   );
   root.register(
     OrbitalBinding.lazySingleton<TicketController>(
-      (_) => TicketController(ticketId: 'TK-LIS-TYO-0312', crypto: crypto),
+      (_) => TicketController(ticketId: 'OB-PASS-LIS-QXN-0312', crypto: crypto),
     ),
   );
   root.initialize();
@@ -35,7 +35,7 @@ void main() {
         reason: 'C10 onReady must refresh the QR before any timer tick',
       );
       final first = controller.state as TicketReady;
-      expect(first.qrPayload, 'orbit-signing-v1:TK-LIS-TYO-0312');
+      expect(first.qrPayload, 'orbit-signing-v1:OB-PASS-LIS-QXN-0312');
       expect(async.periodicTimerCount, 1);
 
       async.elapse(TicketController.refreshInterval);

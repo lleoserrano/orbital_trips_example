@@ -10,7 +10,7 @@ import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart'
 import '../../../helpers/test_router.dart';
 
 const _ticketUri =
-    '/tickets/TK-LIS-TYO-0312?token=${TicketVaultImpl.sampleDeepLinkToken}';
+    '/tickets/OB-PASS-LIS-QXN-0312?token=${TicketVaultImpl.sampleDeepLinkToken}';
 
 void main() {
   Future<AppShellController> pumpTicket(WidgetTester tester) async {
@@ -31,7 +31,7 @@ void main() {
       tester,
       () => testDelegate(tester).pushUri(Uri.parse(_ticketUri)),
     );
-    expect(find.text('Boarding TK-LIS-TYO-0312'), findsOneWidget);
+    expect(find.text('Boarding OB-PASS-LIS-QXN-0312'), findsOneWidget);
     return shell;
   }
 

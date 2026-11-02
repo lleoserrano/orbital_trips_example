@@ -104,8 +104,8 @@ class SessionTimeoutController with WidgetsBindingObserver {
     onSessionTimeout();
   }
 
-  /// Cancels timers and stops observing lifecycle changes. Not required in
-  /// production (this is an app-wide singleton) but exposed for tests.
+  /// Cancels timers and stops observing lifecycle changes. Called when the app
+  /// widget unmounts; safe to call more than once.
   void dispose() {
     _inactivityTimer?.cancel();
     _inactivityTimer = null;

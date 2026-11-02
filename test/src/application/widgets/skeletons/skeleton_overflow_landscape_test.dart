@@ -162,9 +162,9 @@ void main() {
         _useView(tester, size, textScale);
         for (final (uri, skeleton, loaded) in [
           ('/trips', SkeletonTripList, find.text('Your trips')),
-          ('/trips/lis-tyo-2027', SkeletonTripDetail, find.text('Visits: 1')),
+          ('/trips/lis-qxm-2027', SkeletonTripDetail, find.text('Visits: 1')),
           (
-            '/trips/lis-tyo-2027/days/3',
+            '/trips/lis-qxm-2027/days/3',
             SkeletonItineraryDay,
             find.text('Shibuya + Harajuku'),
           ),
@@ -255,7 +255,7 @@ void main() {
         await tester.pumpWidget(
           testApp(
             modules: [authModule, tripsShellModule, bookingModule],
-            initialUri: '/trips/lis-tyo-2027',
+            initialUri: '/trips/lis-qxm-2027',
             session: AuthSessionController()..login(),
             restClient: RestClient(),
           ),
@@ -299,7 +299,7 @@ void main() {
           testApp(
             modules: [authModule, tripsShellModule, ticketsModule],
             initialUri:
-                '/tickets/TK-LIS-TYO-0312?token=${TicketVaultImpl.sampleDeepLinkToken}',
+                '/tickets/OB-PASS-LIS-QXN-0312?token=${TicketVaultImpl.sampleDeepLinkToken}',
             session: AuthSessionController()..login(),
             restClient: RestClient(),
           ),
@@ -363,7 +363,7 @@ void main() {
       expect(errors, isEmpty, reason: view);
       _expectSeesView(
         tester,
-        find.text('Let membership expire (sample)'),
+        find.textContaining('Sample lounge amenities'),
         size,
         textScale,
       );

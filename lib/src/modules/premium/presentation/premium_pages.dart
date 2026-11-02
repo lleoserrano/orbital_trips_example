@@ -79,14 +79,6 @@ class PremiumLoungesDetailPage extends StatelessWidget {
           Text(
             'Sample lounge amenities for $loungeId. Orbitair travelers only.',
           ),
-          const SizedBox(height: AppSpacing.lg),
-          // Flow 6: the membership lapses here; going back re-runs the guard.
-          OutlinedButton(
-            onPressed: context
-                .getOrbital<MembershipController>()
-                .expireMembership,
-            child: const Text('Let membership expire (sample)'),
-          ),
         ],
       ),
     );
