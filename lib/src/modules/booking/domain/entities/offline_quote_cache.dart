@@ -2,10 +2,6 @@
 /// disposes (C07).
 class OfflineQuoteCache {
   bool closed = false;
-
-  /// How many times [close] ran past the idempotency guard (C07).
-  int closeCount = 0;
-
   QuoteSnapshot? _snapshot;
 
   QuoteSnapshot? get snapshot => _snapshot;
@@ -18,7 +14,6 @@ class OfflineQuoteCache {
     if (closed) {
       return;
     }
-    closeCount++;
     closed = true;
     _snapshot = null;
   }
