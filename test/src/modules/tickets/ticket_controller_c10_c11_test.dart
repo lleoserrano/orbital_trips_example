@@ -29,6 +29,11 @@ void main() {
       expect(async.periodicTimerCount, 0);
 
       final controller = root.get<TicketController>();
+      expect(
+        controller.state,
+        isA<TicketReady>(),
+        reason: 'C10 onReady must refresh the QR before any timer tick',
+      );
       final first = controller.state as TicketReady;
       expect(first.qrPayload, 'orbit-signing-v1:TK-LIS-TYO-0312');
       expect(async.periodicTimerCount, 1);
