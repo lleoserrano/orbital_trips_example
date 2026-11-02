@@ -12,3 +12,15 @@ class SlowFinishBookingRestClient extends RestClient {
     await super.fakeRequest(url);
   }
 }
+
+/// Longer delay for dispose-during-finish tests (Q07).
+class VerySlowFinishBookingRestClient extends RestClient {
+  @override
+  Future<void> fakeRequest(String url) async {
+    if (url.contains('bookings/complete')) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      return;
+    }
+    await super.fakeRequest(url);
+  }
+}

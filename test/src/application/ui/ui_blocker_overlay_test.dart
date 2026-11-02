@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:orbital_trips_example/src/application/ui/ui_blocker_back_button_dispatcher.dart';
 import 'package:orbital_trips_example/src/application/ui/ui_blocker_controller.dart';
 import 'package:orbital_trips_example/src/application/ui/ui_blocker_overlay.dart';
+import 'package:orbital_trips_example/src/application/ui/ui_blocker_pop_guard.dart';
 
 void main() {
   testWidgets('UI blocker overlay absorbs taps and blocks system back', (
     tester,
   ) async {
     final blocker = UiBlockerController();
+    final backDispatcher = UiBlockerBackButtonDispatcher(blocker);
     var taps = 0;
     await tester.pumpWidget(
       MaterialApp(
@@ -19,10 +22,13 @@ void main() {
                 case '/detail':
                   return MaterialPageRoute<void>(
                     settings: settings,
-                    builder: (_) => Scaffold(
-                      body: ElevatedButton(
-                        onPressed: () => taps++,
-                        child: const Text('Second route'),
+                    builder: (_) => UiBlockerPopGuard(
+                      controller: blocker,
+                      child: Scaffold(
+                        body: ElevatedButton(
+                          onPressed: () => taps++,
+                          child: const Text('Second route'),
+                        ),
                       ),
                     ),
                   );
@@ -30,12 +36,15 @@ void main() {
                 default:
                   return MaterialPageRoute<void>(
                     settings: const RouteSettings(name: '/'),
-                    builder: (context) => Scaffold(
-                      body: ElevatedButton(
-                        onPressed: () {
-                          Navigator.of(context).pushNamed('/detail');
-                        },
-                        child: const Text('Open detail'),
+                    builder: (context) => UiBlockerPopGuard(
+                      controller: blocker,
+                      child: Scaffold(
+                        body: ElevatedButton(
+                          onPressed: () {
+                            Navigator.of(context).pushNamed('/detail');
+                          },
+                          child: const Text('Open detail'),
+                        ),
                       ),
                     ),
                   );
@@ -55,15 +64,12 @@ void main() {
     await tester.tap(find.text('Second route'), warnIfMissed: false);
     expect(taps, 0);
 
-    final nav = Navigator.of(tester.element(find.text('Second route')));
-
-    final handled = await tester.binding.handlePopRoute();
-    expect(handled, isTrue);
-    await tester.pump();
+    expect(await backDispatcher.didPopRoute(), isTrue);
     expect(find.text('Second route'), findsOneWidget);
 
     blocker.hide();
     await tester.pump();
+    final nav = Navigator.of(tester.element(find.text('Second route')));
     expect(await nav.maybePop(), isTrue);
     await tester.pumpAndSettle();
     expect(find.text('Second route'), findsNothing);

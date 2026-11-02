@@ -4,6 +4,7 @@ import 'package:orbital/orbital.dart';
 import '../../application/auth/auth_guard_middleware.dart';
 import '../../application/rest/rest_client.dart';
 import '../../application/ui/ui_blocker_controller.dart';
+import '../../application/ui/ui_blocker_pop_guard.dart';
 import '../../application/widgets/global_async_loading_surface.dart';
 import 'data/repositories/booking_repository_impl.dart';
 import 'domain/entities/booking_module_lifecycle.dart';
@@ -24,7 +25,9 @@ Page<void> bookingModulePageFactory({
 }) {
   return MaterialPage<void>(
     key: key,
-    child: wrapBookingPresentationMarker('booking factory: module', child),
+    child: UiBlockerPopGuard(
+      child: wrapBookingPresentationMarker('booking factory: module', child),
+    ),
   );
 }
 
@@ -45,9 +48,11 @@ Page<void> bookingReviewAsyncPageFactory({
 }) {
   return MaterialPage<void>(
     key: key,
-    child: wrapBookingPresentationMarker(
-      'booking async pageFactory: page',
-      child,
+    child: UiBlockerPopGuard(
+      child: wrapBookingPresentationMarker(
+        'booking async pageFactory: page',
+        child,
+      ),
     ),
   );
 }
@@ -68,7 +73,9 @@ Page<void> bookingReviewPageFactory({
 }) {
   return MaterialPage<void>(
     key: key,
-    child: wrapBookingPresentationMarker('booking factory: page', child),
+    child: UiBlockerPopGuard(
+      child: wrapBookingPresentationMarker('booking factory: page', child),
+    ),
   );
 }
 

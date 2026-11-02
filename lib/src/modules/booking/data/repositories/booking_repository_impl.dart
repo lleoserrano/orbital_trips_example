@@ -6,7 +6,7 @@ final class BookingRepositoryImpl implements BookingRepository {
   BookingRepositoryImpl({required this._restClient});
 
   final RestClient _restClient;
-  static var _sequence = 0;
+  var _sequence = 0;
 
   @override
   Future<String> completeBooking({

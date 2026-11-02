@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../ui/ui_blocker_pop_guard.dart';
+
 /// Global `OrbitalPageFactory`: every host-level route (onboarding, auth,
 /// lab, not-found) fades in with a subtle 3% upward slide.
 Page<void> tripsPageFactory({required LocalKey key, required Widget child}) {
@@ -17,7 +19,7 @@ Page<void> tripsPageFactory({required LocalKey key, required Widget child}) {
         child: child,
       ),
     ),
-    child: child,
+    child: UiBlockerPopGuard(child: child),
   );
 }
 
@@ -36,7 +38,7 @@ Page<void> tripsTabPageFactory({required LocalKey key, required Widget child}) {
       ).animate(animation),
       child: child,
     ),
-    child: child,
+    child: UiBlockerPopGuard(child: child),
   );
 }
 

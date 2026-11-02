@@ -38,10 +38,15 @@ class _BookingFlightPageState extends State<BookingFlightPage> {
       return;
     }
     _started = true;
-    final summary = widget.routeContext.arguments as TripSummary?;
-    if (summary != null) {
-      context.getOrbital<BookingWizardController>().startFromSummary(summary);
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final summary = widget.routeContext.arguments as TripSummary?;
+      if (summary != null) {
+        context.getOrbital<BookingWizardController>().startFromSummary(summary);
+      }
+    });
   }
 
   @override

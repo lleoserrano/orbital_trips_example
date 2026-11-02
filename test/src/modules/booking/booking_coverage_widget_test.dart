@@ -8,6 +8,7 @@ import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart'
 
 import '../../../helpers/test_router.dart';
 import 'booking_wizard_test_helpers.dart';
+import 'exception_booking_rest_client.dart';
 import 'price_lock_failure_rest_client.dart';
 
 void main() {
@@ -76,7 +77,78 @@ void main() {
     await tester.tap(find.text('Finish booking'));
     await tester.pumpAndSettle();
     expect(find.text('Price lock failed'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
     expect(uiBlocker.blocked, isFalse);
+  });
+
+  testWidgets('review shows Booking failed for non-StateError finish', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        modules: [authModule, tripsShellModule, bookingModule],
+        initialUri: '/trips/lis-tyo-2027',
+        session: AuthSessionController()..login(),
+        restClient: ExceptionBookingRestClient(),
+      ),
+    );
+    await pumpRouteSettled(tester);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    await startBookingWizard(tester);
+    await fillBookingFlightStep(tester);
+    await tester.tap(find.text('Finish booking'));
+    await tester.pumpAndSettle();
+    expect(find.text('Booking failed'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+  });
+
+  testWidgets('review Retry returns to ready after error', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        modules: [authModule, tripsShellModule, bookingModule],
+        initialUri: '/trips/lis-tyo-2027',
+        session: AuthSessionController()..login(),
+        restClient: PriceLockFailureRestClient(),
+      ),
+    );
+    await pumpRouteSettled(tester);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    await startBookingWizard(tester);
+    await fillBookingFlightStep(tester);
+    await tester.tap(find.text('Finish booking'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    expect(find.text('Finish booking'), findsOneWidget);
+    expect(find.text('Price lock failed'), findsNothing);
+  });
+
+  testWidgets('review Cancel on error screen abandons wizard', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        modules: [authModule, tripsShellModule, bookingModule],
+        initialUri: '/trips/lis-tyo-2027',
+        session: AuthSessionController()..login(),
+        restClient: PriceLockFailureRestClient(),
+      ),
+    );
+    await pumpRouteSettled(tester);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    await startBookingWizard(tester);
+    await fillBookingFlightStep(tester);
+    await tester.tap(find.text('Finish booking'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(
+      testDelegate(tester).currentConfiguration,
+      Uri.parse('/app/trips'),
+    );
   });
 
   testWidgets('R12 Share on issued booking uses ShareDraft factory', (

@@ -61,7 +61,22 @@ class BookingReviewPage extends StatelessWidget {
               ),
             ],
           ),
-          BookingWizardError(:final message) => Center(child: Text(message)),
+          BookingWizardError(:final message) => ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(message),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: controller.retryAfterError,
+                child: const Text('Retry'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () => cancelBookingWizard(context),
+                child: const Text('Cancel'),
+              ),
+            ],
+          ),
           _ => const Center(child: CircularProgressIndicator()),
         },
       ),

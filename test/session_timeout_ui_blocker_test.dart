@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:orbital_trips_example/src/app.dart';
@@ -13,38 +14,32 @@ void main() {
     while (uiBlocker.blocked) {
       uiBlocker.hide();
     }
+    sessionTimeoutController.attach();
   });
 
   testWidgets('session timeout sign-out releases UI blocker after teardown', (
     tester,
   ) async {
-    final blockedSnapshots = <bool>[];
-    void recordBlocked() {
-      blockedSnapshots.add(uiBlocker.blocked);
-    }
+    await tester.pumpWidget(const OrbitalTripsApp());
+    await pumpPastSplash(tester);
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await logIn(tester);
+    expect(find.byType(TripsFloatingNavBar), findsOneWidget);
 
-    uiBlocker.addListener(recordBlocked);
-    addTearDown(() => uiBlocker.removeListener(recordBlocked));
+    sessionTimeoutController.onSessionTimeout();
+    expect(uiBlocker.blocked, isTrue);
 
-    try {
-      await tester.pumpWidget(const OrbitalTripsApp());
-      await pumpPastSplash(tester);
-      await tester.tap(find.text('Get started'));
-      await tester.pumpAndSettle();
-      await logIn(tester);
-      expect(find.byType(TripsFloatingNavBar), findsOneWidget);
+    await tester.pumpAndSettle();
 
-      await tester.pump(const Duration(minutes: 2));
-      await tester.pumpAndSettle();
+    expect(uiBlocker.blocked, isFalse);
+    expect(
+      find.text('Pick up your trips where you left them.'),
+      findsOneWidget,
+    );
 
-      expect(blockedSnapshots, contains(isTrue));
-      expect(uiBlocker.blocked, isFalse);
-      expect(
-        find.text('Pick up your trips where you left them.'),
-        findsOneWidget,
-      );
-    } finally {
-      sessionTimeoutController.dispose();
-    }
+    sessionTimeoutController.dispose();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
   });
 }

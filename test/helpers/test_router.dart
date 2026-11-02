@@ -9,6 +9,9 @@ import 'package:orbital_trips_example/src/application/config/app_config.dart';
 import 'package:orbital_trips_example/src/application/config/app_config_repository.dart';
 import 'package:orbital_trips_example/src/application/config/app_config_repository_impl.dart';
 import 'package:orbital_trips_example/src/application/rest/rest_client.dart';
+import 'package:orbital_trips_example/src/application/ui/ui_blocker_back_button_dispatcher.dart';
+import 'package:orbital_trips_example/src/application/ui/ui_blocker_controller.dart';
+import 'package:orbital_trips_example/src/application/ui/ui_blocker_overlay.dart';
 import 'package:orbital_trips_example/src/application/widgets/not_found_view.dart';
 import 'package:orbital_trips_example/src/application/widgets/trips_page_factory.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
@@ -66,6 +69,7 @@ Widget testApp({
   OrbitalLogger? logger,
   bool disableAnimations = true,
   OrbitalScopeFactory? scopeFactory,
+  bool mountProductionUiBlocker = false,
 }) {
   final client = restClient ?? RestClient();
   // Built once, outside the Builder: a view change (size, text scale) must
@@ -99,7 +103,18 @@ Widget testApp({
           logger ??
           OrbitalLogger(config: const OrbitalLoggerConfig(enabled: false)),
       enableDevtoolsBridge: false,
+      backButtonDispatcher: mountProductionUiBlocker
+          ? uiBlockerBackButtonDispatcher
+          : null,
     ),
+    builder: mountProductionUiBlocker
+        ? (context, child) => Stack(
+            children: [
+              child!,
+              UiBlockerOverlay(controller: uiBlocker),
+            ],
+          )
+        : null,
   );
   return Builder(
     builder: (context) => MediaQuery(

@@ -81,4 +81,13 @@ final class BookingWizardController extends OrbitalLifecycle
       rethrow;
     }
   }
+
+  /// Returns to the review step after [BookingWizardError].
+  void retryAfterError() {
+    final summary = _summary;
+    if (summary == null) {
+      return;
+    }
+    emit(BookingWizardReady(summary: summary, passengerName: _passengerName));
+  }
 }

@@ -5,6 +5,7 @@ import 'package:orbital_trips_example/src/modules/booking/domain/entities/trip_s
 import 'package:orbital_trips_example/src/modules/booking/presentation/controller/booking_wizard_controller.dart';
 
 import 'booking_test_scope.dart';
+import 'price_lock_failure_rest_client.dart';
 import 'slow_finish_booking_rest_client.dart';
 
 void main() {
@@ -42,6 +43,31 @@ void main() {
     controller.updatePassengerName('Sample Traveler');
     await controller.finishBooking();
     expect(controller.state, isA<BookingWizardReady>());
+  });
+
+  test('retryAfterError restores ready state', () async {
+    final scope = await createBookingTestScope(
+      restClient: PriceLockFailureRestClient(),
+    );
+    final controller = scope.get<BookingWizardController>();
+    controller.startFromSummary(
+      const TripSummary(
+        tripId: 'lis-tyo-2027',
+        title: 'Lisbon → Tokyo',
+        routeLabel: 'Orbitair QXN → QXM',
+        flightNumber: 'Orbitair 1234',
+        priceEurCents: 120_000,
+      ),
+    );
+    controller.updatePassengerName('Sample Traveler');
+    try {
+      await controller.finishBooking();
+    } catch (_) {}
+    expect(controller.state, isA<BookingWizardError>());
+    controller.retryAfterError();
+    expect(controller.state, isA<BookingWizardReady>());
+    final ready = controller.state as BookingWizardReady;
+    expect(ready.passengerName, 'Sample Traveler');
   });
 
   test('OfflineQuoteCache snapshot reflects cached quote', () async {
