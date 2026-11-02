@@ -145,20 +145,20 @@ Future<void> cancelBookingWizard(BuildContext context) async {
 Future<void> finishBookingWizard({
   required BuildContext context,
   required BookingWizardController controller,
-  required bool simulateError,
 }) async {
   final delegate = context.orbitalRouterDelegate;
   uiBlocker.show();
   try {
-    if (simulateError) {
-      await controller.failFinishForTest();
-      return;
+    try {
+      final bookingId = await controller.finishBooking();
+      if (!context.mounted) {
+        return;
+      }
+      await delegate.pushUriAndRemoveAll(Uri.parse('/bookings/$bookingId'));
+    } catch (_) {
+      // [BookingWizardController.finishBooking] already emitted
+      // [BookingWizardError] for booking failures.
     }
-    final bookingId = await controller.finishBooking();
-    if (!context.mounted) {
-      return;
-    }
-    await delegate.pushUriAndRemoveAll(Uri.parse('/bookings/$bookingId'));
   } finally {
     uiBlocker.hide();
   }

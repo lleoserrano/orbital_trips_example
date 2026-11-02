@@ -4,10 +4,13 @@ import 'package:orbital_trips_example/src/modules/booking/domain/entities/trip_s
 import 'package:orbital_trips_example/src/modules/booking/presentation/controller/booking_wizard_controller.dart';
 
 import 'booking_test_scope.dart';
+import 'price_lock_failure_rest_client.dart';
 
 void main() {
   test('wizard error path clears UI blocker in finally', () async {
-    final scope = await createBookingTestScope();
+    final scope = await createBookingTestScope(
+      restClient: PriceLockFailureRestClient(),
+    );
     final controller = scope.get<BookingWizardController>();
     controller.startFromSummary(
       const TripSummary(
@@ -18,10 +21,13 @@ void main() {
         priceEurCents: 120_000,
       ),
     );
+    controller.updatePassengerName('Sample Traveler');
 
     uiBlocker.show();
     try {
-      await controller.failFinishForTest();
+      try {
+        await controller.finishBooking();
+      } catch (_) {}
     } finally {
       uiBlocker.hide();
     }

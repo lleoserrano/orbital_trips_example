@@ -61,35 +61,24 @@ final class BookingWizardController extends OrbitalLifecycle
       BookingWizardFinishing(summary: summary, passengerName: _passengerName),
     );
     final generation = ++_loadGeneration;
-    final id = await _useCase.finish(
-      summary: summary,
-      passengerName: _passengerName,
-      priceEurCents: summary.priceEurCents,
-    );
-    if (!isDisposed && generation == _loadGeneration) {
-      emit(BookingWizardReady(summary: summary, passengerName: _passengerName));
+    try {
+      final id = await _useCase.finish(
+        summary: summary,
+        passengerName: _passengerName,
+        priceEurCents: summary.priceEurCents,
+      );
+      if (!isDisposed && generation == _loadGeneration) {
+        emit(
+          BookingWizardReady(summary: summary, passengerName: _passengerName),
+        );
+      }
+      return id;
+    } catch (error) {
+      if (!isDisposed && generation == _loadGeneration) {
+        final message = error is StateError ? error.message : 'Booking failed';
+        emit(BookingWizardError(message));
+      }
+      rethrow;
     }
-    return id;
-  }
-
-  /// Simulates a slow repository response that completes after the wizard
-  /// scope is gone (S05).
-  Future<void> runLateFinishForTest() async {
-    final summary = _summary;
-    if (summary == null) {
-      return;
-    }
-    emit(
-      BookingWizardFinishing(summary: summary, passengerName: _passengerName),
-    );
-    final generation = ++_loadGeneration;
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    if (!isDisposed && generation == _loadGeneration) {
-      emit(BookingWizardReady(summary: summary, passengerName: _passengerName));
-    }
-  }
-
-  Future<void> failFinishForTest() async {
-    emit(BookingWizardError('Price lock failed'));
   }
 }

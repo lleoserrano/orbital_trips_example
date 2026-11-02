@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital_trips_example/src/modules/booking/booking_module.dart';
-import 'package:orbital_trips_example/src/modules/booking/domain/entities/offline_quote_cache.dart';
 
 import '../../../helpers/test_router.dart';
 
 Future<void> startBookingWizard(WidgetTester tester) async {
-  OfflineQuoteCache.resetCloseCallCountForTest();
   final summary = tripSummaryFromDetail(
     tripId: 'lis-tyo-2027',
     title: 'Lisbon → Tokyo',

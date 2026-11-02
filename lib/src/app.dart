@@ -30,14 +30,21 @@ class _OrbitalTripsAppState extends State<OrbitalTripsApp> {
   /// tears down the shell branches (their scopes belong to the signed-in
   /// traveler), lands on `/auth` and says why.
   Future<void> _handleSessionTimeout() async {
-    final shell = appShellController.currentShell;
-    if (shell != null) {
-      await shell.disposeBranches();
+    uiBlocker.show();
+    try {
+      final shell = appShellController.currentShell;
+      if (shell != null) {
+        await shell.disposeBranches();
+      }
+      await AppRouter.tripsRouter.routerDelegate.pushNamedAndRemoveAll('/auth');
+      _messengerKey.currentState?.showSnackBar(
+        const SnackBar(
+          content: Text('Signed out after a period of inactivity.'),
+        ),
+      );
+    } finally {
+      uiBlocker.hide();
     }
-    await AppRouter.tripsRouter.routerDelegate.pushNamedAndRemoveAll('/auth');
-    _messengerKey.currentState?.showSnackBar(
-      const SnackBar(content: Text('Signed out after a period of inactivity.')),
-    );
   }
 
   @override

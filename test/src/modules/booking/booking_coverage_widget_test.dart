@@ -1,15 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
 import 'package:orbital_trips_example/src/application/ui/ui_blocker_controller.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
 import 'package:orbital_trips_example/src/modules/booking/booking_module.dart';
-import 'package:orbital_trips_example/src/modules/booking/presentation/controller/booking_wizard_controller.dart';
 import 'package:orbital_trips_example/src/modules/bookings/bookings_module.dart';
 import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
 
 import '../../../helpers/test_router.dart';
 import 'booking_wizard_test_helpers.dart';
+import 'price_lock_failure_rest_client.dart';
 
 void main() {
   setUp(() {
@@ -66,7 +65,7 @@ void main() {
         modules: [authModule, tripsShellModule, bookingModule],
         initialUri: '/trips/lis-tyo-2027',
         session: AuthSessionController()..login(),
-        restClient: FlakyRestClient(),
+        restClient: PriceLockFailureRestClient(),
       ),
     );
     await pumpRouteSettled(tester);
@@ -74,14 +73,7 @@ void main() {
     await tester.pumpAndSettle();
     await startBookingWizard(tester);
     await fillBookingFlightStep(tester);
-    final controller = tester
-        .element(find.text('Review booking'))
-        .getOrbital<BookingWizardController>();
-    await finishBookingWizard(
-      context: tester.element(find.text('Review booking')),
-      controller: controller,
-      simulateError: true,
-    );
+    await tester.tap(find.text('Finish booking'));
     await tester.pumpAndSettle();
     expect(find.text('Price lock failed'), findsOneWidget);
     expect(uiBlocker.blocked, isFalse);

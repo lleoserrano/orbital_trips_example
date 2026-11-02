@@ -24,7 +24,7 @@ void main() {
     final second = await scope.getAsync<QuoteRequest>(
       key: const OrbitalKey('review'),
     );
-    expect(first.instanceId, isNot(second.instanceId));
+    expect(identical(first, second), isFalse);
   });
 
   test('quote factory throws StateError when wizard has no summary', () async {

@@ -6,6 +6,8 @@ import 'package:orbital_trips_example/src/modules/booking/booking_module.dart';
 import 'package:orbital_trips_example/src/modules/booking/domain/entities/trip_summary.dart';
 import 'package:orbital_trips_example/src/modules/booking/presentation/controller/booking_wizard_controller.dart';
 
+import 'slow_finish_booking_rest_client.dart';
+
 void main() {
   test('S05 late async emit after dispose does not throw', () {
     fakeAsync((async) {
@@ -14,7 +16,11 @@ void main() {
           config: const OrbitalLoggerConfig(enabled: false),
         ),
       );
-      root.register(OrbitalBinding.singleton<RestClient>((_) => RestClient()));
+      root.register(
+        OrbitalBinding.singleton<RestClient>(
+          (_) => SlowFinishBookingRestClient(),
+        ),
+      );
       for (final binding in bookingModule.bindings) {
         root.register(binding);
       }
@@ -30,11 +36,12 @@ void main() {
             flightNumber: 'Orbitair 1234',
             priceEurCents: 120_000,
           ),
-        );
+        )
+        ..updatePassengerName('Sample Traveler');
 
-      final first = controller.runLateFinishForTest();
+      final first = controller.finishBooking();
       async.elapse(const Duration(milliseconds: 49));
-      controller.runLateFinishForTest();
+      controller.finishBooking();
       async.elapse(const Duration(milliseconds: 1));
       expect(controller.state, isA<BookingWizardFinishing>());
       first.then((_) {});
@@ -42,6 +49,7 @@ void main() {
       expect(controller.state, isNot(isA<BookingWizardReady>()));
 
       root.dispose();
+      async.elapse(const Duration(milliseconds: 50));
       async.flushMicrotasks();
       expect(controller.isDisposed, isTrue);
     });

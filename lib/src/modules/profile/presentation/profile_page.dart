@@ -4,6 +4,7 @@ import 'package:orbital/orbital.dart';
 
 import '../../../application/auth/app_shell_controller.dart';
 import '../../../application/auth/auth_session_controller.dart';
+import '../../../application/ui/ui_blocker_controller.dart';
 import '../../../application/widgets/bottom_navigation_reselect.dart';
 import '../../../application/widgets/error_retry_view.dart';
 import '../../../application/widgets/tab_placeholder_view.dart';
@@ -31,13 +32,18 @@ class _ProfilePageState extends State<_ProfilePage> {
   /// The root delegate is captured first: this page lives inside a branch,
   /// so `disposeBranches()` unmounts its context before navigation.
   Future<void> _signOut() async {
-    final delegate = context.orbitalRouterDelegate;
-    context.getOrbital<AuthSessionController>().logout();
-    final shell = context.getOrbital<AppShellController>().currentShell;
-    if (shell != null) {
-      await shell.disposeBranches();
+    uiBlocker.show();
+    try {
+      final delegate = context.orbitalRouterDelegate;
+      context.getOrbital<AuthSessionController>().logout();
+      final shell = context.getOrbital<AppShellController>().currentShell;
+      if (shell != null) {
+        await shell.disposeBranches();
+      }
+      await delegate.pushNamedAndRemoveAll('/auth');
+    } finally {
+      uiBlocker.hide();
     }
-    await delegate.pushNamedAndRemoveAll('/auth');
   }
 
   static int _createdTabs(OrbitalShellState shell) => [

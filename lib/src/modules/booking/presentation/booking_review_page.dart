@@ -51,7 +51,6 @@ class BookingReviewPage extends StatelessWidget {
                     : () => finishBookingWizard(
                         context: context,
                         controller: controller,
-                        simulateError: false,
                       ),
                 child: const Text('Finish booking'),
               ),

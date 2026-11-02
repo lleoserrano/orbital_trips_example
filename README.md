@@ -268,9 +268,7 @@ The items below were reviewed and accepted as deviations for ORB-16.
 - **Session timeout:** 2 minutes idle, 30 seconds in the background; a pointer-down
   resets the idle timer. On timeout the branches are disposed, the app goes to `/auth`
   and a snackbar shows through a `ScaffoldMessenger` key.
-- **Profile sign-out has no UI blocker `try`/`finally`.** The bank wraps sign-out in its
-  uiBlocker; the trips app still calls `disposeBranches()` and `pushNamedAndRemoveAll('/auth')`
-  directly on Profile sign-out (the booking wizard finish path uses the ported UI blocker).
+- **Profile and session-timeout sign-out use the UI blocker `try`/`finally`**, matching the bank: `ProfilePage._signOut` and `OrbitalTripsApp._handleSessionTimeout` wrap branch disposal and navigation in `uiBlocker.show()` / `uiBlocker.hide()`. Widget tests live in `test/src/modules/profile/profile_sign_out_ui_blocker_test.dart` and `test/session_timeout_ui_blocker_test.dart`.
 - **The timeout snackbar is a plain `SnackBar`**, not error-styled. The bank uses
   `AppSnackBarType.error`; the trips app has no `AppSnackBar` yet.
 - **The splash brand shows for 1.2s** (the bank's shows for 3s): shorter for the demo.
@@ -304,7 +302,7 @@ Not ported in F1:
 
 ## Deviations from the reference app (F3)
 
-- **`UiBlockerController` + `UiBlockerOverlay`** live under `lib/src/application/ui/` (English docs), mounted in `lib/src/app.dart` above the router stack, stack-counted like the bank. The booking wizard **Finish booking** path wraps `finishBookingWizard` in `show`/`hide`; Profile sign-out still does not use the blocker.
+- **`UiBlockerController` + `UiBlockerOverlay`** live under `lib/src/application/ui/` (English docs), mounted in `lib/src/app.dart` above the router stack, stack-counted like the bank. The booking wizard **Finish booking** path and both sign-out paths (Profile and session timeout) wrap critical work in `show`/`hide`.
 - **Cancel delegate target is `/app/trips`**, not a bank-specific home URI: `cancelBookingWizard` calls `pushUriAndRemoveAll(Uri.parse('/app/trips'))` so the traveler lands on the Trips tab after abandoning the wizard (R12).
 - **Bookings routes split issued receipt vs ticket:** `/bookings/:bookingId` shows `BookingIssuedPage` (Share + Open ticket); `/bookings/:bookingId/ticket` shows the ticket detail. The list row still opens the **ticket** sub-route (R48 stack); deep links to `/bookings/:id` open the issued page first.
 - **`OfflineQuoteCache.close()` on Cancel** runs explicitly in `cancelBookingWizard` before navigation; module scope teardown closes the cache via the binding `dispose:` callback (C07), not `onExit` (which only calls `BookingModuleLifecycle.onLeave()`).

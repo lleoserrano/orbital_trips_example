@@ -5,6 +5,7 @@ import 'package:orbital_trips_example/src/modules/booking/domain/entities/trip_s
 import 'package:orbital_trips_example/src/modules/booking/presentation/controller/booking_wizard_controller.dart';
 
 import 'booking_test_scope.dart';
+import 'slow_finish_booking_rest_client.dart';
 
 void main() {
   test(
@@ -24,8 +25,10 @@ void main() {
     expect(() => controller.finishBooking(), throwsA(isA<StateError>()));
   });
 
-  test('runLateFinishForTest emits ready when scope stays alive', () async {
-    final scope = await createBookingTestScope();
+  test('finishBooking emits ready when scope stays alive', () async {
+    final scope = await createBookingTestScope(
+      restClient: SlowFinishBookingRestClient(),
+    );
     final controller = scope.get<BookingWizardController>();
     controller.startFromSummary(
       const TripSummary(
@@ -36,7 +39,8 @@ void main() {
         priceEurCents: 120_000,
       ),
     );
-    await controller.runLateFinishForTest();
+    controller.updatePassengerName('Sample Traveler');
+    await controller.finishBooking();
     expect(controller.state, isA<BookingWizardReady>());
   });
 

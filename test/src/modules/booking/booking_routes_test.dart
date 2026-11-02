@@ -19,7 +19,6 @@ void main() {
     while (uiBlocker.blocked) {
       uiBlocker.hide();
     }
-    OfflineQuoteCache.resetCloseCallCountForTest();
   });
 
   testWidgets('R06 module scope appears on enter and onExit runs after leave', (
@@ -104,12 +103,15 @@ void main() {
     await tester.pumpAndSettle();
     await startBookingWizard(tester);
     await fillBookingFlightStep(tester);
+    final cache = tester
+        .element(find.text('Review booking'))
+        .getOrbital<OfflineQuoteCache>();
     await tester.tap(find.text('Finish booking'));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text('Booking issued'), findsOneWidget);
     expect(find.textContaining('OB-QXN-QXM-'), findsOneWidget);
-    expect(OfflineQuoteCache.closeCallCount, greaterThan(0));
+    expect(cache.closed, isTrue);
   });
 
   testWidgets('R12 Open ticket navigates via delegate to ticket route', (
@@ -189,7 +191,6 @@ void main() {
   testWidgets('C07 leaving wizard calls OfflineQuoteCache.close on Finish', (
     tester,
   ) async {
-    OfflineQuoteCache.resetCloseCallCountForTest();
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
@@ -203,17 +204,19 @@ void main() {
     await tester.pumpAndSettle();
     await startBookingWizard(tester);
     await fillBookingFlightStep(tester);
-    final before = OfflineQuoteCache.closeCallCount;
+    final cache = tester
+        .element(find.text('Review booking'))
+        .getOrbital<OfflineQuoteCache>();
+    expect(cache.closed, isFalse);
     await tester.tap(find.text('Finish booking'));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(OfflineQuoteCache.closeCallCount, greaterThan(before));
+    expect(cache.closed, isTrue);
   });
 
   testWidgets('C07 leaving wizard calls OfflineQuoteCache.close on Cancel', (
     tester,
   ) async {
-    OfflineQuoteCache.resetCloseCallCountForTest();
     await tester.pumpWidget(
       testApp(
         modules: [authModule, tripsShellModule, bookingModule],
@@ -227,11 +230,14 @@ void main() {
     await tester.pumpAndSettle();
     await startBookingWizard(tester);
     await fillBookingFlightStep(tester);
-    final before = OfflineQuoteCache.closeCallCount;
+    final cache = tester
+        .element(find.text('Review booking'))
+        .getOrbital<OfflineQuoteCache>();
+    expect(cache.closed, isFalse);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 200));
-    expect(OfflineQuoteCache.closeCallCount, greaterThan(before));
+    expect(cache.closed, isTrue);
   });
 
   testWidgets('scope disposal creates a new wizard controller on re-entry', (
