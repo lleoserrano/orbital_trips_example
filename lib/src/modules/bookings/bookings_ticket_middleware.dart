@@ -13,14 +13,22 @@ import '../../application/data/fixtures/fictitious_fixtures.dart';
 final class BookingsTicketMiddleware extends OrbitalMiddleware {
   const BookingsTicketMiddleware();
 
+  static bool _isKnownBookingId(String id) {
+    if (FictitiousFixtures.ticketById(id) != null) {
+      return true;
+    }
+    return RegExp(r'^OB-QXN-QXM-11\d\d$').hasMatch(id);
+  }
+
   @override
   OrbitalMiddlewareResult run(OrbitalRouteContext context) {
-    final ticketId = context.pathParams['ticketId'];
-    if (ticketId == null || FictitiousFixtures.ticketById(ticketId) != null) {
+    final id =
+        context.pathParams['bookingId'] ?? context.pathParams['ticketId'];
+    if (id == null || _isKnownBookingId(id)) {
       return OrbitalMiddlewareResult.continueNavigation;
     }
     return OrbitalMiddlewareResult.block(
-      message: 'No booking holds ticket $ticketId.',
+      message: 'No booking holds ticket $id.',
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:orbital/orbital.dart';
 
 import '../../../application/shell/shell_peer_controllers.dart';
+import '../../../modules/booking/booking_module.dart';
 import '../../../application/widgets/skeletons/skeleton_trip_detail.dart';
 import 'controller/trip_detail_controller.dart';
 import 'controller/trips_list_controller.dart';
@@ -69,6 +70,20 @@ class _TripDetailPageState extends State<TripDetailPage> {
               ),
               const SizedBox(height: 24),
               FollowFlightButton(flightNumber: detail.flightNumber),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () {
+                  final summary = tripSummaryFromDetail(
+                    tripId: detail.id,
+                    title: detail.title,
+                    routeLabel: 'Orbitair QXN → QXM',
+                    flightNumber: detail.flightNumber,
+                    priceEurCents: detail.budgetEurCents,
+                  );
+                  context.pushNamed('/booking/flight', arguments: summary);
+                },
+                child: const Text('Book this trip'),
+              ),
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: () {

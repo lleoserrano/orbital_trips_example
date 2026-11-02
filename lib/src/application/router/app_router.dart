@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:orbital/orbital.dart';
 
 import '../../modules/auth/auth_module.dart';
+import '../../modules/booking/booking_module.dart';
 import '../../modules/lab/lab_module.dart';
 import '../../modules/onboarding/onboarding_module.dart';
 import '../../modules/splash/splash_module.dart';
@@ -50,6 +51,7 @@ final class AppRouter {
         onboardingModule,
         authModule,
         tripsShellModule,
+        bookingModule,
         labModule,
       ],
       notFoundPageBuilder: (context) => const NotFoundView(),

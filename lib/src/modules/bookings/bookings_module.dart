@@ -5,8 +5,10 @@ import '../../application/rest/rest_client.dart';
 import '../../application/shell/shell_peer_controllers.dart';
 import 'bookings_ticket_middleware.dart';
 import 'data/repositories/bookings_repository_impl.dart';
+import 'domain/entities/share_draft.dart';
 import 'domain/repositories/bookings_repository.dart';
 import 'domain/usecases/bookings_usecase.dart';
+import 'presentation/booking_issued_page.dart';
 import 'presentation/bookings_page.dart';
 import 'presentation/controller/bookings_controller.dart';
 import 'presentation/ticket_page.dart';
@@ -34,6 +36,13 @@ final bookingsModule = OrbitalModule(
       (i) => BookingsRepositoryImpl(restClient: i.get<RestClient>()),
       dependsOn: [OrbitalDependencyRef.of<AuthSessionController>()],
     ),
+    OrbitalBinding.factory<ShareDraft>(
+      (i) => ShareDraft(
+        bookingId: 'OB-QXN-QXM-1104',
+        message: 'Orbitair booking share draft',
+      ),
+      key: const OrbitalKey('booking-share'),
+    ),
   ],
   routes: [
     OrbitalPageRoute(
@@ -49,6 +58,7 @@ final bookingsModule = OrbitalModule(
       ],
       builder: bookingsBuild,
     ),
-    OrbitalPageRoute(path: '/:ticketId', builder: ticketBuild),
+    OrbitalPageRoute(path: '/:bookingId/ticket', builder: ticketBuild),
+    OrbitalPageRoute(path: '/:bookingId', builder: bookingIssuedBuild),
   ],
 );

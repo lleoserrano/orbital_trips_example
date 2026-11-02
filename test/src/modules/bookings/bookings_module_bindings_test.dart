@@ -122,6 +122,7 @@ void main() {
     expect(trail, [
       (OrbitalLogEventName.injectorRegister, 'BookingsUseCase', 'singleton'),
       (OrbitalLogEventName.injectorRegister, 'BookingsRepository', 'singleton'),
+      (OrbitalLogEventName.injectorRegister, 'ShareDraft', 'factory'),
       (OrbitalLogEventName.asyncWait, owner, null),
       (OrbitalLogEventName.asyncReady, owner, null),
     ]);

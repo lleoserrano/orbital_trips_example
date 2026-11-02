@@ -9,8 +9,10 @@ import 'package:orbital_trips_example/src/application/widgets/skeletons/skeleton
 import 'package:orbital_trips_example/src/application/widgets/skeletons/skeleton_trip_detail.dart';
 import 'package:orbital_trips_example/src/application/widgets/skeletons/skeleton_trip_list.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
+import 'package:orbital_trips_example/src/modules/booking/booking_module.dart';
 import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
 
+import '../../../modules/booking/booking_wizard_test_helpers.dart';
 import '../../../../helpers/test_router.dart';
 
 const _portrait = Size(390, 844);
@@ -237,5 +239,51 @@ void main() {
         );
       },
     );
+  }
+
+  for (final (size, textScale) in _views) {
+    final view = _describe(size, textScale);
+    testWidgets('F3 booking wizard pages fit the signed-in shell, $view', (
+      tester,
+    ) async {
+      _useView(tester, size, textScale);
+      final errors = await _layoutErrors(() async {
+        await tester.pumpWidget(
+          testApp(
+            modules: [authModule, tripsShellModule, bookingModule],
+            initialUri: '/trips/lis-tyo-2027',
+            session: AuthSessionController()..login(),
+            restClient: RestClient(),
+          ),
+        );
+        await pumpRouteSettled(tester);
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pumpAndSettle();
+        await startBookingWizard(tester);
+        await fillBookingFlightStep(tester);
+      });
+      expect(errors, isEmpty, reason: view);
+    });
+
+    testWidgets('F3 booking issued page fits the signed-in shell, $view', (
+      tester,
+    ) async {
+      _useView(tester, size, textScale);
+      final errors = await _layoutErrors(() async {
+        await tester.pumpWidget(
+          testApp(
+            modules: [authModule, tripsShellModule],
+            initialUri: '/bookings/OB-QXN-QXM-1104',
+            session: AuthSessionController()..login(),
+            restClient: RestClient(),
+          ),
+        );
+        await pumpRouteSettled(tester);
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump();
+      });
+      expect(errors, isEmpty, reason: view);
+      _expectSeesView(tester, find.text('QXN → QXM'), size, textScale);
+    });
   }
 }

@@ -51,7 +51,8 @@ class _BookingsPageState extends State<_BookingsPage> {
                     title: Text(ticket.routeLabel),
                     subtitle: Text('${ticket.fromCode} → ${ticket.toCode}'),
                     trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => context.pushNamed('/bookings/${ticket.id}'),
+                    onTap: () =>
+                        context.pushNamed('/bookings/${ticket.id}/ticket'),
                   ),
               ],
             ),

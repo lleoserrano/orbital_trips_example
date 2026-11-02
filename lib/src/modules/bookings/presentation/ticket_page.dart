@@ -7,9 +7,17 @@ import '../domain/entities/ticket.dart';
 
 Widget ticketBuild(BuildContext context, OrbitalRouteContext routeContext) {
   // BookingsTicketMiddleware blocks unknown ids before this page is built.
-  final ticket = FictitiousFixtures.ticketById(
-    routeContext.pathParams['ticketId']!,
-  )!;
+  final ticketId =
+      routeContext.pathParams['ticketId'] ??
+      routeContext.pathParams['bookingId']!;
+  final ticket =
+      FictitiousFixtures.ticketById(ticketId) ??
+      Ticket(
+        id: ticketId,
+        routeLabel: 'Orbitair QXN → QXM',
+        fromCode: 'QXN',
+        toCode: 'QXM',
+      );
   return _TicketPage(ticket: ticket);
 }
 

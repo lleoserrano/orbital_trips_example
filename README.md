@@ -13,7 +13,9 @@ banner, shell sign-out), Bookings `dependsOn` + a sync middleware, and the sessi
 timeout. Phase **F2** (ORB-17) adds the trips list and itinerary stack (persistent trip
 scopes, keyed currency formatters, runtime flight follow), explore filters and deep links,
 profile `getOrNull` perks, bookings listening to the selected trip, loading skeletons, and
-the route/retention behaviours listed in the table below.
+the route/retention behaviours listed in the table below. Phase **F3** (ORB-18) adds the
+`/booking` wizard (module scope, `onInit`/`onExit`, keyed async quote, price-lock
+middleware, UI blocker on finish, issued booking receipt with Share/Open ticket).
 
 ## How to run
 
@@ -52,8 +54,9 @@ paths).
 /auth ──sign-in──► /app (shell, auth-guarded, eager branches)
                      ├─ branch trips    (/trips)
                      ├─ branch explore  (/explore)
-                     ├─ branch bookings (/bookings, /bookings/:ticketId — sync middleware)
+                     ├─ branch bookings (/bookings, /bookings/:bookingId, /bookings/:bookingId/ticket — sync middleware)
                      └─ branch profile  (/profile — "Tabs created", Sign out)
+/booking (auth-guarded overlay) ─ /booking/flight (TripSummary args) → /booking/review (async QuoteRequest, PriceLockMiddleware)
 ```
 
 Flows:
@@ -86,6 +89,7 @@ renders the router's not-found page ("Lost in transit").
 | **Explore filters (F2)** | `/explore`, `/explore/:id`, `/explore/about` | Tag filters from query (kept when leaving Explore and coming back), map fragment, persistent module scope | `persistentScope` on explore module holding `ExploreUseCase` and `ExploreFilters` (R33), query + fragment (R08), scope-less about (R03), `WeatherService` + `isReady` (C12) | Tests: `explore_r03_r08_r33_test.dart`, `explore_weather_c12_test.dart` |
 | **Profile perks (F2)** | `/profile` | Premium line via optional binding | `getOrNull<PremiumPerks>()` (C12) | Tests: `profile_premium_c12_test.dart`, `premium_perks_c12_test.dart` |
 | **Bookings ↔ trips (F2)** | Bookings tab | Linked trip title follows selection | `BookingsController.listen(..., fireImmediately: true)` (S04) | Test: `bookings_listen_s04_test.dart` |
+| **Booking wizard (F3)** | `/booking`, `/booking/flight`, `/booking/review`, `/bookings/:bookingId` | Trip detail **Book this trip** → flight step (traveler name) → review (price lock) → issued receipt; Cancel/Finish via delegate URIs; Share uses keyed `ShareDraft` factory | Module scope `module:/booking` with `onInit`/`onExit`; keyed `factoryAsync<QuoteRequest>` (C06); `OfflineQuoteCache` + `dispose:` → `close()` (C07/I04); `PriceLockMiddleware` (R20); presentation precedence page > module > app (R23); module-scoped `BookingWizardController` (S05); UI blocker on finish (R12 critical step) | Tests: `test/src/modules/booking/` (`booking_routes_test.dart`, `quote_request_c06_test.dart`, `offline_quote_cache_i04_test.dart`, `booking_wizard_controller_s05_test.dart`, `share_draft_c03_test.dart` in bookings/, `booking_wizard_ui_blocker_test.dart`, `test/src/application/ui/ui_blocker_*_test.dart`); overflow cases in `skeleton_overflow_landscape_test.dart` |
 | **Sign-out** | Profile tab | Closes the session, disposes the branches, returns to `/auth` | `OrbitalShellState.disposeBranches()` via `AppShellController` | Profile → Sign out. Tests: `test/src/modules/trips/trips_shell_navigation_test.dart`, `test/src/modules/profile/` |
 | **Session timeout** | app-wide | 2 min idle or 30s backgrounded signs out, disposes the branches, lands on `/auth` with a snackbar; any touch restarts the countdown | `SessionTimeoutController` (root binding + global, `WidgetsBindingObserver`), `Listener` in `MaterialApp.builder` | Tests: `test/src/application/session/`, `test/session_timeout_logout_test.dart`, `test/session_background_timeout_test.dart` |
 | **Not found** | any unknown URI | "Lost in transit" page with "Go back"; scrolls instead of overflowing on a landscape phone at large text | `notFoundPageBuilder` (not-found is a result, not an exception) | Navigate to an unknown path. Test: `test/src/application/widgets/not_found_view_test.dart` |
@@ -113,7 +117,7 @@ network and no real people or companies.
 
 ### Canonical module tree
 
-Modules with data (`auth`, `trips`, `explore`, `bookings`, `profile`) follow this tree.
+Modules with data (`auth`, `trips`, `explore`, `bookings`, `booking`, `profile`) follow this tree.
 The four tab modules were generated with the `module` brick (see "Generating a module"):
 
 ```
@@ -197,9 +201,10 @@ so restore them before committing.
 | Session timeout | `test/src/application/session/session_timeout_controller_test.dart`, `test/session_timeout_logout_test.dart` | Fake-time thresholds, activity reset, background resume, `applyState`/`resetState`; in the app, a touch resets; 2 min idle or 30s backgrounded (29s is not enough) disposes every branch before `/auth` is pushed, then a snackbar shows |
 | Auth | `test/src/modules/auth/` | Controller states; validation, wrong passcode, keyboard submit, `redirectTo` |
 | Tabs | `test/src/modules/{trips,explore,bookings,profile}/` | Labelled loader, placeholder, friendly error + retry, sign-out, lab entry |
-| Infra | `test/src/application/` | Guard redirect, page factory transitions, not-found fallback, theme brand contract (WCAG AA), `tripsLogger`, `AuditingScopeFactory` (3s dispose timeout), DevTools via `configureOrbitalDevtools`, retention/async router wiring, redirect loop guard, `FriendlyErrorView`, `ErrorRetryView`, `GlobalAsyncLoadingSurface` |
+| Infra | `test/src/application/` | Guard redirect, page factory transitions, not-found fallback, theme brand contract (WCAG AA), `tripsLogger`, `AuditingScopeFactory` (3s dispose timeout), DevTools via `configureOrbitalDevtools`, retention/async router wiring, redirect loop guard, `FriendlyErrorView`, `ErrorRetryView`, `GlobalAsyncLoadingSurface`, **`ui_blocker_controller_test.dart` / `ui_blocker_overlay_test.dart`** (F3) |
 | Scope harness | `test/helpers/orbital_scope_harness.dart`, used by `test/src/modules/trips/trips_page_scope_harness_test.dart` | `OrbitalScopeProvider` wrapper for widget tests: the Trips page renders data from a fake `TripsRepository` injected through the harness scope, and a failing fake drives the error → "Try again" → success path |
 | **F2 Orbital features** | `test/src/modules/trips/*_{c01,c02,c08,c13,i02,r07,r34,r35,r37,r50,s01,s02}_*.dart`, `trip_detail_c01_c15_r47_s03_test.dart`, `explore/explore_r03_r08_r33_test.dart`, `explore_weather_c12_test.dart`, `profile/profile_premium_c12_test.dart`, `bookings/bookings_listen_s04_test.dart`, `application/shell/shell_peer_controllers_test.dart`, `application/widgets/skeletons/skeleton_overflow_landscape_test.dart` | Each test name includes the feature id it proves (C01, R35, S03, …). |
+| **F3 booking wizard** | `test/src/modules/booking/*.dart`, `test/src/modules/bookings/share_draft_c03_test.dart`, `test/src/application/ui/ui_blocker_controller_test.dart`, `test/src/application/ui/ui_blocker_overlay_test.dart` | C03, C06, C07, I04, R06, R09, R12, R20, R23, S05; UI blocker counter/taps/back; scope re-entry; overflow sweep for booking pages |
 
 Shared helpers live in `test/helpers/` (`app_start.dart`, `log_in.dart`,
 `orbital_event_log.dart`, `test_router.dart`, `orbital_scope_harness.dart`,
@@ -264,8 +269,8 @@ The items below were reviewed and accepted as deviations for ORB-16.
   resets the idle timer. On timeout the branches are disposed, the app goes to `/auth`
   and a snackbar shows through a `ScaffoldMessenger` key.
 - **Profile sign-out has no UI blocker `try`/`finally`.** The bank wraps sign-out in its
-  uiBlocker; the trips app has none yet (planned in ORB-18), so sign-out calls
-  `disposeBranches()` and `pushNamedAndRemoveAll('/auth')` directly.
+  uiBlocker; the trips app still calls `disposeBranches()` and `pushNamedAndRemoveAll('/auth')`
+  directly on Profile sign-out (the booking wizard finish path uses the ported UI blocker).
 - **The timeout snackbar is a plain `SnackBar`**, not error-styled. The bank uses
   `AppSnackBarType.error`; the trips app has no `AppSnackBar` yet.
 - **The splash brand shows for 1.2s** (the bank's shows for 3s): shorter for the demo.
@@ -275,7 +280,6 @@ The items below were reviewed and accepted as deviations for ORB-16.
 
 Not ported in F1:
 
-- The UI blocker (planned in ORB-18).
 - The text-scale clamp (planned in ORB-20): the bank clamps `textScaler` to 1.1; the
   trips app does not clamp it yet.
 - `LoanSessionTimeoutState`: it does not apply to the trips app (no loan feature).
@@ -297,6 +301,16 @@ Not ported in F1:
 - **`TripsUseCaseMarker`** lives in `trips/domain/entities/trips_usecase_marker.dart`. The bank has no equivalent marker; the marker only exists for the I02 hierarchical lookup.
 - **`PremiumPerks` is intentionally never bound in production.** The bank has no `PremiumPerks`. The profile page reads it with `getOrNull<PremiumPerks>()`, so the running app always takes the absent path and hides the perk line. The bound path ("Orbit lounge") is only exercised by tests that register the binding (`profile_premium_c12_test.dart`).
 - **Imports** follow the bank's style: relative imports inside `lib/`; in `test/`, `package:orbital_trips_example/...` for `lib/` and relative imports for `test/helpers/`. (The bank itself has three `package:` self-imports in `lib/`; the trips app has none.)
+
+## Deviations from the reference app (F3)
+
+- **`UiBlockerController` + `UiBlockerOverlay`** live under `lib/src/application/ui/` (English docs), mounted in `lib/src/app.dart` above the router stack, stack-counted like the bank. The booking wizard **Finish booking** path wraps `finishBookingWizard` in `show`/`hide`; Profile sign-out still does not use the blocker.
+- **Cancel delegate target is `/app/trips`**, not a bank-specific home URI: `cancelBookingWizard` calls `pushUriAndRemoveAll(Uri.parse('/app/trips'))` so the traveler lands on the Trips tab after abandoning the wizard (R12).
+- **Bookings routes split issued receipt vs ticket:** `/bookings/:bookingId` shows `BookingIssuedPage` (Share + Open ticket); `/bookings/:bookingId/ticket` shows the ticket detail. The list row still opens the **ticket** sub-route (R48 stack); deep links to `/bookings/:id` open the issued page first.
+- **`OfflineQuoteCache.close()` on Cancel** runs explicitly in `cancelBookingWizard` before navigation, then again from module `onExit`/`dispose:` (idempotent `close()`).
+- **Wizard booking ids** are synthetic `OB-QXN-QXM-11xx` from `BookingRepositoryImpl`; tickets without a fixture row render a synthetic Orbitair QXN → QXM ticket on the ticket page.
+- **Share snackbar** uses a plain `SnackBar` with the fictitious `ShareDraft.message` (no bank `AppSnackBar` helper).
+- **Presentation markers** on booking async surfaces use `BookingPresentationMarker` strings (`booking factory: page`, `booking async builder: module`, …) checked in tests instead of visible chrome text (R23).
 
 ### Pending manual / DevTools checks (F2)
 
