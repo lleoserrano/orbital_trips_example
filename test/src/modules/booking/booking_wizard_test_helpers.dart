@@ -1,8 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/modules/booking/booking_module.dart';
+import 'package:orbital_trips_example/src/modules/booking/domain/entities/offline_quote_cache.dart';
 
 import '../../../helpers/test_router.dart';
+
+/// Same as [bookingModule] but builds [OfflineQuoteCache] with [createCache].
+OrbitalModule bookingModuleWithOfflineQuoteCache(
+  OfflineQuoteCache Function() createCache,
+) {
+  final bindings = <OrbitalBinding>[
+    for (final binding in bookingModule.bindings)
+      if (binding.valueType == OfflineQuoteCache)
+        OrbitalBinding.singleton<OfflineQuoteCache>(
+          (_) => createCache(),
+          dispose: (cache) => cache.close(),
+        )
+      else
+        binding,
+  ];
+  return OrbitalModule(
+    path: bookingModule.path,
+    middlewares: bookingModule.middlewares,
+    onInit: bookingModule.onInit,
+    onExit: bookingModule.onExit,
+    pageFactory: bookingModule.pageFactory,
+    asyncNavigationBuilder: bookingModule.asyncNavigationBuilder,
+    bindings: bindings,
+    routes: bookingModule.routes,
+  );
+}
 
 Future<void> startBookingWizard(WidgetTester tester) async {
   final summary = tripSummaryFromDetail(

@@ -145,10 +145,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(
-      testDelegate(tester).currentConfiguration,
-      Uri.parse('/app/trips'),
-    );
+    expect(testDelegate(tester).currentConfiguration, Uri.parse('/app/trips'));
   });
 
   testWidgets('R12 Share on issued booking uses ShareDraft factory', (

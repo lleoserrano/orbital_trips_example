@@ -15,6 +15,7 @@ void main() {
     await cache.close();
     await cache.close();
     expect(cache.closed, isTrue);
+    expect(cache.closeCount, 1);
     expect(cache.snapshot, isNull);
   });
 }

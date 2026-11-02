@@ -101,6 +101,35 @@ void main() {
     expect(testDelegate(tester).currentConfiguration, Uri.parse('/app/trips'));
   });
 
+  testWidgets(
+    'Q01 Cancel closes OfflineQuoteCache before navigating to /app/trips',
+    (tester) async {
+      bool? cacheClosedBeforeNav;
+      debugBeforeCancelTripsNavigation = (cache) {
+        cacheClosedBeforeNav = cache.closed;
+      };
+      addTearDown(() => debugBeforeCancelTripsNavigation = null);
+
+      await tester.pumpWidget(
+        testApp(
+          modules: [authModule, tripsShellModule, bookingModule],
+          initialUri: '/trips/lis-tyo-2027',
+          session: AuthSessionController()..login(),
+          restClient: FlakyRestClient(),
+        ),
+      );
+      await pumpRouteSettled(tester);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      await startBookingWizard(tester);
+      await fillBookingFlightStep(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(cacheClosedBeforeNav, isTrue);
+    },
+  );
+
   testWidgets('R12 Finish opens /bookings/:bookingId receipt', (tester) async {
     await tester.pumpWidget(
       testApp(
