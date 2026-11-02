@@ -89,10 +89,7 @@ final bookingModule = OrbitalModule(
   path: '/booking',
   middlewares: const [AuthGuardMiddleware()],
   onInit: (scope) => scope.get<BookingModuleLifecycle>().onEnter(),
-  onExit: (scope) {
-    scope.get<BookingModuleLifecycle>().onLeave();
-    scope.get<OfflineQuoteCache>().close();
-  },
+  onExit: (scope) => scope.get<BookingModuleLifecycle>().onLeave(),
   pageFactory: bookingModulePageFactory,
   asyncNavigationBuilder: bookingModuleAsyncNavigationBuilder,
   bindings: [

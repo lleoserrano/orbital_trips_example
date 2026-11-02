@@ -7,6 +7,17 @@ import 'package:orbital_trips_example/src/modules/booking/presentation/controlle
 import 'booking_test_scope.dart';
 
 void main() {
+  test(
+    'C07 binding dispose closes OfflineQuoteCache on scope teardown',
+    () async {
+      final scope = await createBookingTestScope();
+      final cache = scope.get<OfflineQuoteCache>();
+      expect(cache.closed, isFalse);
+      await scope.dispose();
+      expect(cache.closed, isTrue);
+    },
+  );
+
   test('finishBooking throws when wizard is incomplete', () async {
     final scope = await createBookingTestScope();
     final controller = scope.get<BookingWizardController>();

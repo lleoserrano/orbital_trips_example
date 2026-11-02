@@ -147,9 +147,22 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Sample Traveler');
     await tester.pump();
     await testDelegate(tester).pushNamed('/booking/review?lock=blocked');
-    await tester.pumpAndSettle();
+    var sawFlightStep = false;
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      if (find.text('Book flight').evaluate().isNotEmpty) {
+        sawFlightStep = true;
+        break;
+      }
+    }
+    expect(
+      sawFlightStep,
+      isTrue,
+      reason: 'PriceLockMiddleware should redirect back to /booking/flight',
+    );
     expect(find.text('Book flight'), findsOneWidget);
-  });
+    expect(find.text('Review booking'), findsNothing);
+  }, timeout: const Timeout(Duration(seconds: 8)));
 
   testWidgets('R23 review page uses page-level presentation overrides', (
     tester,

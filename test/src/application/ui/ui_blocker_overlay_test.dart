@@ -9,44 +9,69 @@ void main() {
   ) async {
     final blocker = UiBlockerController();
     var taps = 0;
-    var popped = false;
     await tester.pumpWidget(
       MaterialApp(
         home: UiBlockerOverlay(
           controller: blocker,
           child: Navigator(
-            onDidRemovePage: (route) {
-              popped = true;
-            },
-            pages: [
-              MaterialPage(
-                child: Builder(
-                  builder: (context) => Scaffold(
-                    body: ElevatedButton(
-                      onPressed: () => taps++,
-                      child: const Text('Tap me'),
+            onGenerateRoute: (settings) {
+              switch (settings.name) {
+                case '/detail':
+                  return MaterialPageRoute<void>(
+                    settings: settings,
+                    builder: (_) => Scaffold(
+                      body: ElevatedButton(
+                        onPressed: () => taps++,
+                        child: const Text('Second route'),
+                      ),
                     ),
-                  ),
-                ),
-              ),
-            ],
+                  );
+                case '/':
+                default:
+                  return MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: '/'),
+                    builder: (context) => Scaffold(
+                      body: ElevatedButton(
+                        onPressed: () {
+                          Navigator.of(context).pushNamed('/detail');
+                        },
+                        child: const Text('Open detail'),
+                      ),
+                    ),
+                  );
+              }
+            },
           ),
         ),
       ),
     );
 
+    await tester.tap(find.text('Open detail'));
+    await tester.pumpAndSettle();
+    expect(find.text('Second route'), findsOneWidget);
+
     blocker.show();
     await tester.pump();
-    await tester.tap(find.text('Tap me'), warnIfMissed: false);
+    await tester.tap(find.text('Second route'), warnIfMissed: false);
     expect(taps, 0);
 
-    Navigator.of(tester.element(find.text('Tap me'))).maybePop();
+    final nav = Navigator.of(tester.element(find.text('Second route')));
+
+    final handled = await tester.binding.handlePopRoute();
+    expect(handled, isTrue);
     await tester.pump();
-    expect(popped, isFalse);
+    expect(find.text('Second route'), findsOneWidget);
 
     blocker.hide();
     await tester.pump();
-    await tester.tap(find.text('Tap me'));
+    expect(await nav.maybePop(), isTrue);
+    await tester.pumpAndSettle();
+    expect(find.text('Second route'), findsNothing);
+    expect(find.text('Open detail'), findsOneWidget);
+
+    await tester.tap(find.text('Open detail'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Second route'));
     expect(taps, 1);
   });
 }
