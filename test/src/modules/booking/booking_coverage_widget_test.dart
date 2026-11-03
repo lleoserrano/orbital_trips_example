@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
 import 'package:orbital_trips_example/src/application/ui/ui_blocker_controller.dart';
@@ -35,6 +36,9 @@ void main() {
     await tester.tap(find.text('Book this trip'));
     await tester.pumpAndSettle();
     expect(find.text('Book flight'), findsOneWidget);
+    expect(find.text('Waiting for trip summary…'), findsNothing);
+    expect(find.byKey(const Key('booking_traveler_name')), findsOneWidget);
+    expect(find.text('Lisbon → Tokyo'), findsOneWidget);
   });
 
   testWidgets('flight AppBar close cancels wizard via delegate', (
