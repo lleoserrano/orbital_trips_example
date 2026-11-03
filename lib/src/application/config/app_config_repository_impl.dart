@@ -7,8 +7,8 @@ import 'app_config_repository.dart';
 class AppConfigRepositoryImpl implements AppConfigRepository {
   AppConfigRepositoryImpl({
     required this._restClient,
-    SplashStartupOptions? startupOptions,
-  }) : _startupOptions = startupOptions ?? splashStartupOptions;
+    required this._startupOptions,
+  });
 
   final RestClient _restClient;
   final SplashStartupOptions _startupOptions;

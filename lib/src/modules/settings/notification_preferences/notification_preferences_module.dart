@@ -1,6 +1,6 @@
 import 'package:orbital/orbital.dart';
 
-import '../../../../application/rest/rest_client.dart';
+import '../../../application/rest/rest_client.dart';
 import 'data/repositories/notification_preferences_repository_impl.dart';
 import 'domain/repositories/notification_preferences_repository.dart';
 import 'domain/usecases/notification_preferences_usecase.dart';

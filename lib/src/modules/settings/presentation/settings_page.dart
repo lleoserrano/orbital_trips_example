@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:orbital/orbital.dart';
 
-import '../../../../application/theme/app_spacing.dart';
+import '../../../application/theme/app_spacing.dart';
 
 Widget settingsBuild(BuildContext context, OrbitalRouteContext routeContext) {
   return const _SettingsPage();

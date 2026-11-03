@@ -18,7 +18,7 @@ final List<OrbitalBinding> appBindings = [
   OrbitalBinding.singleton<SessionTimeoutController>(
     (i) => sessionTimeoutController,
   ),
-  OrbitalBinding.singleton<SplashStartupOptions>((_) => splashStartupOptions),
+  OrbitalBinding.singleton<SplashStartupOptions>((_) => SplashStartupOptions()),
   OrbitalBinding.lazySingleton<AppConfigRepository>(
     (i) => AppConfigRepositoryImpl(
       restClient: i.get<RestClient>(),

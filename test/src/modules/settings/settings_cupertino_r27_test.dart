@@ -1,12 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital_trips_example/src/application/widgets/settings_page_factory.dart';
-import 'package:orbital_trips_example/src/modules/profile/settings/notification_preferences/notification_preferences_module.dart';
-import 'package:orbital_trips_example/src/modules/profile/settings/privacy/privacy_module.dart';
-import 'package:orbital_trips_example/src/modules/profile/settings/settings_module.dart';
+import 'package:orbital_trips_example/src/modules/settings/notification_preferences/notification_preferences_module.dart';
+import 'package:orbital_trips_example/src/modules/settings/privacy/privacy_module.dart';
+import 'package:orbital_trips_example/src/modules/settings/settings_module.dart';
 
-import '../../../../helpers/production_trips_router.dart';
-import '../../../../helpers/test_router.dart';
+import '../../../helpers/production_trips_router.dart';
+import '../../../helpers/test_router.dart';
 
 CupertinoPage<void> _latestCupertinoRoutePage(WidgetTester tester) {
   CupertinoPage<void>? latest;

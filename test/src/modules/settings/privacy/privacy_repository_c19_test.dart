@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/application/rest/rest_client.dart';
-import 'package:orbital_trips_example/src/modules/profile/settings/privacy/data/repositories/privacy_repository_impl.dart';
-import 'package:orbital_trips_example/src/modules/profile/settings/privacy/domain/entities/privacy_log_settings.dart';
+import 'package:orbital_trips_example/src/modules/settings/privacy/data/repositories/privacy_repository_impl.dart';
+import 'package:orbital_trips_example/src/modules/settings/privacy/domain/entities/privacy_log_settings.dart';
 
 void main() {
   test('C19 save reconfigures injected logger from privacy settings', () async {

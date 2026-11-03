@@ -4,7 +4,7 @@ import 'package:orbital_trips_example/src/application/auth/auth_session_controll
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
 import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
 
-import '../../../../../helpers/test_router.dart';
+import '../../../../helpers/test_router.dart';
 
 void main() {
   testWidgets('C19 privacy page applies verbose preset chip', (tester) async {

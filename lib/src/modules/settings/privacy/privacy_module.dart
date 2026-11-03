@@ -1,6 +1,6 @@
 import 'package:orbital/orbital.dart';
 
-import '../../../../application/rest/rest_client.dart';
+import '../../../application/rest/rest_client.dart';
 import 'data/repositories/privacy_repository_impl.dart';
 import 'domain/repositories/privacy_repository.dart';
 import 'domain/usecases/privacy_usecase.dart';

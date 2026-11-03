@@ -1,4 +1,4 @@
-import '../../../../../../application/rest/rest_client.dart';
+import '../../../../../application/rest/rest_client.dart';
 import '../../domain/entities/notification_preferences.dart';
 import '../../domain/repositories/notification_preferences_repository.dart';
 

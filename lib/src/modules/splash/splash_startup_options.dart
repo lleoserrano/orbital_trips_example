@@ -2,5 +2,3 @@
 final class SplashStartupOptions {
   bool failStartup = false;
 }
-
-final splashStartupOptions = SplashStartupOptions();

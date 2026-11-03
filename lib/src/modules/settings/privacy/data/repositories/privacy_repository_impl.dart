@@ -1,7 +1,7 @@
 import 'package:orbital/orbital.dart';
 
-import '../../../../../../application/logging/app_logging.dart';
-import '../../../../../../application/rest/rest_client.dart';
+import '../../../../../application/logging/app_logging.dart';
+import '../../../../../application/rest/rest_client.dart';
 import '../../domain/entities/privacy_log_settings.dart';
 import '../../domain/repositories/privacy_repository.dart';
 

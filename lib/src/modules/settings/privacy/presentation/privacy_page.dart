@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:orbital/orbital.dart';
 
-import '../../../../../application/theme/app_spacing.dart';
+import '../../../../application/theme/app_spacing.dart';
 import 'controller/privacy_controller.dart';
 
 Widget privacyBuild(BuildContext context, OrbitalRouteContext routeContext) {

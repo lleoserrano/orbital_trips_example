@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
 import 'package:orbital_trips_example/src/application/logging/app_logging.dart';
+import 'package:orbital_trips_example/src/application/router/app_router.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
 import 'package:orbital_trips_example/src/modules/onboarding/onboarding_module.dart';
 import 'package:orbital_trips_example/src/modules/splash/splash_module.dart';
@@ -38,6 +39,41 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('preview build · sample data'), findsOneWidget);
   });
+
+  testWidgets(
+    'R30 two AppRouter.buildTripsRouter instances do not share failStartup state',
+    (tester) async {
+      final routerA = AppRouter.buildTripsRouter(
+        enableDevtoolsBridge: false,
+        initialUri: Uri.parse('/splash?failStartup=1'),
+      );
+      addTearDown(routerA.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: routerA));
+      await pumpRouteSettled(tester);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Startup configuration failed'),
+        findsOneWidget,
+      );
+
+      final routerB = AppRouter.buildTripsRouter(
+        enableDevtoolsBridge: false,
+        initialUri: Uri.parse('/splash'),
+      );
+      addTearDown(routerB.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: routerB));
+      await pumpRouteSettled(tester);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        find.text('preview build · sample data'),
+        findsOneWidget,
+        reason:
+            'R30 failStartup must be scoped per router; router B must not '
+            'inherit router A flag',
+      );
+    },
+  );
 
   testWidgets('R31 /explore/offline-map shows No connection toast and logs '
       'trip_sync_failure', (tester) async {

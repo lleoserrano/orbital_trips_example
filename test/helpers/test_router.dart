@@ -108,6 +108,9 @@ Widget testApp({
       OrbitalBinding.singleton<ShellPeerControllers>(
         (i) => ShellPeerControllers(),
       ),
+      OrbitalBinding.singleton<SplashStartupOptions>(
+        (i) => startupOptions ?? SplashStartupOptions(),
+      ),
       OrbitalBinding.lazySingleton<AppConfigRepository>(
         (i) =>
             appConfigRepository ??
@@ -118,9 +121,6 @@ Widget testApp({
       ),
       OrbitalBinding.singleton<MembershipController>(
         (i) => membership ?? MembershipController(),
-      ),
-      OrbitalBinding.singleton<SplashStartupOptions>(
-        (i) => startupOptions ?? splashStartupOptions,
       ),
       OrbitalBinding.singleton<RootNavigator>(
         (i) =>

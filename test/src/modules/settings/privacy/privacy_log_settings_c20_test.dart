@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
-import 'package:orbital_trips_example/src/modules/profile/settings/privacy/domain/entities/privacy_log_settings.dart';
+import 'package:orbital_trips_example/src/modules/settings/privacy/domain/entities/privacy_log_settings.dart';
 
 void main() {
   test('C20 allows reflects category membership after copyWith toggles', () {

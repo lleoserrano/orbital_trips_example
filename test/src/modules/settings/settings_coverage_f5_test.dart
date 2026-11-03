@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../helpers/test_router.dart';
+import '../../../helpers/test_router.dart';
 
 void main() {
   testWidgets('R04 notification preferences toggles persist in UI', (
