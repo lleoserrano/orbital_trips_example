@@ -15,6 +15,7 @@ import '../logging/app_logging.dart';
 import '../logging/auditing_log_store.dart';
 import '../logging/auditing_scope_factory.dart';
 import '../navigation/app_exit_coordinator.dart';
+import '../toast/trips_toast_controller.dart';
 import '../ui/ui_blocker_back_button_dispatcher.dart';
 import '../widgets/global_async_loading_surface.dart';
 import '../widgets/not_found_view.dart';
@@ -50,29 +51,42 @@ final class AppRouter {
     OrbitalAsyncNavigationState state,
   ) => GlobalAsyncLoadingSurface(state: state);
 
-  static ValueNotifier<OrbitalRoutingConfig> _routingConfig({
+  /// Redirect chains longer than this fail with a redirect loop error (R21).
+  static const maxRedirects = 4;
+
+  static OrbitalRoutingConfig _config({
     required bool includeLab,
+    bool swapped = false,
   }) {
-    return ValueNotifier(
-      OrbitalRoutingConfig(
-        modules: [
-          splashModule,
-          onboardingModule,
-          authModule,
-          tripsShellModule,
-          bookingModule,
-          ticketsModule,
-          premiumModule,
-          if (includeLab) labModule,
-        ],
-        notFoundPageBuilder: (context) => const NotFoundView(),
-        errorPageBuilder: (context, error) => StartupErrorView(error: error),
-        // Global page factory: branded transition on every route, a custom
-        // OrbitalPageFactory at the routing config level.
-        pageFactory: tripsPageFactory,
-        asyncNavigationBuilder: globalAsyncNavigationBuilder,
-      ),
+    return OrbitalRoutingConfig(
+      maxRedirects: maxRedirects,
+      modules: [
+        splashModule,
+        onboardingModule,
+        authModule,
+        tripsShellModule,
+        bookingModule,
+        ticketsModule,
+        premiumModule,
+        if (includeLab) labModule,
+        if (swapped) labSwappedModule,
+      ],
+      notFoundPageBuilder: (context) => const NotFoundView(),
+      errorPageBuilder: (context, error) => StartupErrorView(error: error),
+      // Global page factory: branded transition on every route, a custom
+      // OrbitalPageFactory at the routing config level.
+      pageFactory: tripsPageFactory,
+      asyncNavigationBuilder: globalAsyncNavigationBuilder,
     );
+  }
+
+  static ValueNotifier<OrbitalRoutingConfig>? _activeRoutingConfig;
+
+  /// Publishes a config with one extra module to the most recently built
+  /// router. The router applies it outside the shell; with the shell mounted
+  /// it refuses and logs `routing_config_update_failure` (R40).
+  static void swapRoutingConfig() {
+    _activeRoutingConfig!.value = _config(includeLab: true, swapped: true);
   }
 
   /// Builds the trips app router (production defaults keep the DevTools bridge on).
@@ -89,8 +103,10 @@ final class AppRouter {
         (onAppExit != null
             ? AppExitCoordinator(onExit: onAppExit).handleRootPop
             : appExitCoordinator.handleRootPop);
+    final routingConfig = ValueNotifier(_config(includeLab: includeLab));
+    _activeRoutingConfig = routingConfig;
     return OrbitalRouter.routingConfig(
-      routingConfig: _routingConfig(includeLab: includeLab),
+      routingConfig: routingConfig,
       bindings: appBindings,
       initialUri: initialUri ?? resolveTripsInitialUri(),
       navigatorKey: navigatorKey,
@@ -103,6 +119,18 @@ final class AppRouter {
       devtoolsAppId: devtoolsAppId,
       backButtonDispatcher: uiBlockerBackButtonDispatcher,
       onPopRoute: rootPopHandler,
+      onNavigationError: _showNavigationError,
+    );
+  }
+
+  static void _showNavigationError(Object error) {
+    tripsToastController.show(
+      TripsToast(
+        message: error is OrbitalRedirectLoopException
+            ? 'Redirect loop stopped'
+            : 'Navigation failed',
+        kind: TripsToastKind.error,
+      ),
     );
   }
 

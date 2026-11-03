@@ -28,8 +28,8 @@ class _LabPage extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
           Text(
-            'Experiments arrive in later phases. This screen is a placeholder '
-            'for debug-only Orbital tooling.',
+            'Debug-only demos for Orbital features the trip flows rarely '
+            'reach.',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -51,6 +51,22 @@ class _LabPage extends StatelessWidget {
                 context.getOrbital<MembershipController>().expireMembership(),
             child: const Text('Let membership expire (sample)'),
           ),
+          const SizedBox(height: AppSpacing.lg),
+          for (final (label, path) in const [
+            ('DI errors', '/lab/di-errors'),
+            ('Router state', '/lab/router-state'),
+            ('Redirect loop', '/lab/redirect-loop'),
+            ('Routing config', '/lab/routing-config'),
+            ('Log console', '/lab/log-console'),
+            ('Debug snapshot', '/lab/snapshot'),
+            ('Mini-router', '/lab/mini-router'),
+            ('Nested shell', '/lab/nested-shell'),
+          ])
+            ListTile(
+              title: Text(label),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.pushNamed(path),
+            ),
         ],
       ),
     );

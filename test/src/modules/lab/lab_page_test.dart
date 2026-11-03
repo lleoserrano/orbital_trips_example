@@ -32,10 +32,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Lab'), findsOneWidget);
-    expect(
-      find.textContaining('Experiments arrive in later phases'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Debug-only demos'), findsOneWidget);
   });
 
   testWidgets('R30 lab Fail startup navigates to splash with fail flag', (

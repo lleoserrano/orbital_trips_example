@@ -53,10 +53,7 @@ void main() {
     // Tests run in debug mode, where the lab entry is visible.
     await tester.tap(find.text('Open Lab'));
     await tester.pumpAndSettle();
-    expect(
-      find.textContaining('Experiments arrive in later phases'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Debug-only demos'), findsOneWidget);
   });
 
   testWidgets('sign-out closes the session and lands on /auth', (tester) async {

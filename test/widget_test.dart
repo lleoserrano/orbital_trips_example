@@ -72,10 +72,7 @@ void main() {
       await tester.tap(find.text('Open Lab'));
       await tester.pumpAndSettle();
       expect(find.text('Lab'), findsOneWidget);
-      expect(
-        find.textContaining('Experiments arrive in later phases'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Debug-only demos'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
