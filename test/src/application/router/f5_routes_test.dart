@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
+import 'package:orbital_trips_example/src/application/config/app_config_repository.dart';
 import 'package:orbital_trips_example/src/application/logging/app_logging.dart';
 import 'package:orbital_trips_example/src/application/router/app_router.dart';
+import 'package:orbital_trips_example/src/modules/splash/splash_startup_options.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
 import 'package:orbital_trips_example/src/modules/onboarding/onboarding_module.dart';
 import 'package:orbital_trips_example/src/modules/splash/splash_module.dart';
@@ -39,6 +41,44 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('preview build · sample data'), findsOneWidget);
   });
+
+  testWidgets(
+    'R30 /splash?failStartup=1 sets the router-scoped options read by '
+    'AppConfigRepository',
+    (tester) async {
+      await pumpProductionTripsRouter(
+        tester,
+        initialUri: Uri.parse('/splash?failStartup=1'),
+      );
+      expect(find.text('Try again'), findsOneWidget);
+
+      final scope = tester.element(find.text('Try again')).orbitalScope;
+      expect(
+        scope.get<SplashStartupOptions>().failStartup,
+        isTrue,
+        reason:
+            'middleware must mutate router-scoped SplashStartupOptions, '
+            'not a detached instance',
+      );
+
+      final fetchFuture = scope.get<AppConfigRepository>().fetch();
+      final fetchExpectation = expectLater(
+        fetchFuture,
+        throwsA(isA<StateError>()),
+        reason:
+            'AppConfigRepository must use the same scoped SplashStartupOptions '
+            'as splash middleware',
+      );
+      await tester.pump(const Duration(seconds: 2));
+      await fetchExpectation;
+
+      await tester.tap(find.text('Try again'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('preview build · sample data'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'R30 two AppRouter.buildTripsRouter instances do not share failStartup state',
