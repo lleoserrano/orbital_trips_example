@@ -90,7 +90,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         testDelegate(tester).currentConfiguration,
-        Uri.parse('/app/trips'),
+        Uri.parse('/app'),
       );
 
       await moduleScope.dispose();

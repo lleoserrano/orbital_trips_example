@@ -80,7 +80,7 @@ void main() {
     expect(find.textContaining('Orbitair 1234'), findsOneWidget);
   });
 
-  testWidgets('R12 Cancel uses delegate URI navigation to /trips', (
+  testWidgets('R12 Cancel uses delegate URI navigation to /app', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -98,16 +98,19 @@ void main() {
     await fillBookingFlightStep(tester);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(testDelegate(tester).currentConfiguration, Uri.parse('/app/trips'));
+    expect(find.text('Lost in transit'), findsNothing);
+    expect(find.text('Your trips'), findsOneWidget);
+    expect(find.text('Book flight'), findsNothing);
+    expect(testDelegate(tester).currentConfiguration, Uri.parse('/app'));
   });
 
   testWidgets(
-    'Q01 Cancel closes OfflineQuoteCache before navigating to /app/trips',
+    'Q01 Cancel closes OfflineQuoteCache before navigating to /app',
     (tester) async {
       _CancelOrderSpyCache? spy;
       final bookingWithSpy = bookingModuleWithOfflineQuoteCache(() {
         spy = _CancelOrderSpyCache(
-          () => testDelegate(tester).currentConfiguration,
+          () => find.text('Your trips').evaluate().isNotEmpty,
         );
         return spy!;
       });
@@ -128,13 +131,11 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
-      expect(
-        spy!.configurationWhenCloseStarted,
-        isNot(Uri.parse('/app/trips')),
-      );
+      expect(spy!.tripsVisibleWhenCloseStarted, isFalse);
+      expect(find.text('Your trips'), findsOneWidget);
       expect(
         testDelegate(tester).currentConfiguration,
-        Uri.parse('/app/trips'),
+        Uri.parse('/app'),
       );
       expect(spy!.closed, isTrue);
     },
@@ -376,14 +377,14 @@ void main() {
 
 /// Records delegate configuration when [close] runs (Q01).
 class _CancelOrderSpyCache extends OfflineQuoteCache {
-  _CancelOrderSpyCache(this.readConfiguration);
+  _CancelOrderSpyCache(this._tripsVisible);
 
-  final Uri? Function() readConfiguration;
-  Uri? configurationWhenCloseStarted;
+  final bool Function() _tripsVisible;
+  bool? tripsVisibleWhenCloseStarted;
 
   @override
-  Future<void> close() async {
-    configurationWhenCloseStarted = readConfiguration();
-    await super.close();
+  Future<void> close() {
+    tripsVisibleWhenCloseStarted ??= _tripsVisible();
+    return super.close();
   }
 }

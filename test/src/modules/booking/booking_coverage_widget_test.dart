@@ -58,10 +58,8 @@ void main() {
     await startBookingWizard(tester);
     await tester.tap(find.byTooltip('Cancel'));
     await tester.pumpAndSettle();
-    expect(
-      testDelegate(tester).currentConfiguration.toString(),
-      contains('/trips'),
-    );
+    expect(find.text('Lost in transit'), findsNothing);
+    expect(find.text('Your trips'), findsOneWidget);
   });
 
   testWidgets('review shows error message after failed finish', (tester) async {
@@ -149,7 +147,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(testDelegate(tester).currentConfiguration, Uri.parse('/app/trips'));
+    expect(testDelegate(tester).currentConfiguration, Uri.parse('/app'));
   });
 
   testWidgets('R12 Share on issued booking uses ShareDraft factory', (

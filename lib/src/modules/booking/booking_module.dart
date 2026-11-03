@@ -145,7 +145,7 @@ Future<void> cancelBookingWizard(BuildContext context) async {
   if (!context.mounted) {
     return;
   }
-  await delegate.pushUriAndRemoveAll(Uri.parse('/app/trips'));
+  await delegate.pushUriAndRemoveAll(Uri.parse('/app'));
 }
 
 /// Finishes the wizard and opens the issued booking receipt (R12).
