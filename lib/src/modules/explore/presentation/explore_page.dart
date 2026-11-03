@@ -7,6 +7,13 @@ import '../../../application/widgets/skeletons/skeleton_explore.dart';
 import '../domain/services/weather_service.dart';
 import 'controller/explore_controller.dart';
 
+Widget exploreOfflineMapBuild(
+  BuildContext context,
+  OrbitalRouteContext routeContext,
+) {
+  return const Scaffold(body: Center(child: Text('Offline map')));
+}
+
 Widget exploreAboutBuild(
   BuildContext context,
   OrbitalRouteContext routeContext,
@@ -118,6 +125,12 @@ class _ExplorePageState extends State<_ExplorePage> {
                   )
                 else
                   const Text('Weather warms up…'),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => context.pushNamed('/explore/offline-map'),
+                  icon: const Icon(Icons.map_outlined),
+                  label: const Text('Offline map'),
+                ),
                 const SizedBox(height: 12),
                 for (final destination in data.destinations)
                   ListTile(

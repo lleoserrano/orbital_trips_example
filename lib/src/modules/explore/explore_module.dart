@@ -8,6 +8,7 @@ import 'domain/usecases/explore_usecase.dart';
 import 'presentation/controller/explore_controller.dart';
 import 'presentation/controller/explore_filters.dart';
 import 'presentation/explore_page.dart';
+import 'explore_offline_map_middleware.dart';
 
 final exploreModule = OrbitalModule(
   path: '/explore',
@@ -42,6 +43,11 @@ final exploreModule = OrbitalModule(
       path: '/about',
       createScope: false,
       builder: exploreAboutBuild,
+    ),
+    OrbitalPageRoute(
+      path: '/offline-map',
+      middlewares: [const ExploreOfflineMapMiddleware()],
+      builder: exploreOfflineMapBuild,
     ),
     OrbitalPageRoute(path: '/:destinationId', builder: exploreDestinationBuild),
   ],

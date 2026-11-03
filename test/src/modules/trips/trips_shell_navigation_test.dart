@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/application/auth/app_shell_controller.dart';
@@ -84,7 +85,11 @@ void main() {
         logger: log.logger,
       ),
     );
+    await tester.binding.setSurfaceSize(const Size(1280, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
 
     expect(_liveBranchScopes(log), unorderedEquals(_allBranchScopes));
     // One fetch per tab plus Explore's weather request (C12).
@@ -92,8 +97,12 @@ void main() {
 
     await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
+    expect(find.text('Avery Voyager'), findsOneWidget);
     final signOut = log.events.length;
-    await tester.tap(find.text('Sign out'));
+    await tester.scrollUntilVisible(find.text('Sign out'), 200);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Sign out'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
     // The explicit disposeBranches() ran first: every branch scope is gone

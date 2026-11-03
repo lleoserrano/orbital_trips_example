@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:orbital_trips_example/src/app.dart';
+import 'package:orbital_trips_example/src/application/router/app_router.dart';
 import 'package:orbital_trips_example/src/application/session/session_timeout_controller.dart';
 
 import 'helpers/app_start.dart';
 import 'helpers/linked_trip.dart';
 import 'helpers/log_in.dart';
+import 'helpers/sign_out.dart';
 
 void main() {
   // AppRouter.tripsRouter and the root singletons are app-wide, so both
@@ -21,18 +23,12 @@ void main() {
       await logIn(tester);
       await expectOpenedTripLinkedInBookings(tester);
 
-      await tester.tap(find.byTooltip('Profile'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Sign out'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Pick up your trips where you left them.'),
-        findsOneWidget,
-      );
+      await signOutFromProfileInRealApp(tester);
 
       await logIn(tester);
       await expectOpenedTripLinkedInBookings(tester);
     } finally {
+      AppRouter.disposeTripsRouter();
       sessionTimeoutController.dispose();
     }
   });

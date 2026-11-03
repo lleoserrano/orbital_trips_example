@@ -13,7 +13,13 @@ import 'package:orbital_trips_example/src/application/ui/ui_blocker_back_button_
 import 'package:orbital_trips_example/src/application/ui/ui_blocker_controller.dart';
 import 'package:orbital_trips_example/src/application/ui/ui_blocker_overlay.dart';
 import 'package:orbital_trips_example/src/application/widgets/not_found_view.dart';
+import 'package:orbital_trips_example/src/application/widgets/startup_error_view.dart';
 import 'package:orbital_trips_example/src/application/widgets/trips_page_factory.dart';
+import 'package:orbital_trips_example/src/application/navigation/app_exit_coordinator.dart';
+import 'package:orbital_trips_example/src/application/navigation/root_navigation.dart';
+import 'package:orbital_trips_example/src/application/toast/trips_toast_host.dart';
+import 'package:orbital_trips_example/src/application/toast/trips_toast_controller.dart';
+import 'package:orbital_trips_example/src/modules/splash/splash_startup_options.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
 import 'package:orbital_trips_example/src/modules/trips/presentation/controller/trip_detail_controller.dart';
 import 'package:orbital_trips_example/src/modules/trips/presentation/trip_detail_page.dart';
@@ -74,6 +80,10 @@ Widget testApp({
   OrbitalScopeFactory? scopeFactory,
   bool mountProductionUiBlocker = false,
   MembershipController? membership,
+  SplashStartupOptions? startupOptions,
+  Future<bool> Function()? onPopRoute,
+  AppExitCallback? onExit,
+  RootNavigator? rootNavigator,
 }) {
   final client = restClient ?? RestClient();
   // Built once, outside the Builder: a view change (size, text scale) must
@@ -81,52 +91,76 @@ Widget testApp({
   // Fresh key per harness so tests do not share [AppRouter.navigatorKey] with
   // `app.main()` or each other, while still giving middleware a UI context.
   final testNavigatorKey = GlobalKey<NavigatorState>();
+  late final OrbitalRouter testRouter;
+  testRouter = OrbitalRouter(
+    pageFactory: tripsPageFactory,
+    modules: modules,
+    notFoundPageBuilder: (context) => const NotFoundView(),
+    errorPageBuilder: (context, error) => StartupErrorView(error: error),
+    bindings: [
+      OrbitalBinding.singleton<RestClient>((i) => client),
+      OrbitalBinding.singleton<AuthSessionController>(
+        (i) => session ?? AuthSessionController(),
+      ),
+      OrbitalBinding.singleton<AppShellController>(
+        (i) => shellController ?? AppShellController(),
+      ),
+      OrbitalBinding.singleton<ShellPeerControllers>(
+        (i) => ShellPeerControllers(),
+      ),
+      OrbitalBinding.lazySingleton<AppConfigRepository>(
+        (i) =>
+            appConfigRepository ??
+            AppConfigRepositoryImpl(
+              restClient: i.get<RestClient>(),
+              startupOptions: i.get<SplashStartupOptions>(),
+            ),
+      ),
+      OrbitalBinding.singleton<MembershipController>(
+        (i) => membership ?? MembershipController(),
+      ),
+      OrbitalBinding.singleton<SplashStartupOptions>(
+        (i) => startupOptions ?? splashStartupOptions,
+      ),
+      OrbitalBinding.singleton<RootNavigator>(
+        (i) =>
+            rootNavigator ??
+            ((path) => testRouter.routerDelegate.pushNamedAndRemoveAll(path)),
+      ),
+    ],
+    initialUri: Uri.parse(initialUri),
+    navigatorKey: testNavigatorKey,
+    retentionPolicy: AppRouter.retentionPolicy,
+    scopeFactory: scopeFactory ?? AppRouter.tripsOrbitalScopeFactory,
+    logger:
+        logger ??
+        OrbitalLogger(config: const OrbitalLoggerConfig(enabled: false)),
+    enableDevtoolsBridge: false,
+    backButtonDispatcher: uiBlockerBackButtonDispatcher,
+    onPopRoute:
+        onPopRoute ??
+        () => AppExitCoordinator(
+          navigatorKey: testNavigatorKey,
+          onExit: onExit,
+        ).handleRootPop(),
+  );
   final app = MaterialApp.router(
     scaffoldMessengerKey: _testScaffoldMessengerKey,
-    routerConfig: OrbitalRouter(
-      pageFactory: tripsPageFactory,
-      modules: modules,
-      notFoundPageBuilder: (context) => const NotFoundView(),
-      bindings: [
-        OrbitalBinding.singleton<RestClient>((i) => client),
-        OrbitalBinding.singleton<AuthSessionController>(
-          (i) => session ?? AuthSessionController(),
-        ),
-        OrbitalBinding.singleton<AppShellController>(
-          (i) => shellController ?? AppShellController(),
-        ),
-        OrbitalBinding.singleton<ShellPeerControllers>(
-          (i) => ShellPeerControllers(),
-        ),
-        OrbitalBinding.lazySingleton<AppConfigRepository>(
-          (i) =>
-              appConfigRepository ??
-              AppConfigRepositoryImpl(restClient: i.get<RestClient>()),
-        ),
-        OrbitalBinding.singleton<MembershipController>(
-          (i) => membership ?? MembershipController(),
-        ),
-      ],
-      initialUri: Uri.parse(initialUri),
-      navigatorKey: testNavigatorKey,
-      retentionPolicy: AppRouter.retentionPolicy,
-      scopeFactory: scopeFactory ?? AppRouter.tripsOrbitalScopeFactory,
-      logger:
-          logger ??
-          OrbitalLogger(config: const OrbitalLoggerConfig(enabled: false)),
-      enableDevtoolsBridge: false,
-      backButtonDispatcher: mountProductionUiBlocker
-          ? uiBlockerBackButtonDispatcher
-          : null,
-    ),
-    builder: mountProductionUiBlocker
-        ? (context, child) => Stack(
+    routerConfig: testRouter,
+    builder: (context, child) => Stack(
+      children: [
+        if (mountProductionUiBlocker)
+          Stack(
             children: [
               child!,
               UiBlockerOverlay(controller: uiBlocker),
             ],
           )
-        : (context, child) => Scaffold(body: child),
+        else
+          Scaffold(body: child),
+        TripsToastOverlay(controller: tripsToastController),
+      ],
+    ),
   );
   return Builder(
     builder: (context) => MediaQuery(
@@ -142,6 +176,7 @@ Widget testApp({
 Future<void> pumpSignedInTripsShell(
   WidgetTester tester, {
   RestClient? restClient,
+  AuthSessionController? session,
   AppShellController? shellController,
   bool disableAnimations = true,
   OrbitalScopeFactory? scopeFactory,
@@ -152,7 +187,7 @@ Future<void> pumpSignedInTripsShell(
     testApp(
       modules: [authModule, tripsShellModule],
       initialUri: '/trips',
-      session: AuthSessionController()..login(),
+      session: session ?? (AuthSessionController()..login()),
       restClient: restClient ?? FlakyRestClient(),
       shellController: shellController,
       disableAnimations: disableAnimations,

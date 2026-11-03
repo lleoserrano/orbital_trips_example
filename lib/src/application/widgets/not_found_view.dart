@@ -70,6 +70,12 @@ class NotFoundView extends StatelessWidget {
                         // false only when nothing sits underneath (a cold-start
                         // deep link), in which case the trips tab is home.
                         onPressed: () async {
+                          final delegate = context.orbitalRouterDelegate;
+                          if (delegate.engine.showingNotFound &&
+                              delegate.engine.stack.isEmpty) {
+                            await context.pushNamedAndRemoveAll('/trips');
+                            return;
+                          }
                           final popped = await context.pop();
                           if (!popped && context.mounted) {
                             await context.pushNamedAndRemoveAll('/trips');

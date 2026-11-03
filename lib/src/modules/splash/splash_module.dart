@@ -3,7 +3,9 @@ import 'package:orbital/orbital.dart';
 import '../../application/config/app_config.dart';
 import '../../application/config/app_config_repository.dart';
 import 'presentation/splash_page.dart';
+import 'presentation/splash_startup_error_page.dart';
 import 'presentation/widgets/splash_loading_view.dart';
+import 'splash_fail_startup_middleware.dart';
 
 /// Cold-start entry point.
 ///
@@ -15,7 +17,9 @@ import 'presentation/widgets/splash_loading_view.dart';
 /// renders its not-found page until the root scope is ready.
 final splashModule = OrbitalModule(
   path: '/splash',
+  middlewares: [const SplashFailStartupMiddleware()],
   routes: [
+    OrbitalPageRoute(path: '/startup-error', builder: splashStartupErrorBuild),
     OrbitalPageRoute(
       path: '/',
       bindings: [

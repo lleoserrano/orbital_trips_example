@@ -108,17 +108,35 @@ void main() {
     await tester.pumpAndSettle();
 
     final delegate = testDelegate(tester);
-    expect(await delegate.popRoute(), isTrue);
+    var pop = delegate.popRoute();
+    await tester.pump();
+    expect(await pop, isTrue);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     expect(find.text('Trip'), findsOneWidget);
 
-    expect(await delegate.popRoute(), isTrue);
+    pop = delegate.popRoute();
+    await tester.pump();
+    expect(await pop, isTrue);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     expect(find.text('Your trips'), findsOneWidget);
 
-    expect(await delegate.popRoute(), isFalse);
+    Future<bool> finishLastPop = Future.value(false);
+    for (var attempt = 0; attempt < 5; attempt++) {
+      final lastPop = delegate.popRoute();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      if (find.text('Exit Orbital Trips?').evaluate().isNotEmpty) {
+        finishLastPop = lastPop;
+        break;
+      }
+      await lastPop;
+    }
+    expect(find.text('Exit Orbital Trips?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(await finishLastPop, isTrue);
   });
 
   testWidgets('R37 mid-exit pop keeps scope readable', (tester) async {

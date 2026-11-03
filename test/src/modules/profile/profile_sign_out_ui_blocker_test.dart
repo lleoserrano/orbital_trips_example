@@ -16,18 +16,12 @@ void main() {
   testWidgets('profile sign-out shows UI blocker while branches dispose', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      testApp(
-        modules: [authModule, tripsShellModule],
-        initialUri: '/app',
-        session: AuthSessionController()..login(),
-        restClient: FlakyRestClient(),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await pumpSignedInTripsShell(tester);
     await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
+    expect(find.text('Avery Voyager'), findsOneWidget);
 
+    await tester.scrollUntilVisible(find.text('Sign out'), 200);
     await tester.tap(find.text('Sign out'));
     expect(uiBlocker.blocked, isTrue);
 
@@ -43,18 +37,12 @@ void main() {
     'profile sign-out releases UI blocker after navigation completes',
     (tester) async {
       final session = AuthSessionController()..login();
-      await tester.pumpWidget(
-        testApp(
-          modules: [authModule, tripsShellModule],
-          initialUri: '/app',
-          session: session,
-          restClient: FlakyRestClient(),
-        ),
-      );
-      await tester.pumpAndSettle();
+      await pumpSignedInTripsShell(tester, session: session);
       await tester.tap(find.byTooltip('Profile'));
       await tester.pumpAndSettle();
+      expect(find.text('Avery Voyager'), findsOneWidget);
 
+      await tester.scrollUntilVisible(find.text('Sign out'), 200);
       await tester.tap(find.text('Sign out'));
       await tester.pumpAndSettle();
 

@@ -101,6 +101,17 @@ renders the router's not-found page ("Lost in transit").
 | **Not found** | any unknown URI | "Lost in transit" page with "Go back"; scrolls instead of overflowing on a landscape phone at large text | `notFoundPageBuilder` (not-found is a result, not an exception) | Navigate to an unknown path. Test: `test/src/application/widgets/not_found_view_test.dart` |
 | **Lab** | `/lab` | Debug-only placeholder with a "Demo controls" section: **Let membership expire (sample)** for Flow 6 | Auth-guarded host-level module pushed from inside a branch | Profile → Open Lab (debug builds). Code: `lib/src/modules/lab/` |
 
+Phase **F5** (ORB-20) adds startup failure handling, offline explore errors, system back at the shell root, Profile **Settings** (Cupertino transitions), privacy logging controls, and a Cupertino entrypoint.
+
+| Feature | Routes | What it does | Orbital capability | How to validate / where in the code |
+|---|---|---|---|---|
+| **Startup failure (F5)** | `/splash?failStartup=1`, `/splash/startup-error` | Lab **Fail startup** or query flag redirects to a retry page; success continues the normal splash flow | Module middleware + `SplashStartupOptions` + `errorPageBuilder` / dedicated error route | Lab → Fail startup. Tests: `test/src/application/router/f5_routes_test.dart` (`R30 …`) |
+| **Offline map (F5)** | `/explore/offline-map` | Blocked navigation shows a **No connection** toast and `logError('trip_sync_failure')` | `OrbitalMiddleware` block + `OrbitalLogger.logError` (C24) | Explore → Offline map. Test: `f5_routes_test.dart` (`R31 …`) |
+| **System back (F5)** | shell root | Android back at the tab root opens **Exit Orbital Trips?**; Exit calls `SystemNavigator.pop` (injectable in tests) | `OrbitalRouter.onPopRoute` + shell `popRouteFromSystem` | Test: `test/src/application/navigation/app_exit_r32_test.dart` |
+| **Settings (F5)** | `/profile/settings`, `/profile/settings/notification-preferences`, `/profile/settings/privacy` | Notifications toggles; Privacy log preset + category toggles via `reconfigure` / `copyWith` / `allows()` | Nested `OrbitalModuleRoute` + inherited `pageFactory` (`CupertinoPage`) (R04, R27) | Profile → Settings. Tests: `f5_routes_test.dart` (`R04`), `settings_cupertino_r27_test.dart`, `privacy_*_test.dart` |
+| **Cupertino host (F5)** | `lib/main_cupertino.dart` | Same Orbital router tree under `CupertinoApp.router` | Material-agnostic router (R28) | `flutter run -t lib/main_cupertino.dart`. Test: `test/main_cupertino_r28_test.dart` |
+| **Text scale cap (ORB-15)** | app-wide | Clamps accessibility text scaling to 1.1× in both Material and Cupertino entrypoints | `MediaQuery.textScaler.clamp` in `AppTextScaleShell` | Test: `test/src/application/widgets/app_text_scale_shell_test.dart` |
+
 ## How to read the code (architecture)
 
 The app follows the reference app's single architecture: **layered Clean Architecture
@@ -284,9 +295,9 @@ The items below were reviewed and accepted as deviations for ORB-16.
 
 Not ported in F1:
 
-- The text-scale clamp (planned in ORB-20): the bank clamps `textScaler` to 1.1; the
-  trips app does not clamp it yet.
 - `LoanSessionTimeoutState`: it does not apply to the trips app (no loan feature).
+
+**ORB-15 (ported in F5):** both entrypoints wrap the tree in [`AppTextScaleShell`](lib/src/application/widgets/app_text_scale_shell.dart) (`textScaler.clamp(maxScaleFactor: 1.1)`), matching the bank.
 
 ## Deviations from the reference app (F2)
 

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital_trips_example/src/application/widgets/skeletons/skeleton_profile.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
@@ -62,6 +63,7 @@ void main() {
   testWidgets('sign-out closes the session and lands on /auth', (tester) async {
     await pumpProfile(tester);
 
+    await tester.scrollUntilVisible(find.text('Sign out'), 200);
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
 

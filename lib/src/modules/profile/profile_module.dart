@@ -6,6 +6,7 @@ import 'domain/repositories/profile_repository.dart';
 import 'domain/usecases/profile_usecase.dart';
 import 'presentation/controller/profile_controller.dart';
 import 'presentation/profile_page.dart';
+import 'settings/settings_module.dart';
 
 final profileModule = OrbitalModule(
   path: '/profile',
@@ -25,5 +26,6 @@ final profileModule = OrbitalModule(
       ],
       builder: profileBuild,
     ),
+    OrbitalModuleRoute(module: profileSettingsModule),
   ],
 );

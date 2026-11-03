@@ -9,6 +9,7 @@ import 'package:orbital_trips_example/src/modules/trips/presentation/widgets/tri
 
 import 'helpers/app_start.dart';
 import 'helpers/log_in.dart';
+import 'helpers/sign_out.dart';
 
 void main() {
   // AppRouter.router is a `static final` field, built once per test process
@@ -80,17 +81,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Avery Voyager'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Profile'));
-      await tester.pumpAndSettle();
-      expect(find.text('Avery Voyager'), findsOneWidget);
-
-      // Sign out tears the shell down and returns to the sign-in page.
-      await tester.tap(find.text('Sign out'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Pick up your trips where you left them.'),
-        findsOneWidget,
-      );
+      await signOutFromProfileInRealApp(tester);
       expect(find.byType(TripsFloatingNavBar), findsNothing);
     } finally {
       ErrorWidget.builder = previousErrorBuilder;

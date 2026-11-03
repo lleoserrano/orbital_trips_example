@@ -14,9 +14,11 @@ import '../bindings/app_bindings.dart';
 import '../logging/app_logging.dart';
 import '../logging/auditing_log_store.dart';
 import '../logging/auditing_scope_factory.dart';
+import '../navigation/app_exit_coordinator.dart';
 import '../ui/ui_blocker_back_button_dispatcher.dart';
 import '../widgets/global_async_loading_surface.dart';
 import '../widgets/not_found_view.dart';
+import '../widgets/startup_error_view.dart';
 import '../widgets/trips_page_factory.dart';
 
 final class AppRouter {
@@ -64,6 +66,7 @@ final class AppRouter {
           if (includeLab) labModule,
         ],
         notFoundPageBuilder: (context) => const NotFoundView(),
+        errorPageBuilder: (context, error) => StartupErrorView(error: error),
         // Global page factory: branded transition on every route, a custom
         // OrbitalPageFactory at the routing config level.
         pageFactory: tripsPageFactory,
@@ -78,6 +81,7 @@ final class AppRouter {
     bool enableDevtoolsBridge = true,
     String devtoolsAppId = AppRouter.devtoolsAppId,
     Uri? initialUri,
+    Future<bool> Function()? onPopRoute,
   }) {
     return OrbitalRouter.routingConfig(
       routingConfig: _routingConfig(includeLab: includeLab),
@@ -92,6 +96,7 @@ final class AppRouter {
       enableDevtoolsBridge: enableDevtoolsBridge,
       devtoolsAppId: devtoolsAppId,
       backButtonDispatcher: uiBlockerBackButtonDispatcher,
+      onPopRoute: onPopRoute ?? appExitCoordinator.handleRootPop,
     );
   }
 

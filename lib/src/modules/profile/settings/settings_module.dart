@@ -1,0 +1,17 @@
+import 'package:orbital/orbital.dart';
+
+import '../../../application/widgets/settings_page_factory.dart';
+import 'notification_preferences/notification_preferences_module.dart';
+import 'presentation/settings_page.dart';
+import 'privacy/privacy_module.dart';
+
+/// Nested under `/profile` → `/profile/settings/...` (R04).
+final profileSettingsModule = OrbitalModule(
+  path: '/settings',
+  pageFactory: settingsCupertinoPageFactory,
+  routes: [
+    OrbitalPageRoute(path: '/', builder: settingsBuild),
+    OrbitalModuleRoute(module: notificationPreferencesModule),
+    OrbitalModuleRoute(module: privacyModule),
+  ],
+);

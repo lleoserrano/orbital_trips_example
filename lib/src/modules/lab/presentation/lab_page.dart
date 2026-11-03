@@ -40,6 +40,13 @@ class _LabPage extends StatelessWidget {
           // Flow 6: the membership lapses here; going back to a lounge re-runs
           // the guard.
           OutlinedButton(
+            onPressed: () => context.orbitalRouterDelegate.pushReplacementUri(
+              Uri.parse('/splash?failStartup=1'),
+            ),
+            child: const Text('Fail startup'),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton(
             onPressed: () =>
                 context.getOrbital<MembershipController>().expireMembership(),
             child: const Text('Let membership expire (sample)'),

@@ -4,6 +4,7 @@ import 'package:orbital/orbital.dart';
 
 import '../../../application/auth/app_shell_controller.dart';
 import '../../../application/auth/auth_session_controller.dart';
+import '../../../application/navigation/root_navigation.dart';
 import '../../../application/ui/ui_blocker_controller.dart';
 import '../../../application/widgets/bottom_navigation_reselect.dart';
 import '../../../application/widgets/error_retry_view.dart';
@@ -34,13 +35,13 @@ class _ProfilePageState extends State<_ProfilePage> {
   Future<void> _signOut() async {
     uiBlocker.show();
     try {
-      final delegate = context.orbitalRouterDelegate;
+      final navigateRoot = context.getOrbital<RootNavigator>();
       context.getOrbital<AuthSessionController>().logout();
       final shell = context.getOrbital<AppShellController>().currentShell;
       if (shell != null) {
         await shell.disposeBranches();
       }
-      await delegate.pushNamedAndRemoveAll('/auth');
+      await navigateRoot('/auth');
     } finally {
       uiBlocker.hide();
     }
@@ -66,8 +67,7 @@ class _ProfilePageState extends State<_ProfilePage> {
             ProfileSuccess(:final data) => TabPlaceholderView(
               icon: Icons.person_outline_rounded,
               headline: data.name,
-              message:
-                  'Settings and preferences arrive in a later phase. This traveler and their details are fictitious.',
+              message: 'Settings and preferences for this sample traveler.',
               scrollController:
                   BottomNavigationReselect.profileScrollController,
               actions: [
@@ -84,6 +84,12 @@ class _ProfilePageState extends State<_ProfilePage> {
                   perks == null
                       ? 'Premium perks: not enrolled'
                       : 'Premium perks: ${perks.loungeAccessLabel}',
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => context.pushNamed('/profile/settings'),
+                  icon: const Icon(Icons.settings_outlined),
+                  label: const Text('Settings'),
                 ),
                 const SizedBox(height: 12),
                 if (kDebugMode) ...[
