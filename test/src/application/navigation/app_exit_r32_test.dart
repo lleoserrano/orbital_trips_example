@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
-import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
-import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
+import 'package:orbital/orbital.dart';
 
+import '../../../helpers/production_trips_router.dart';
 import '../../../helpers/test_router.dart';
 
 void main() {
@@ -13,18 +12,13 @@ void main() {
     var exited = false;
     await tester.binding.setSurfaceSize(const Size(1280, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(
-      testApp(
-        modules: [authModule, tripsShellModule],
-        initialUri: '/trips',
-        session: AuthSessionController()..login(),
-        restClient: FlakyRestClient(),
-        onExit: () async {
-          exited = true;
-        },
-      ),
+    final router = await pumpProductionTripsRouter(
+      tester,
+      initialUri: Uri.parse('/trips'),
+      onAppExit: () async {
+        exited = true;
+      },
     );
-    await pumpRouteSettled(tester);
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
     expect(find.text('Your trips'), findsOneWidget);
@@ -34,7 +28,7 @@ void main() {
       if (find.text('Exit Orbital Trips?').evaluate().isNotEmpty) {
         break;
       }
-      exitPopFuture = testDelegate(tester).popRoute();
+      exitPopFuture = productionDelegate(router).popRoute();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       if (find.text('Exit Orbital Trips?').evaluate().isNotEmpty) {
@@ -46,16 +40,34 @@ void main() {
     expect(find.text('Exit Orbital Trips?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
+    expect(exited, isFalse, reason: 'Cancel must not exit the app');
     expect(await exitPopFuture!, isTrue);
-    expect(exited, isFalse, reason: 'Cancel keeps the app open');
+    expect(find.text('Your trips'), findsOneWidget);
+  });
+
+  testWidgets('R32 Exit confirms and invokes injected onAppExit callback', (
+    tester,
+  ) async {
+    var exited = false;
+    await tester.binding.setSurfaceSize(const Size(1280, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final router = await pumpProductionTripsRouter(
+      tester,
+      initialUri: Uri.parse('/trips'),
+      onAppExit: () async {
+        exited = true;
+      },
+    );
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
     expect(find.text('Your trips'), findsOneWidget);
 
-    exitPopFuture = null;
+    Future<bool>? exitPopFuture;
     for (var attempt = 0; attempt < 5; attempt++) {
       if (find.text('Exit Orbital Trips?').evaluate().isNotEmpty) {
         break;
       }
-      exitPopFuture = tester.binding.handlePopRoute();
+      exitPopFuture = productionDelegate(router).popRoute();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       if (find.text('Exit Orbital Trips?').evaluate().isNotEmpty) {
@@ -67,16 +79,21 @@ void main() {
     expect(find.text('Exit Orbital Trips?'), findsOneWidget);
     await tester.tap(find.text('Exit'));
     await tester.pumpAndSettle();
-    expect(await exitPopFuture!, isTrue);
     expect(exited, isTrue, reason: 'Exit invokes the injected callback');
+    expect(await exitPopFuture!, isTrue);
   });
 
   testWidgets('R32 popRoute on trip detail does not show exit dialog', (
     tester,
   ) async {
-    await pumpSignedInTripsShell(tester);
+    await pumpProductionTripsRouter(tester, initialUri: Uri.parse('/trips'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
     await openTripFromList(tester, 'Vexley → Spires');
-    final pop = testDelegate(tester).popRoute();
+    final router =
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig!
+            as OrbitalRouter;
+    final pop = productionDelegate(router).popRoute();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(await pop, isTrue);

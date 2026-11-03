@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
@@ -5,18 +6,15 @@ import 'package:orbital_trips_example/src/application/logging/app_logging.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
 import 'package:orbital_trips_example/src/modules/onboarding/onboarding_module.dart';
 import 'package:orbital_trips_example/src/modules/splash/splash_module.dart';
-import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
 import 'package:orbital_trips_example/src/modules/explore/presentation/explore_page.dart';
 
 import '../../../helpers/orbital_event_log.dart';
+import '../../../helpers/production_trips_router.dart';
 import '../../../helpers/test_router.dart';
 
 void main() {
   testWidgets('R29 unknown URI /viagens shows Lost in transit', (tester) async {
-    await tester.pumpWidget(
-      testApp(modules: [authModule, tripsShellModule], initialUri: '/viagens'),
-    );
-    await tester.pumpAndSettle();
+    await pumpProductionTripsRouter(tester, initialUri: Uri.parse('/viagens'));
     expect(find.text('Lost in transit'), findsOneWidget);
   });
 
@@ -46,22 +44,37 @@ void main() {
     final log = OrbitalEventLog();
     tripsLogger.addEventListener(log.events.add);
     addTearDown(() => tripsLogger.removeEventListener(log.events.add));
-    await tester.pumpWidget(
-      testApp(
-        modules: [authModule, tripsShellModule],
-        initialUri: '/trips',
-        session: AuthSessionController()..login(),
-        restClient: FlakyRestClient(),
-      ),
+    final router = await pumpProductionTripsRouter(
+      tester,
+      initialUri: Uri.parse('/trips'),
     );
-    await pumpRouteSettled(tester);
+    final delegate = productionDelegate(router);
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
+    final before = delegate.debugSnapshot().currentUri;
     await navigateAndSettle(
       tester,
-      () => testDelegate(tester).pushNamed('/explore/offline-map'),
+      () => delegate.pushNamed('/explore/offline-map'),
     );
     expect(find.text('No connection'), findsOneWidget);
+    expect(
+      delegate.debugSnapshot().currentUri,
+      before,
+      reason: 'R31 middleware must block offline-map navigation',
+    );
+    expect(
+      delegate.debugSnapshot().currentUri.toString(),
+      isNot(contains('offline-map')),
+      reason: 'R31 blocked navigation must not land on offline-map',
+    );
+    expect(
+      find.descendant(
+        of: find.byType(Center),
+        matching: find.text('Offline map'),
+      ),
+      findsNothing,
+      reason: 'R31 offline-map page must not be shown when middleware blocks',
+    );
     expect(
       log.named('trip_sync_failure'),
       isNotEmpty,
@@ -93,14 +106,41 @@ void main() {
     final log = OrbitalEventLog();
     tripsLogger.addEventListener(log.events.add);
     addTearDown(() => tripsLogger.removeEventListener(log.events.add));
-    await pumpSignedInTripsShell(tester);
-    await tester.tap(find.byTooltip('Explore'));
-    await tester.pumpAndSettle();
+    final router = await pumpProductionTripsRouter(
+      tester,
+      initialUri: Uri.parse('/trips'),
+    );
+    final delegate = productionDelegate(router);
+    await tester.binding.setSurfaceSize(const Size(1280, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Explore'));
+    await tester.pumpAndSettle();
+    expect(find.text('Explore'), findsOneWidget);
+    final before = delegate.debugSnapshot().currentUri;
     await tester.tap(find.text('Offline map'));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('No connection'), findsOneWidget);
+    expect(
+      delegate.debugSnapshot().currentUri,
+      before,
+      reason: 'R31 middleware must block offline-map navigation',
+    );
+    expect(
+      find.text('Explore'),
+      findsOneWidget,
+      reason: 'traveler stays on Explore when offline map is blocked',
+    );
+    expect(
+      find.descendant(
+        of: find.byType(Center),
+        matching: find.text('Offline map'),
+      ),
+      findsNothing,
+      reason: 'R31 offline-map page must not be shown when middleware blocks',
+    );
     await tester.pump(const Duration(seconds: 3));
   });
 

@@ -82,7 +82,13 @@ final class AppRouter {
     String devtoolsAppId = AppRouter.devtoolsAppId,
     Uri? initialUri,
     Future<bool> Function()? onPopRoute,
+    AppExitCallback? onAppExit,
   }) {
+    final rootPopHandler =
+        onPopRoute ??
+        (onAppExit != null
+            ? AppExitCoordinator(onExit: onAppExit).handleRootPop
+            : appExitCoordinator.handleRootPop);
     return OrbitalRouter.routingConfig(
       routingConfig: _routingConfig(includeLab: includeLab),
       bindings: appBindings,
@@ -96,7 +102,7 @@ final class AppRouter {
       enableDevtoolsBridge: enableDevtoolsBridge,
       devtoolsAppId: devtoolsAppId,
       backButtonDispatcher: uiBlockerBackButtonDispatcher,
-      onPopRoute: onPopRoute ?? appExitCoordinator.handleRootPop,
+      onPopRoute: rootPopHandler,
     );
   }
 
