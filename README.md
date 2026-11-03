@@ -99,7 +99,7 @@ renders the router's not-found page ("Lost in transit").
 | **Sign-out** | Profile tab | Closes the session, disposes the branches, returns to `/auth` | `OrbitalShellState.disposeBranches()` via `AppShellController` | Profile → Sign out. Tests: `test/src/modules/trips/trips_shell_navigation_test.dart`, `test/src/modules/profile/` |
 | **Session timeout** | app-wide | 2 min idle or 30s backgrounded signs out, disposes the branches, lands on `/auth` with a snackbar; any touch restarts the countdown | `SessionTimeoutController` (root binding + global, `WidgetsBindingObserver`), `Listener` in `MaterialApp.builder` | Tests: `test/src/application/session/`, `test/session_timeout_logout_test.dart`, `test/session_background_timeout_test.dart` |
 | **Not found** | any unknown URI | "Lost in transit" page with "Go back"; scrolls instead of overflowing on a landscape phone at large text | `notFoundPageBuilder` (not-found is a result, not an exception) | Navigate to an unknown path. Test: `test/src/application/widgets/not_found_view_test.dart` |
-| **Lab** | `/lab` | Debug-only placeholder with a "Demo controls" section: **Let membership expire (sample)** for Flow 6 | Auth-guarded host-level module pushed from inside a branch | Profile → Open Lab (debug builds). Code: `lib/src/modules/lab/` |
+| **Lab (F6)** | `/lab`, `/lab/di-errors`, `/lab/router-state`, `/lab/redirect-loop`, `/lab/routing-config`, `/lab/log-console`, `/lab/snapshot`, `/lab/mini-router`, `/lab/nested-shell` | Debug-only demos: DI errors, invalid routes and module id collision, router state, redirect loop stopped at `maxRedirects: 4` with a toast, Swap config (refused with the shell mounted, applied outside it), log adapters and legacy writer, bridge handle and health issues, a bundle mini-router with the default loading surface, and the nested shell explanation. **Let membership expire (sample)** stays for Flow 6 | C16, C17, C21, C22, C25, C27, B01, R05, R10, R13, R21, R25, R40, R42, R51; `labModule` only when `includeLab` is true |
 
 Phase **F5** (ORB-20) adds startup failure handling, offline explore errors, system back at the shell root, Profile **Settings** (Cupertino transitions), privacy logging controls, and a Cupertino entrypoint.
 
@@ -316,6 +316,11 @@ Not ported in F1:
 - **`TripsUseCaseMarker`** lives in `trips/domain/entities/trips_usecase_marker.dart`. The bank has no equivalent marker; the marker only exists for the I02 hierarchical lookup.
 - **`PremiumPerks` is intentionally never bound in production.** The bank has no `PremiumPerks`. The profile page reads it with `getOrNull<PremiumPerks>()`, so the running app always takes the absent path and hides the perk line. The bound path ("Orbit lounge") is only exercised by tests that register the binding (`profile_premium_c12_test.dart`).
 - **Imports** follow the bank's style: relative imports inside `lib/`; in `test/`, `package:orbital_trips_example/...` for `lib/` and relative imports for `test/helpers/`. (The bank itself has three `package:` self-imports in `lib/`; the trips app has none.)
+
+## Lab notes (F6)
+
+- **`/lab/raw-loading` is `/raw-loading` inside the mini-router.** The app router has a global async builder, so the default loading surface only appears on a router without one.
+- **Integration coverage of C25/C27 reads the debug controller in-process.** The `ext.orbital.debug.snapshot` service extension itself was checked by hand over the VM service.
 
 ## Deviations from the reference app (F3)
 
