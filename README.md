@@ -308,6 +308,7 @@ Retention (exact keys) and the Day 3 cross-tab flow are now automated in widget 
 
 ## Known limitations
 
+- **Android system back:** `android:enableOnBackInvokedCallback="false"` in the manifest opts out of predictive back. On API 36 without it, system back on a pushed branch page closed the app instead of popping (`adb shell input keyevent BACK`). The package fix is tracked as ORB-26; remove the flag once it ships. Test: `test/android/android_manifest_back_test.dart`.
 - **`Visits:` on the trip detail page is a one-shot marker, not a counter.** `TripDetailController.visitCount` is set to 1 on the controller's first load and never incremented; it only shows that a retained `trip:<id>` scope reuses the same controller (C01/R35). Counting re-entries is out of scope for F2.
 - **The `force: true` on the refresh emit (S02) is not observable in tests.** A refresh always goes through `TripsListLoading` first, so the success state is never equal to the previous one and the flag cannot change what listeners see (QA mutant Q13 is equivalent).
 - `OrbitalShellRoute` is `@experimental` (files using it carry
