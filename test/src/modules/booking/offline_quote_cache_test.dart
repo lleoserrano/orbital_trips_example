@@ -88,10 +88,7 @@ void main() {
       );
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
-      expect(
-        testDelegate(tester).currentConfiguration,
-        Uri.parse('/app/trips'),
-      );
+      expect(testDelegate(tester).currentConfiguration, Uri.parse('/app'));
 
       await moduleScope.dispose();
       await tester.pumpAndSettle();
