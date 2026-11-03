@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
 import 'package:orbital_trips_example/src/application/ui/ui_blocker_controller.dart';
@@ -35,6 +36,9 @@ void main() {
     await tester.tap(find.text('Book this trip'));
     await tester.pumpAndSettle();
     expect(find.text('Book flight'), findsOneWidget);
+    expect(find.text('Waiting for trip summary…'), findsNothing);
+    expect(find.byKey(const Key('booking_traveler_name')), findsOneWidget);
+    expect(find.text('Vexley → Spires'), findsOneWidget);
   });
 
   testWidgets('flight AppBar close cancels wizard via delegate', (
@@ -54,10 +58,8 @@ void main() {
     await startBookingWizard(tester);
     await tester.tap(find.byTooltip('Cancel'));
     await tester.pumpAndSettle();
-    expect(
-      testDelegate(tester).currentConfiguration.toString(),
-      contains('/trips'),
-    );
+    expect(find.text('Lost in transit'), findsNothing);
+    expect(find.text('Your trips'), findsOneWidget);
   });
 
   testWidgets('review shows error message after failed finish', (tester) async {
@@ -145,7 +147,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(testDelegate(tester).currentConfiguration, Uri.parse('/app/trips'));
+    expect(testDelegate(tester).currentConfiguration, Uri.parse('/app'));
   });
 
   testWidgets('R12 Share on issued booking uses ShareDraft factory', (

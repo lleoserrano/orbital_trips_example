@@ -80,7 +80,12 @@ class _TripDetailPageState extends State<TripDetailPage> {
                     flightNumber: detail.flightNumber,
                     priceEurCents: detail.budgetEurCents,
                   );
-                  context.pushNamed('/booking/flight', arguments: summary);
+                  // `/booking` lives on the root router. Escalating from the shell
+                  // branch drops route arguments, so push on the root delegate.
+                  context.orbitalRouterDelegate.pushNamed(
+                    '/booking/flight',
+                    arguments: summary,
+                  );
                 },
                 child: const Text('Book this trip'),
               ),
