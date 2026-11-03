@@ -10,10 +10,7 @@ void main() {
         'android/app/src/main/AndroidManifest.xml',
       ).readAsStringSync();
 
-      expect(
-        manifest,
-        contains('android:enableOnBackInvokedCallback="false"'),
-      );
+      expect(manifest, contains('android:enableOnBackInvokedCallback="false"'));
     },
   );
 }
