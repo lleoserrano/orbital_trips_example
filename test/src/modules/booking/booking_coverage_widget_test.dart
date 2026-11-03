@@ -38,7 +38,7 @@ void main() {
     expect(find.text('Book flight'), findsOneWidget);
     expect(find.text('Waiting for trip summary…'), findsNothing);
     expect(find.byKey(const Key('booking_traveler_name')), findsOneWidget);
-    expect(find.text('Vexley Sample Port'), findsOneWidget);
+    expect(find.text('Vexley → Spires'), findsOneWidget);
   });
 
   testWidgets('flight AppBar close cancels wizard via delegate', (
