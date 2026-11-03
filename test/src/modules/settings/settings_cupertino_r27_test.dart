@@ -28,7 +28,7 @@ CupertinoPage<void> _latestCupertinoRoutePage(WidgetTester tester) {
 void main() {
   test('R27 settings module uses Cupertino page factory for nested routes', () {
     expect(
-      profileSettingsModule.pageFactory,
+      settingsModule.pageFactory,
       same(settingsCupertinoPageFactory),
       reason: 'parent module owns the Cupertino factory',
     );

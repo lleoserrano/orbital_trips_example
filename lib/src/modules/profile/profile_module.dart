@@ -26,6 +26,6 @@ final profileModule = OrbitalModule(
       ],
       builder: profileBuild,
     ),
-    OrbitalModuleRoute(module: profileSettingsModule),
+    OrbitalModuleRoute(module: settingsModule),
   ],
 );
