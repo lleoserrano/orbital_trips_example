@@ -104,42 +104,38 @@ void main() {
     expect(testDelegate(tester).currentConfiguration, Uri.parse('/app'));
   });
 
-  testWidgets(
-    'Q01 Cancel closes OfflineQuoteCache before navigating to /app',
-    (tester) async {
-      _CancelOrderSpyCache? spy;
-      final bookingWithSpy = bookingModuleWithOfflineQuoteCache(() {
-        spy = _CancelOrderSpyCache(
-          () => find.text('Your trips').evaluate().isNotEmpty,
-        );
-        return spy!;
-      });
-
-      await tester.pumpWidget(
-        testApp(
-          modules: [authModule, tripsShellModule, bookingWithSpy],
-          initialUri: '/trips/lis-tyo-2027',
-          session: AuthSessionController()..login(),
-          restClient: FlakyRestClient(),
-        ),
+  testWidgets('Q01 Cancel closes OfflineQuoteCache before navigating to /app', (
+    tester,
+  ) async {
+    _CancelOrderSpyCache? spy;
+    final bookingWithSpy = bookingModuleWithOfflineQuoteCache(() {
+      spy = _CancelOrderSpyCache(
+        () => testDelegate(tester).engine.stack.last.context.uri.path,
       );
-      await pumpRouteSettled(tester);
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
-      await startBookingWizard(tester);
-      await fillBookingFlightStep(tester);
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
+      return spy!;
+    });
 
-      expect(spy!.tripsVisibleWhenCloseStarted, isFalse);
-      expect(find.text('Your trips'), findsOneWidget);
-      expect(
-        testDelegate(tester).currentConfiguration,
-        Uri.parse('/app'),
-      );
-      expect(spy!.closed, isTrue);
-    },
-  );
+    await tester.pumpWidget(
+      testApp(
+        modules: [authModule, tripsShellModule, bookingWithSpy],
+        initialUri: '/trips/lis-tyo-2027',
+        session: AuthSessionController()..login(),
+        restClient: FlakyRestClient(),
+      ),
+    );
+    await pumpRouteSettled(tester);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    await startBookingWizard(tester);
+    await fillBookingFlightStep(tester);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(spy!.topRouteWhenCloseStarted, startsWith('/booking'));
+    expect(find.text('Your trips'), findsOneWidget);
+    expect(testDelegate(tester).currentConfiguration, Uri.parse('/app'));
+    expect(spy!.closed, isTrue);
+  });
 
   testWidgets('R12 Finish opens /bookings/:bookingId receipt', (tester) async {
     await tester.pumpWidget(
@@ -377,14 +373,14 @@ void main() {
 
 /// Records delegate configuration when [close] runs (Q01).
 class _CancelOrderSpyCache extends OfflineQuoteCache {
-  _CancelOrderSpyCache(this._tripsVisible);
+  _CancelOrderSpyCache(this._topRoute);
 
-  final bool Function() _tripsVisible;
-  bool? tripsVisibleWhenCloseStarted;
+  final String Function() _topRoute;
+  String? topRouteWhenCloseStarted;
 
   @override
   Future<void> close() {
-    tripsVisibleWhenCloseStarted ??= _tripsVisible();
+    topRouteWhenCloseStarted ??= _topRoute();
     return super.close();
   }
 }
