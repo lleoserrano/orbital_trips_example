@@ -4,8 +4,7 @@ import '../../domain/repositories/notification_preferences_repository.dart';
 
 class NotificationPreferencesRepositoryImpl
     implements NotificationPreferencesRepository {
-  NotificationPreferencesRepositoryImpl({required RestClient restClient})
-    : _restClient = restClient;
+  NotificationPreferencesRepositoryImpl({required this._restClient});
 
   final RestClient _restClient;
   NotificationPreferences _cache = const NotificationPreferences(

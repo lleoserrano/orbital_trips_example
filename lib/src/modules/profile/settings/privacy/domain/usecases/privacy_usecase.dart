@@ -2,8 +2,7 @@ import '../entities/privacy_log_settings.dart';
 import '../repositories/privacy_repository.dart';
 
 class PrivacyUseCase {
-  PrivacyUseCase({required PrivacyRepository repository})
-    : _repository = repository;
+  PrivacyUseCase({required this._repository});
 
   final PrivacyRepository _repository;
 

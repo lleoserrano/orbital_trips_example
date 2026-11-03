@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 
-import 'application/auth/app_shell_controller.dart';
 import 'application/router/app_router.dart';
 import 'application/session/app_session_timeout_handler.dart';
 import 'application/session/session_timeout_controller.dart';
@@ -23,7 +22,7 @@ class _OrbitalTripsCupertinoAppState extends State<OrbitalTripsCupertinoApp> {
   @override
   void initState() {
     super.initState();
-    sessionTimeoutController.onSessionTimeout = _handleSessionTimeout;
+    sessionTimeoutController.onSessionTimeout = handleOrbitalSessionTimeout;
     sessionTimeoutController.attach();
   }
 
@@ -33,8 +32,6 @@ class _OrbitalTripsCupertinoAppState extends State<OrbitalTripsCupertinoApp> {
     AppRouter.disposeTripsRouter();
     super.dispose();
   }
-
-  Future<void> _handleSessionTimeout() => handleOrbitalSessionTimeout();
 
   @override
   Widget build(BuildContext context) {

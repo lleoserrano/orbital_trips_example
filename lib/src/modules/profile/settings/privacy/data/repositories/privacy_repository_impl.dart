@@ -6,9 +6,8 @@ import '../../domain/entities/privacy_log_settings.dart';
 import '../../domain/repositories/privacy_repository.dart';
 
 class PrivacyRepositoryImpl implements PrivacyRepository {
-  PrivacyRepositoryImpl({required RestClient restClient, OrbitalLogger? logger})
-    : _restClient = restClient,
-      _logger = logger ?? tripsLogger;
+  PrivacyRepositoryImpl({required this._restClient, OrbitalLogger? logger})
+    : _logger = logger ?? tripsLogger;
 
   final RestClient _restClient;
   final OrbitalLogger _logger;

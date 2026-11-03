@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital_trips_example/src/application/widgets/skeletons/skeleton_profile.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';

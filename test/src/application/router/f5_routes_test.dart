@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
 import 'package:orbital_trips_example/src/application/logging/app_logging.dart';
 import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
 import 'package:orbital_trips_example/src/modules/onboarding/onboarding_module.dart';
 import 'package:orbital_trips_example/src/modules/splash/splash_module.dart';
 import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
+import 'package:orbital_trips_example/src/modules/explore/presentation/explore_page.dart';
 
 import '../../../helpers/orbital_event_log.dart';
 import '../../../helpers/test_router.dart';
@@ -100,5 +102,30 @@ void main() {
     await tester.pump();
     expect(find.text('No connection'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('R31 exploreOfflineMapBuild route renders offline placeholder', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        modules: [
+          authModule,
+          OrbitalModule(
+            path: '/explore',
+            routes: [
+              OrbitalPageRoute(
+                path: '/offline-map',
+                builder: exploreOfflineMapBuild,
+              ),
+            ],
+          ),
+        ],
+        initialUri: '/explore/offline-map',
+        session: AuthSessionController()..login(),
+      ),
+    );
+    await pumpRouteSettled(tester);
+    expect(find.text('Offline map'), findsOneWidget);
   });
 }

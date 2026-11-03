@@ -1,5 +1,4 @@
 import 'package:orbital/orbital.dart';
-import 'package:orbital_state/orbital_state.dart';
 
 import '../../domain/entities/privacy_log_settings.dart';
 import '../../domain/usecases/privacy_usecase.dart';
@@ -7,7 +6,7 @@ import '../../domain/usecases/privacy_usecase.dart';
 part 'privacy_state.dart';
 
 class PrivacyController extends OrbitalLifecycle with StateMixin<PrivacyState> {
-  PrivacyController({required PrivacyUseCase useCase}) : _useCase = useCase;
+  PrivacyController({required this._useCase});
 
   final PrivacyUseCase _useCase;
 

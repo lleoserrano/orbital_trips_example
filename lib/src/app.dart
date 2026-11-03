@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'application/auth/app_shell_controller.dart';
 import 'application/router/app_router.dart';
 import 'application/session/app_session_timeout_handler.dart';
 import 'application/session/session_timeout_controller.dart';

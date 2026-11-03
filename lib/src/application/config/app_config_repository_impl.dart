@@ -6,10 +6,9 @@ import 'app_config_repository.dart';
 /// Serves a fixed sample [AppConfig] after the [RestClient] latency hop.
 class AppConfigRepositoryImpl implements AppConfigRepository {
   AppConfigRepositoryImpl({
-    required RestClient restClient,
+    required this._restClient,
     SplashStartupOptions? startupOptions,
-  }) : _restClient = restClient,
-       _startupOptions = startupOptions ?? splashStartupOptions;
+  }) : _startupOptions = startupOptions ?? splashStartupOptions;
 
   final RestClient _restClient;
   final SplashStartupOptions _startupOptions;

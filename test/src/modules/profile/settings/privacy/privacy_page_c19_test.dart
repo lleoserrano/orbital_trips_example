@@ -27,4 +27,23 @@ void main() {
     expect(find.text('Log level preset'), findsOneWidget);
     expect(find.widgetWithText(ChoiceChip, 'verbose'), findsOneWidget);
   });
+
+  testWidgets('R27 privacy settings back pop returns to settings hub', (
+    tester,
+  ) async {
+    await pumpSignedInTripsShell(tester);
+    await navigateAndSettle(
+      tester,
+      () => testDelegate(tester).pushNamed('/profile/settings'),
+    );
+    await navigateAndSettle(
+      tester,
+      () => testDelegate(tester).pushNamed('/profile/settings/privacy'),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+  });
 }

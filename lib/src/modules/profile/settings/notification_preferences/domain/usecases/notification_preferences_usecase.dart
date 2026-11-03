@@ -2,9 +2,7 @@ import '../entities/notification_preferences.dart';
 import '../repositories/notification_preferences_repository.dart';
 
 class NotificationPreferencesUseCase {
-  NotificationPreferencesUseCase({
-    required NotificationPreferencesRepository repo,
-  }) : _repo = repo;
+  NotificationPreferencesUseCase({required this._repo});
 
   final NotificationPreferencesRepository _repo;
 

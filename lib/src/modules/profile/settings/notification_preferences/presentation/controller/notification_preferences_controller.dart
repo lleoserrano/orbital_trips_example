@@ -1,5 +1,4 @@
 import 'package:orbital/orbital.dart';
-import 'package:orbital_state/orbital_state.dart';
 
 import '../../domain/entities/notification_preferences.dart';
 import '../../domain/usecases/notification_preferences_usecase.dart';
@@ -8,9 +7,7 @@ part 'notification_preferences_state.dart';
 
 class NotificationPreferencesController extends OrbitalLifecycle
     with StateMixin<NotificationPreferencesState> {
-  NotificationPreferencesController({
-    required NotificationPreferencesUseCase useCase,
-  }) : _useCase = useCase;
+  NotificationPreferencesController({required this._useCase});
 
   final NotificationPreferencesUseCase _useCase;
 

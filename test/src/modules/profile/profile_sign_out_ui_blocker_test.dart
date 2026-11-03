@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
 import 'package:orbital_trips_example/src/application/ui/ui_blocker_controller.dart';
-import 'package:orbital_trips_example/src/modules/auth/auth_module.dart';
-import 'package:orbital_trips_example/src/modules/trips/trips_shell_module.dart';
 
 import '../../../helpers/test_router.dart';
 
