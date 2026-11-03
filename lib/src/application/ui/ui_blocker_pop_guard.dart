@@ -15,12 +15,10 @@ class UiBlockerPopGuard extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: uiBlocker,
-      builder: (context, _) {
-        if (!uiBlocker.blocked) {
-          return child;
-        }
-        return PopScope(canPop: false, child: child);
-      },
+      // Always the same widget type: swapping `child` for `PopScope(child)`
+      // would recreate the page and its State on every blocker cycle.
+      builder: (context, _) =>
+          PopScope(canPop: !uiBlocker.blocked, child: child),
     );
   }
 }
