@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/application/auth/auth_session_controller.dart';
+import 'package:orbital_trips_example/src/application/shell/shell_peer_controllers.dart';
+import 'package:orbital_trips_example/src/modules/trips/presentation/controller/trips_list_controller.dart';
 
 import '../../../helpers/test_router.dart';
 
@@ -22,6 +24,14 @@ void main() {
       expect(
         tripsContext.getOrbital<AuthSessionController>().isLoggedIn,
         isTrue,
+      );
+      expect(
+        tripsContext.getOrbital<TripsListController>(),
+        same(tripsContext.orbitalScope.get<TripsListController>()),
+      );
+      expect(
+        tripsContext.getOrbital<ShellPeerControllers>().tripsList,
+        same(tripsContext.getOrbital<TripsListController>()),
       );
 
       final appContext = tester.element(find.byType(MaterialApp));
