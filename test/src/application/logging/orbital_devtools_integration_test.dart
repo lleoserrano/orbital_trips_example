@@ -5,6 +5,30 @@ import 'package:orbital_trips_example/src/application/logging/orbital_devtools_b
 import 'package:orbital_trips_example/src/application/router/app_router.dart';
 
 void main() {
+  test(
+    'C26 main bootstrap enables DevTools with maxEventHistory 500 before router',
+    () {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      OrbitalDebugBridge.resetForTesting();
+      final handle = configureOrbitalDevtools();
+      addTearDown(() {
+        handle.dispose();
+        OrbitalDebugBridge.resetForTesting();
+      });
+
+      expect(OrbitalDebugBridge.controller!.options.maxEventHistory, 500);
+      expect(OrbitalDebugBridge.isEnabled, isTrue);
+
+      AppRouter.disposeTripsRouter();
+      final router = AppRouter.buildTripsRouter();
+      addTearDown(() {
+        router.dispose();
+        AppRouter.disposeTripsRouter();
+      });
+      expect(OrbitalDebugBridge.controller!.options.maxEventHistory, 500);
+    },
+  );
+
   test('configureOrbitalDevtools caps event history at 500', () {
     final handle = configureOrbitalDevtools();
     addTearDown(handle.dispose);
