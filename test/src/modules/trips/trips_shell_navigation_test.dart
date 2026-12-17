@@ -23,6 +23,22 @@ Iterable<String> _liveBranchScopes(OrbitalEventLog log) =>
     log.liveScopes.where((name) => name.startsWith('shell-branch:'));
 
 void main() {
+  testWidgets('X10 branch URL sync /app reports active /trips tab URI', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        modules: [authModule, tripsShellModule],
+        initialUri: '/app',
+        session: AuthSessionController()..login(),
+        restClient: FlakyRestClient(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+    expect(testDelegate(tester).currentConfiguration, Uri.parse('/trips'));
+  });
+
   // R17 covers a signed-out ticket deep link (redirect trail and return).
   // This pins the shell's own path, and what must NOT happen there: the
   // guard stops the navigation before the shell mounts, so no branch scope

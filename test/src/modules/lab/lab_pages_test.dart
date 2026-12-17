@@ -1,12 +1,16 @@
 // ignore_for_file: experimental_member_use
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbital/orbital.dart';
 import 'package:orbital_trips_example/src/application/logging/app_logging.dart';
 import 'package:orbital_trips_example/src/application/router/app_router.dart';
+import 'package:orbital_trips_example/src/modules/lab/presentation/lab_demo_pages.dart';
 
 import '../../../helpers/production_trips_router.dart';
+import '../../../helpers/test_router.dart';
 
 Future<OrbitalRouter> _lab(WidgetTester tester, String path) =>
     pumpProductionTripsRouter(
@@ -38,6 +42,7 @@ void main() {
       ('Slow dispose', 'finished before the callback'),
       ('Invalid routes', 'OrbitalDuplicateRouteException'),
       ('Module id collision', 'OrbitalModuleIdCollisionException'),
+      ('Factory with lifecycle', 'ArgumentError'),
     ]) {
       final button = find.widgetWithText(OutlinedButton, label);
       await tester.runAsync(() async {
@@ -120,7 +125,7 @@ void main() {
     expect(tripsLogger.adapters.length, before);
     tripsLogger.logError('lab_probe', 'unseen');
     await tester.pump();
-    expect(find.text('lab_probe: unseen'), findsNothing);
+    expect(find.text('lab_probe: unseen'), findsOneWidget);
   });
 
   testWidgets('C21 the legacy writer delivers events and is undone on leave', (
@@ -194,49 +199,174 @@ void main() {
     expect(find.text('Raw loading finished'), findsOneWidget);
   });
 
-  testWidgets('R51 a nested shell throws a FlutterError', (tester) async {
-    OrbitalShellRoute shell(String path, List<OrbitalModule> branches) =>
-        OrbitalShellRoute(
-          path: path,
-          shellBuilder: (c, s) => OrbitalShellBranchStack(controller: s),
-          branches: branches,
-        );
-    final router = OrbitalRouter(
-      pageFactory: ({required key, required child}) =>
-          MaterialPage<void>(key: key, child: child),
-      enableDevtoolsBridge: false,
-      initialUri: Uri.parse('/outer'),
-      modules: [
-        OrbitalModule(
-          path: '/',
-          routes: [
-            shell('/outer', [
-              OrbitalModule(
-                path: '/a',
-                routes: [
-                  shell('/', [
-                    OrbitalModule(
-                      path: '/b',
-                      routes: [
-                        OrbitalPageRoute(
-                          path: '/',
-                          builder: (c, r) => const SizedBox(),
-                        ),
-                      ],
-                    ),
-                  ]),
-                ],
-              ),
-            ]),
-          ],
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-    await tester.pumpAndSettle();
-    final error = tester.takeException();
-    expect(error, isA<FlutterError>());
-    expect('$error', contains('Nested OrbitalShellRoute is not supported'));
+  testWidgets('C03 Factory with lifecycle shows the caught rejection', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 4000);
+    addTearDown(tester.view.resetPhysicalSize);
+    await _lab(tester, '/lab/di-errors');
+    await tester.runAsync(() async {
+      await tester.tap(
+        find.widgetWithText(OutlinedButton, 'Factory with lifecycle'),
+      );
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pump();
+    expect(find.text('ArgumentError'), findsOneWidget);
   });
+
+  testWidgets('R51 Mount nested shell shows the error text on screen', (
+    tester,
+  ) async {
+    final previousOnError = FlutterError.onError;
+    final previousErrorBuilder = ErrorWidget.builder;
+    addTearDown(() {
+      FlutterError.onError = previousOnError;
+      ErrorWidget.builder = previousErrorBuilder;
+    });
+
+    await _lab(tester, '/lab/nested-shell');
+    await tester.tap(find.text('Mount nested shell'));
+    await tester.pumpAndSettle();
+    expect(
+      '${tester.takeException()}',
+      contains('Nested OrbitalShellRoute is not supported'),
+    );
+    // The page's own description also quotes the message: assert on the
+    // probe's error text, which only exists once the mount really failed.
+    final error = find.byKey(const Key('lab_nested_shell_error'));
+    expect(error, findsOneWidget);
+    expect(
+      tester.widget<Text>(error).data,
+      contains('Nested OrbitalShellRoute is not supported'),
+    );
+  });
+
+  testWidgets('C23 log console streams events via addEventListener', (
+    tester,
+  ) async {
+    final router = await _lab(tester, '/lab/log-console');
+    tripsLogger.logError('c23_probe', 'live');
+    await tester.pump();
+    expect(find.text('c23_probe: live'), findsOneWidget);
+
+    await productionDelegate(router).pushNamedAndRemoveAll('/lab');
+    await tester.pumpAndSettle();
+    tripsLogger.logError('c23_probe', 'after_leave');
+    await tester.pump();
+    expect(find.text('c23_probe: after_leave'), findsNothing);
+  });
+
+  testWidgets('X07 router state shows branch engines row', (tester) async {
+    await _lab(tester, '/lab/router-state');
+    expect(find.byKey(const Key('lab_branch_engines')), findsOneWidget);
+    expect(find.textContaining('Branch engines (ORB-27):'), findsOneWidget);
+  });
+
+  testWidgets(
+    'X07 router state lists retained page scopes from branch engines',
+    (tester) async {
+      final router = await _lab(tester, '/trips');
+      final delegate = productionDelegate(router);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+
+      // Trip detail pages use persistent scopes: leaving one retains it in
+      // the Trips branch engine.
+      await navigateAndSettle(
+        tester,
+        () => delegate.pushNamed('/trips/qxx-qxm-2027'),
+      );
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Visits: 1'), findsOneWidget);
+      unawaited(
+        router.backButtonDispatcher.invokeCallback(Future<bool>.value(false)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Your trips'), findsOneWidget);
+
+      await navigateAndSettle(
+        tester,
+        () => delegate.pushNamed('/lab/router-state'),
+      );
+      expect(find.text('• route:trip:qxx-qxm-2027 (page)'), findsOneWidget);
+    },
+  );
+
+  testWidgets('R37 P-6 Push and pop probe lists the exiting entry via '
+      'debugSnapshotListenable', (tester) async {
+    final router = await _lab(tester, '/lab/router-state');
+    expect(find.text('• (none)'), findsOneWidget);
+
+    await _pushAndPopProbe(tester);
+
+    final delegate = productionDelegate(router);
+    expect(delegate.currentUri, Uri.parse('/lab/router-state'));
+    expect(delegate.debugSnapshot().exitingEntries, isEmpty);
+    expect(find.text('• (none)'), findsNothing);
+    final line = _exitingLine(tester);
+    expect(line, contains('/lab/router-state/probe'));
+    expect(line, contains('scope=scope:'));
+    expect(line, contains('route:/lab/router-state/probe'));
+  });
+
+  testWidgets(
+    'X09 P-6 router state keeps pageScopeNamePath of the exited probe',
+    (tester) async {
+      await _lab(tester, '/lab/router-state');
+
+      await _pushAndPopProbe(tester);
+
+      final line = _exitingLine(tester);
+      final pathMatch = RegExp(r'path=(.+)$').firstMatch(line);
+      expect(pathMatch, isNotNull);
+      expect(pathMatch!.group(1), contains(' → '));
+      expect(pathMatch.group(1), contains('route:/lab/router-state/probe'));
+      expect(find.text('Exiting now: 0'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'P-6 router state removes its debugSnapshotListenable listener on '
+    'dispose',
+    (tester) async {
+      final router = await _lab(tester, '/lab/router-state');
+      final delegate = productionDelegate(router);
+
+      await navigateAndSettle(
+        tester,
+        () => delegate.pushUriAndRemoveAll(Uri.parse('/lab')),
+      );
+      expect(find.byType(LabRouterStatePage), findsNothing);
+
+      // Each navigation notifies debugSnapshotListenable again; a listener
+      // left behind would call setState on the disposed page.
+      await navigateAndSettle(
+        tester,
+        () => delegate.pushUri(Uri.parse('/lab/di-errors')),
+      );
+      await navigateAndSettle(tester, delegate.pop);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Lab'), findsOneWidget);
+    },
+  );
+}
+
+Future<void> _pushAndPopProbe(WidgetTester tester) async {
+  final button = find.text('Push and pop probe');
+  await tester.scrollUntilVisible(button, 120);
+  await tester.tap(button);
+  await tester.pumpAndSettle();
+}
+
+/// The one exiting-entry line the router state page has captured.
+String _exitingLine(WidgetTester tester) {
+  final lines = tester
+      .widgetList<Text>(find.textContaining('scope='))
+      .map((text) => text.data!)
+      .toList();
+  expect(lines, hasLength(1));
+  return lines.single;
 }

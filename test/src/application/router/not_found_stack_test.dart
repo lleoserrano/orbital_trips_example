@@ -15,13 +15,9 @@ OrbitalRouterDelegate _delegate(WidgetTester tester) {
 }
 
 void main() {
-  // Pins CURRENT behaviour of orbital_router_delegate.dart:134 (buildPagesFor)
-  // at febe6f8 — when not-found is shown the host stack is omitted from
-  // [Navigator.pages], so the shell unmounts. Expected future behaviour: preserve
-  // the stack underneath not-found so tab state survives.
   testWidgets(
-    'not-found replaces the whole page stack: shell unmounts and tab state '
-    'is lost (Orbital 0.6.0 limitation)',
+    'X04 ORB-23 not-found overlays the stack: shell stays offstage and tab '
+    'state survives',
     (tester) async {
       await tester.pumpWidget(
         testApp(
@@ -62,14 +58,20 @@ void main() {
       expect(find.text('Lost in transit'), findsOneWidget);
       expect(
         find.byType(TripsFloatingNavBar, skipOffstage: false),
-        findsNothing,
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<TripsFloatingNavBar>(
+              find.byType(TripsFloatingNavBar, skipOffstage: false),
+            )
+            .activeIndex,
+        3,
       );
 
       await tester.tap(find.text('Go back'));
       await tester.pumpAndSettle();
 
-      // "Go back" dismisses not-found and lands on the host /lab route. The
-      // shell underneath is rebuilt from scratch, already reset to Trips.
       expect(find.text('Lost in transit'), findsNothing);
       expect(find.text('Lab'), findsOneWidget);
       expect(
@@ -78,7 +80,7 @@ void main() {
               find.byType(TripsFloatingNavBar, skipOffstage: false),
             )
             .activeIndex,
-        0,
+        3,
       );
 
       await tester.tap(find.byTooltip('Back'));
@@ -86,13 +88,13 @@ void main() {
 
       expect(find.text('Lost in transit'), findsNothing);
       expect(find.byType(TripsFloatingNavBar), findsOneWidget);
-      expect(find.text('Your trips'), findsOneWidget);
-      expect(find.text('Avery Voyager'), findsNothing);
+      expect(find.text('Avery Voyager'), findsOneWidget);
+      expect(find.text('Your trips'), findsNothing);
       expect(
         tester
             .widget<TripsFloatingNavBar>(find.byType(TripsFloatingNavBar))
             .activeIndex,
-        0,
+        3,
       );
     },
   );

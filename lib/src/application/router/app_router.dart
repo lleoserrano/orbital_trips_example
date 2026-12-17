@@ -96,13 +96,13 @@ final class AppRouter {
     String devtoolsAppId = AppRouter.devtoolsAppId,
     Uri? initialUri,
     Future<bool> Function()? onPopRoute,
+    bool Function()? canHandlePopRoute,
     AppExitCallback? onAppExit,
   }) {
-    final rootPopHandler =
-        onPopRoute ??
-        (onAppExit != null
-            ? AppExitCoordinator(onExit: onAppExit).handleRootPop
-            : appExitCoordinator.handleRootPop);
+    final exitCoordinator = onAppExit != null
+        ? AppExitCoordinator(onExit: onAppExit)
+        : appExitCoordinator;
+    final rootPopHandler = onPopRoute ?? exitCoordinator.handleRootPop;
     final routingConfig = ValueNotifier(_config(includeLab: includeLab));
     _activeRoutingConfig = routingConfig;
     return OrbitalRouter.routingConfig(
@@ -119,6 +119,10 @@ final class AppRouter {
       devtoolsAppId: devtoolsAppId,
       backButtonDispatcher: uiBlockerBackButtonDispatcher,
       onPopRoute: rootPopHandler,
+      // P-4: back at initialUri is claimed only while the exit dialog would
+      // show (AppExitCoordinator.canHandleRootPop, `true` by default);
+      // otherwise Android shows the predictive back-to-home preview.
+      canHandlePopRoute: canHandlePopRoute ?? exitCoordinator.canHandleRootPop,
       onNavigationError: _showNavigationError,
     );
   }

@@ -1,5 +1,7 @@
 # Orbital Trips — revised manual script (standalone draft)
 
+**Manual DevTools lanes (Leonardo):** **D02–D08** are the steps that require real Orbital DevTools UI on device/simulator (not snapshots alone). See step headings **2** (D02), **3–8** (D03–D08) under *21 revised steps* below for the full actions.
+
 ## Provenance and execution rules
 Documentary revision only; **NOT EXECUTED**, applied to the repository in ORB-22 (results still NOT RUN). Baseline ref: `c35ce83d3166a32d653e910e95536d24c2441f4f`.
 Sources: original proposal excerpts `/workspace/handoff/orbital-trips-original-criteria.md`, review `/workspace/handoff/orb22-document-check.md`, and `https://github.com/lleoserrano/orbital_trips_example/blob/c35ce83d3166a32d653e910e95536d24c2441f4f/manual-script.md` plus `https://github.com/lleoserrano/orbital_trips_example/blob/c35ce83d3166a32d653e910e95536d24c2441f4f/docs/coverage-matrix.md`.
@@ -178,6 +180,7 @@ Debug and release are separate evidence lanes. Lab and attached DevTools checks 
 - Action: Android: at Trips root, physical/system back. Cancel exit and repeat accepting if safe. iOS: observe only applicable navigation, do not claim Android back test.
 - Screen/observable state expected: Exit Orbital Trips? dialog; cancel keeps app functional; accept closes app per contract to confirm. Stop automation/taps immediately on exit.
 - Panel/evidence: Android recording and Router. iOS: NOT RUN initially; mark N/A only Android physical back subcase, with reason. Check Health after the flow.
+- P-4 note (Luci/Leonardo, Android predictive back; added for Orbital 0.6.0, X01): the router passes `canHandlePopRoute` = `AppExitCoordinator.canHandleRootPop` (exit confirmation on by default), so at Trips root the app claims back and the system must show the Exit Orbital Trips? dialog, **not** the back-to-home preview. Predictive back previews only render when `android:enableOnBackInvokedCallback="true"` (the manifest currently sets `false`) on Android 14+ with the system setting on; record the flag value per run. Subcase "exit confirmation off" (a debug build with `buildTripsRouter(canHandlePopRoute: () => false)`): a back swipe at root shows the back-to-home preview and no dialog. Deep links first climb routed ancestors (e.g. `/lab/router-state` → `/lab` → `/trips`) with no dialog (BUG-2, X02). Result: **NOT RUN**.
 - iOS: **NOT RUN**; Android: **NOT RUN**. Separate debug/release subcases and entrypoints: **NOT RUN** where applicable.
 - Planned ref: `c35ce83d3166a32d653e910e95536d24c2441f4f`; actual ref/build/entrypoint: **to be filled in**.
 - Artifact: **none**; recording/capture/sanitized log and result per subcase: **to be filled in**.

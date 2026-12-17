@@ -27,6 +27,15 @@ final labModule = OrbitalModule(
     OrbitalPageRoute(path: '/', builder: labBuild),
     OrbitalPageRoute(path: '/di-errors', builder: labDiErrorsBuild),
     OrbitalPageRoute(path: '/router-state', builder: labRouterStateBuild),
+    OrbitalPageRoute(
+      path: '/router-state/probe',
+      bindings: [
+        OrbitalBinding.singleton<RouterStateProbeDep>(
+          (_) => RouterStateProbeDep(),
+        ),
+      ],
+      builder: labRouterStateProbeBuild,
+    ),
     OrbitalPageRoute(path: '/redirect-loop', builder: labRedirectLoopBuild),
     OrbitalPageRoute(
       path: '/redirect-loop/a',

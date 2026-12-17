@@ -56,6 +56,13 @@ class BookingReviewPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               OutlinedButton(
+                onPressed: () => context.orbitalRouterDelegate.popUntil(
+                  (uri) => uri.path == '/booking/flight',
+                ),
+                child: const Text('Back to flight step'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
                 onPressed: () => cancelBookingWizard(context),
                 child: const Text('Cancel'),
               ),

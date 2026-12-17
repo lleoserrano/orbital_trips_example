@@ -82,6 +82,7 @@ Widget testApp({
   MembershipController? membership,
   SplashStartupOptions? startupOptions,
   Future<bool> Function()? onPopRoute,
+  bool Function()? canHandlePopRoute,
   AppExitCallback? onExit,
   RootNavigator? rootNavigator,
 }) {
@@ -91,6 +92,10 @@ Widget testApp({
   // Fresh key per harness so tests do not share [AppRouter.navigatorKey] with
   // `app.main()` or each other, while still giving middleware a UI context.
   final testNavigatorKey = GlobalKey<NavigatorState>();
+  final exitCoordinator = AppExitCoordinator(
+    navigatorKey: testNavigatorKey,
+    onExit: onExit,
+  );
   late final OrbitalRouter testRouter;
   testRouter = OrbitalRouter(
     pageFactory: tripsPageFactory,
@@ -137,12 +142,8 @@ Widget testApp({
         OrbitalLogger(config: const OrbitalLoggerConfig(enabled: false)),
     enableDevtoolsBridge: false,
     backButtonDispatcher: uiBlockerBackButtonDispatcher,
-    onPopRoute:
-        onPopRoute ??
-        () => AppExitCoordinator(
-          navigatorKey: testNavigatorKey,
-          onExit: onExit,
-        ).handleRootPop(),
+    onPopRoute: onPopRoute ?? exitCoordinator.handleRootPop,
+    canHandlePopRoute: canHandlePopRoute ?? exitCoordinator.canHandleRootPop,
   );
   final app = MaterialApp.router(
     scaffoldMessengerKey: _testScaffoldMessengerKey,

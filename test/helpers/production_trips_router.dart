@@ -15,6 +15,7 @@ Future<OrbitalRouter> pumpProductionTripsRouter(
   bool includeLab = false,
   AppExitCallback? onAppExit,
   Future<bool> Function()? onPopRoute,
+  bool Function()? canHandlePopRoute,
 }) async {
   authSessionController.login();
   addTearDown(authSessionController.logout);
@@ -24,6 +25,7 @@ Future<OrbitalRouter> pumpProductionTripsRouter(
     enableDevtoolsBridge: false,
     initialUri: initialUri,
     onPopRoute: onPopRoute,
+    canHandlePopRoute: canHandlePopRoute,
     onAppExit: onAppExit,
   );
   addTearDown(router.dispose);

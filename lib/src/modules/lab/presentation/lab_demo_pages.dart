@@ -1,10 +1,22 @@
+// ignore_for_file: experimental_member_use
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:orbital/orbital.dart';
 
 import '../../../application/logging/app_logging.dart';
 import '../../../application/router/app_router.dart';
 import '../../../application/theme/app_spacing.dart';
+import '../../trips/presentation/trips_shell_page.dart';
 import '../domain/lab_demos.dart';
+import 'lab_mini_router_page.dart';
+import 'lab_page.dart';
+
+/// Binding of the router-state probe route, so the probe owns a page scope
+/// whose name path shows up on its exiting entry.
+final class RouterStateProbeDep {}
 
 Widget labDiErrorsBuild(BuildContext context, OrbitalRouteContext route) =>
     const LabDiErrorsPage();
@@ -72,6 +84,7 @@ class _LabDiErrorsPageState extends State<LabDiErrorsPage> {
               ('Slow dispose', slowDispose),
               ('Invalid routes', invalidRoutes),
               ('Module id collision', moduleIdCollision),
+              ('Factory with lifecycle', factoryWithLifecycle),
             ])
           OutlinedButton(onPressed: () => _run(demo), child: Text(label)),
       ],
@@ -79,28 +92,152 @@ class _LabDiErrorsPageState extends State<LabDiErrorsPage> {
   }
 }
 
+/// A blocked ticket link carries its token: show the exception's
+/// [OrbitalNavigationBlockedException.redactedUri] (P-5), never `uri`.
+String _blockedLabel(Object? blocked) => switch (blocked) {
+  OrbitalNavigationBlockedException(:final redactedUri) => redactedUri,
+  _ => 'none',
+};
+
 /// Route state can carry ticket tokens: never show a query on screen.
+/// Stack and exiting entries are plain URI strings, so they still need this.
 String _redacted(String uri) {
   final query = uri.indexOf('?');
   return query < 0 ? uri : '${uri.substring(0, query)}?<redacted>';
 }
 
-class LabRouterStatePage extends StatelessWidget {
+Widget labRouterStateProbeBuild(
+  BuildContext context,
+  OrbitalRouteContext route,
+) {
+  return Scaffold(
+    appBar: AppBar(title: const Text('Router probe')),
+    body: const Center(child: Text('Exit probe')),
+  );
+}
+
+class LabRouterStatePage extends StatefulWidget {
   const LabRouterStatePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  State<LabRouterStatePage> createState() => _LabRouterStatePageState();
+}
+
+class _LabRouterStatePageState extends State<LabRouterStatePage> {
+  static const _probeUri = '/lab/router-state/probe';
+
+  OrbitalRouterDelegate? _delegate;
+  Animation<double>? _coveredBy;
+  late OrbitalRouterDebugSnapshot _snapshot;
+
+  /// Every exiting entry seen so far, keyed by URI and page scope id: an exit
+  /// lasts one transition, so the page keeps it after the entry is released.
+  final _observedExiting = <String, OrbitalRouterHistoryEntryDebugSnapshot>{};
+  bool _popProbeWhenShown = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final coveredBy = ModalRoute.of(context)?.secondaryAnimation;
+    if (!identical(coveredBy, _coveredBy)) {
+      _coveredBy?.removeStatusListener(_onCoveredStatus);
+      _coveredBy = coveredBy?..addStatusListener(_onCoveredStatus);
+    }
     final delegate = context.orbitalRouterDelegate;
-    final snapshot = delegate.debugSnapshot();
+    if (identical(delegate, _delegate)) {
+      return;
+    }
+    _delegate?.debugSnapshotListenable.removeListener(_onSnapshotChanged);
+    _delegate = delegate;
+    // P-6: the router notifies whenever debugSnapshot() may have changed,
+    // including when an entry begins and finishes exiting.
+    delegate.debugSnapshotListenable.addListener(_onSnapshotChanged);
+    _readSnapshot();
+  }
+
+  void _readSnapshot() {
+    _snapshot = _delegate!.debugSnapshot();
+    for (final entry in _snapshot.exitingEntries) {
+      _observedExiting['${entry.uri}|${entry.pageScopeId}'] = entry;
+    }
+  }
+
+  void _onSnapshotChanged() {
+    setState(_readSnapshot);
+    _popProbeIfShown();
+  }
+
+  void _onCoveredStatus(AnimationStatus status) => _popProbeIfShown();
+
+  /// Pops the probe once its push has committed and its transition fully
+  /// covers this page. Popping a page mid-push trips a Navigator assertion
+  /// (page-based route still pushing).
+  void _popProbeIfShown() {
+    final probeIsCurrent = _snapshot.stackEntries.any(
+      (entry) => entry.isCurrent && entry.uri == _probeUri,
+    );
+    if (_popProbeWhenShown &&
+        probeIsCurrent &&
+        !_delegate!.isNavigating &&
+        (_coveredBy?.isCompleted ?? true)) {
+      _popProbeWhenShown = false;
+      unawaited(_delegate!.pop());
+    }
+  }
+
+  /// Pushes the probe route and pops it once shown; the probe's exit is
+  /// captured from the snapshot notifications.
+  void _pushAndPopProbe() {
+    _popProbeWhenShown = true;
+    unawaited(_delegate!.pushNamed(_probeUri));
+  }
+
+  @override
+  void dispose() {
+    _coveredBy?.removeStatusListener(_onCoveredStatus);
+    _delegate?.debugSnapshotListenable.removeListener(_onSnapshotChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final delegate = _delegate!;
+    final snapshot = _snapshot;
     return _LabScaffold(
       title: 'Router state',
       children: [
         Text('Current: ${_redacted('${delegate.currentUri}')}'),
         Text('Navigating: ${delegate.isNavigating}'),
         Text('Last error: ${delegate.lastError ?? 'none'}'),
+        Text('Last blocked: ${_blockedLabel(delegate.engine.lastBlocked)}'),
         Text('Stack: ${snapshot.stackEntries.length}'),
         for (final entry in snapshot.stackEntries)
           Text('• ${_redacted(entry.uri)}'),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          'Branch engines (ORB-27): count=${snapshot.shellBranchCount} '
+          'active=${snapshot.activeBranchIndex}',
+          key: const Key('lab_branch_engines'),
+        ),
+        const Text('Retained page scopes:'),
+        for (final scope in snapshot.retainedPageScopes)
+          Text('• ${scope.scopeName} (${scope.scopeKind})'),
+        Text('Exiting now: ${snapshot.exitingEntries.length}'),
+        const Text('Exiting entries observed:'),
+        if (_observedExiting.isEmpty)
+          const Text('• (none)')
+        else
+          for (final entry in _observedExiting.values)
+            Text(
+              '• ${_redacted(entry.uri)}'
+              ' scope=${entry.pageScopeId ?? 'n/a'}'
+              ' path=${entry.pageScopeNamePath?.join(' → ') ?? 'n/a'}',
+            ),
+        const SizedBox(height: AppSpacing.md),
+        FilledButton(
+          onPressed: _pushAndPopProbe,
+          child: const Text('Push and pop probe'),
+        ),
       ],
     );
   }
@@ -200,7 +337,7 @@ class LabLogConsolePage extends StatefulWidget {
 
 class _LabLogConsolePageState extends State<LabLogConsolePage> {
   final _lines = <String>[];
-  late final _adapter = _CapturingAdapter(_add);
+  late final _adapter = _CapturingAdapter((_) {});
   OrbitalLoggerConfig? _configBeforeWriter;
 
   bool get _attached => tripsLogger.adapters.contains(_adapter);
@@ -209,6 +346,12 @@ class _LabLogConsolePageState extends State<LabLogConsolePage> {
     if (mounted) {
       setState(() => _lines.insert(0, '${event.name}: ${event.message}'));
     }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    tripsLogger.addEventListener(_add);
   }
 
   void _toggleAdapter() {
@@ -223,6 +366,7 @@ class _LabLogConsolePageState extends State<LabLogConsolePage> {
 
   void _useLegacyWriter() {
     _configBeforeWriter ??= tripsLogger.config;
+    tripsLogger.removeEventListener(_add);
     tripsLogger.reconfigure(
       config: tripsLogger.config.copyWith(colored: false),
       writer: (event, formatted) => _add(event),
@@ -231,6 +375,7 @@ class _LabLogConsolePageState extends State<LabLogConsolePage> {
 
   @override
   void dispose() {
+    tripsLogger.removeEventListener(_add);
     tripsLogger.removeAdapter(_adapter);
     if (_configBeforeWriter case final config?) {
       tripsLogger.reconfigure(config: config, writer: (event, formatted) {});
@@ -319,20 +464,131 @@ class _LabSnapshotPageState extends State<LabSnapshotPage> {
   }
 }
 
+/// A shell whose branch holds another shell. The outer shell controller
+/// rejects it while it is constructed, so neither builder below ever runs:
+/// they reuse the Trips shell and Lab index builders.
+OrbitalRouter buildLabNestedInvalidRouter() {
+  OrbitalShellRoute shell(String path, List<OrbitalModule> branches) =>
+      OrbitalShellRoute(
+        path: path,
+        shellBuilder: tripsShellBuild,
+        branches: branches,
+      );
+  return OrbitalRouter(
+    pageFactory: labMiniPage,
+    enableDevtoolsBridge: false,
+    initialUri: Uri.parse('/outer'),
+    modules: [
+      OrbitalModule(
+        path: '/',
+        routes: [
+          shell('/outer', [
+            OrbitalModule(
+              path: '/a',
+              routes: [
+                shell('/', [
+                  OrbitalModule(
+                    path: '/b',
+                    routes: [OrbitalPageRoute(path: '/', builder: labBuild)],
+                  ),
+                ]),
+              ],
+            ),
+          ]),
+        ],
+      ),
+    ],
+  );
+}
+
 class LabNestedShellPage extends StatelessWidget {
   const LabNestedShellPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const _LabScaffold(
+    return _LabScaffold(
       title: 'Nested shell',
       children: [
-        Text(
+        const Text(
           'An OrbitalShellRoute cannot sit inside another shell branch. Each '
           'branch owns one navigation stack, so mounting a nested shell throws '
           'a FlutterError: "Nested OrbitalShellRoute is not supported."',
         ),
+        const SizedBox(height: AppSpacing.md),
+        FilledButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const _NestedShellMountProbe(),
+            ),
+          ),
+          child: const Text('Mount nested shell'),
+        ),
       ],
+    );
+  }
+}
+
+class _NestedShellMountProbe extends StatefulWidget {
+  const _NestedShellMountProbe();
+
+  @override
+  State<_NestedShellMountProbe> createState() => _NestedShellMountProbeState();
+}
+
+class _NestedShellMountProbeState extends State<_NestedShellMountProbe> {
+  late final OrbitalRouter _router = buildLabNestedInvalidRouter();
+  FlutterExceptionHandler? _previousOnError;
+  ErrorWidgetBuilder? _previousErrorBuilder;
+  String? _error;
+
+  void _recordError(String message) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _error = message);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _previousOnError = FlutterError.onError;
+    _previousErrorBuilder = ErrorWidget.builder;
+    FlutterError.onError = (details) {
+      _recordError(details.exceptionAsString());
+      _previousOnError?.call(details);
+    };
+    ErrorWidget.builder = (details) {
+      _recordError(details.exceptionAsString());
+      return ErrorWidget(details.exception);
+    };
+  }
+
+  @override
+  void dispose() {
+    FlutterError.onError = _previousOnError;
+    if (_previousErrorBuilder != null) {
+      ErrorWidget.builder = _previousErrorBuilder!;
+    }
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_error != null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Nested shell')),
+        body: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Text(_error!, key: const Key('lab_nested_shell_error')),
+        ),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(title: const Text('Nested shell')),
+      body: Router.withConfig(config: _router),
     );
   }
 }

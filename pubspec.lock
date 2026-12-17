@@ -291,8 +291,8 @@ packages:
     dependency: "direct main"
     description:
       path: orbital
-      ref: cf6adc12ee119519587d3611e08d84019081ce27
-      resolved-ref: cf6adc12ee119519587d3611e08d84019081ce27
+      ref: "08d0c34df4dd8a017ee09ce5576532157f8eafd3"
+      resolved-ref: "08d0c34df4dd8a017ee09ce5576532157f8eafd3"
       url: "https://github.com/academiadoflutter/flutter_getit.git"
     source: git
     version: "0.6.0"
@@ -300,8 +300,8 @@ packages:
     dependency: "direct main"
     description:
       path: orbital_core
-      ref: cf6adc12ee119519587d3611e08d84019081ce27
-      resolved-ref: cf6adc12ee119519587d3611e08d84019081ce27
+      ref: "08d0c34df4dd8a017ee09ce5576532157f8eafd3"
+      resolved-ref: "08d0c34df4dd8a017ee09ce5576532157f8eafd3"
       url: "https://github.com/academiadoflutter/flutter_getit.git"
     source: git
     version: "0.6.0"
@@ -309,8 +309,8 @@ packages:
     dependency: "direct dev"
     description:
       path: orbital_devtools
-      ref: cf6adc12ee119519587d3611e08d84019081ce27
-      resolved-ref: cf6adc12ee119519587d3611e08d84019081ce27
+      ref: "08d0c34df4dd8a017ee09ce5576532157f8eafd3"
+      resolved-ref: "08d0c34df4dd8a017ee09ce5576532157f8eafd3"
       url: "https://github.com/academiadoflutter/flutter_getit.git"
     source: git
     version: "0.6.0"
@@ -318,8 +318,8 @@ packages:
     dependency: "direct main"
     description:
       path: orbital_injector
-      ref: cf6adc12ee119519587d3611e08d84019081ce27
-      resolved-ref: cf6adc12ee119519587d3611e08d84019081ce27
+      ref: "08d0c34df4dd8a017ee09ce5576532157f8eafd3"
+      resolved-ref: "08d0c34df4dd8a017ee09ce5576532157f8eafd3"
       url: "https://github.com/academiadoflutter/flutter_getit.git"
     source: git
     version: "0.6.0"
@@ -327,8 +327,8 @@ packages:
     dependency: "direct main"
     description:
       path: orbital_router
-      ref: cf6adc12ee119519587d3611e08d84019081ce27
-      resolved-ref: cf6adc12ee119519587d3611e08d84019081ce27
+      ref: "08d0c34df4dd8a017ee09ce5576532157f8eafd3"
+      resolved-ref: "08d0c34df4dd8a017ee09ce5576532157f8eafd3"
       url: "https://github.com/academiadoflutter/flutter_getit.git"
     source: git
     version: "0.6.0"
@@ -336,8 +336,8 @@ packages:
     dependency: "direct main"
     description:
       path: orbital_state
-      ref: cf6adc12ee119519587d3611e08d84019081ce27
-      resolved-ref: cf6adc12ee119519587d3611e08d84019081ce27
+      ref: "08d0c34df4dd8a017ee09ce5576532157f8eafd3"
+      resolved-ref: "08d0c34df4dd8a017ee09ce5576532157f8eafd3"
       url: "https://github.com/academiadoflutter/flutter_getit.git"
     source: git
     version: "0.6.0"

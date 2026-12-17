@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Maps each of the 99 inventory ids to the tests that name it.
+"""Maps each of the 109 inventory ids to the tests that name it.
 
 Writes docs/coverage-matrix.md and exits 1 when an id has no automated test
 and no line in manual-script.md. The ids come from the "Orbital features
-covered" lists of ORB-15 to ORB-22.
+covered" lists of ORB-15 to ORB-22 plus Orbital 0.6.0 behaviors (X01–X10).
 """
 import pathlib
 import re
@@ -19,6 +19,7 @@ PHASES = {
     'F5': 'C19 C20 C24 R04 R27 R28 R29 R30 R31 R32',
     'F6': 'B01 C16 C17 C21 C22 C25 C27 R05 R10 R13 R21 R25 R40 R42 R51',
     'F7': 'C28 I05 D01 D02 D03 D04 D05 D06 D07 D08',
+    'F8': 'X01 X02 X03 X04 X05 X06 X07 X08 X09 X10',
 }
 # Ids whose tests predate the naming convention, from ORB-15/16 acceptance
 # criteria and QA comments. Ids missing here and in the tests stay unmapped:

@@ -148,6 +148,20 @@ Future<LabDemoResult> invalidRoutes() => _caught(
   ),
 );
 
+final class _FactoryLifecycleDemo extends OrbitalLifecycle {}
+
+/// A factory binding whose instance implements [OrbitalLifecycle] (C03).
+Future<LabDemoResult> factoryWithLifecycle() async {
+  final container = OrbitalContainer.createRoot()
+    ..register(OrbitalBinding.factory<Object>((_) => _FactoryLifecycleDemo()));
+  final result = await _caught(
+    'Factory with lifecycle',
+    () => container.get<Object>(),
+  );
+  await container.dispose();
+  return result;
+}
+
 /// One module id cannot name two points of the tree.
 Future<LabDemoResult> moduleIdCollision() {
   OrbitalModule shared(String path) => OrbitalModule(

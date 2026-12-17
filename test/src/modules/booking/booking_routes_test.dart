@@ -81,7 +81,35 @@ void main() {
     expect(find.textContaining('Orbitair 1234'), findsOneWidget);
   });
 
-  testWidgets('R12 Cancel uses delegate URI navigation to /app', (
+  testWidgets('R12 popUntil Back to flight step from review', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        modules: [authModule, tripsShellModule, bookingModule],
+        initialUri: '/trips/qxx-qxm-2027',
+        session: AuthSessionController()..login(),
+        restClient: FlakyRestClient(),
+      ),
+    );
+    await pumpRouteSettled(tester);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    await startBookingWizard(tester);
+    await fillBookingFlightStep(tester);
+    expect(find.text('Review booking'), findsOneWidget);
+
+    await tester.tap(find.text('Back to flight step'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Book flight'), findsOneWidget);
+    expect(find.text('Review booking'), findsNothing);
+    expect(find.byKey(const Key('booking_traveler_name')), findsOneWidget);
+    expect(
+      testDelegate(tester).currentConfiguration,
+      Uri.parse('/booking/flight'),
+    );
+  });
+
+  testWidgets('X10 R12 Cancel uses delegate URI navigation to /app', (
     tester,
   ) async {
     await tester.pumpWidget(

@@ -55,26 +55,6 @@ final class TicketTokenMiddleware extends OrbitalMiddleware
         ..clearSnackBars()
         ..removeCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(result.message!)));
-      _redactBlockedUri(context.orbitalRouterDelegate);
     }
-  }
-
-  /// The engine records the raw URI in `lastBlocked` after this middleware
-  /// returns, so swap it for a tokenless one when that navigation ends.
-  void _redactBlockedUri(OrbitalRouterDelegate delegate) {
-    final engine = delegate.engine;
-    void redact() {
-      if (engine.isNavigating) return;
-      engine.removeListener(redact);
-      if (engine.lastBlocked case OrbitalNavigationBlockedException(
-        :final uri,
-      )) {
-        engine.lastBlocked = OrbitalNavigationBlockedException(
-          uri: Uri(path: uri.path),
-        );
-      }
-    }
-
-    engine.addListener(redact);
   }
 }

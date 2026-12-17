@@ -7,7 +7,7 @@ import 'package:orbital_trips_example/src/modules/trips/presentation/widgets/tri
 import 'helpers/log_in.dart';
 
 void main() {
-  testWidgets('a cold-start deep link into a tab while signed out goes '
+  testWidgets('X03 ORB-6 F3 cold-start deep link while signed out goes '
       'through /auth and lands back on that tab', (tester) async {
     // Must be set before AppRouter.router is first read: its initialUri
     // comes from the platform's default route.

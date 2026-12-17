@@ -43,13 +43,21 @@ void main() {
 
     expect(find.text('Your trips'), findsOneWidget);
     expect(find.text('Boarding $_sampleTicketId'), findsNothing);
+    // P-5: `uri` stays raw for programmatic use; `redactedUri` is the form
+    // the app shows and logs (no app-side rewrite of lastBlocked).
     expect(
       delegate.engine.lastBlocked,
-      isA<OrbitalNavigationBlockedException>().having(
-        (blocked) => blocked.uri.toString(),
-        'uri',
-        '/tickets/$_sampleTicketId',
-      ),
+      isA<OrbitalNavigationBlockedException>()
+          .having(
+            (blocked) => blocked.redactedUri,
+            'redactedUri',
+            '/tickets/$_sampleTicketId?<redacted>',
+          )
+          .having(
+            (blocked) => blocked.uri.path,
+            'uri.path',
+            '/tickets/$_sampleTicketId',
+          ),
     );
     expect(delegate.debugSnapshot().currentUri, before);
   });
