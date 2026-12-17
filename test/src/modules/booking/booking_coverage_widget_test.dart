@@ -147,7 +147,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(testDelegate(tester).currentConfiguration, Uri.parse('/app'));
+    // Orbital 0.6.0 (X10): the /app shell syncs the host URI to its active
+    // branch, so Cancel → /app reports the initial branch /trips.
+    expect(testDelegate(tester).currentConfiguration, Uri.parse('/trips'));
   });
 
   testWidgets('R12 Share on issued booking uses ShareDraft factory', (

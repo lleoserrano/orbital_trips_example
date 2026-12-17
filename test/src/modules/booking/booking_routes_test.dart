@@ -102,7 +102,9 @@ void main() {
     expect(find.text('Lost in transit'), findsNothing);
     expect(find.text('Your trips'), findsOneWidget);
     expect(find.text('Book flight'), findsNothing);
-    expect(testDelegate(tester).currentConfiguration, Uri.parse('/app'));
+    // Orbital 0.6.0 (X10): the /app shell syncs the host URI to its active
+    // branch, so Cancel → /app reports the initial branch /trips.
+    expect(testDelegate(tester).currentConfiguration, Uri.parse('/trips'));
   });
 
   testWidgets('Q01 Cancel closes OfflineQuoteCache before navigating to /app', (
@@ -134,7 +136,9 @@ void main() {
 
     expect(spy!.topRouteWhenCloseStarted, startsWith('/booking'));
     expect(find.text('Your trips'), findsOneWidget);
-    expect(testDelegate(tester).currentConfiguration, Uri.parse('/app'));
+    // Orbital 0.6.0 (X10): the /app shell syncs the host URI to its active
+    // branch, so Cancel → /app reports the initial branch /trips.
+    expect(testDelegate(tester).currentConfiguration, Uri.parse('/trips'));
     expect(spy!.closed, isTrue);
   });
 
