@@ -56,7 +56,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 # TODO(ORB-9): remove after Orbital 0.6.0 pub.dev release.
-# Pinned to flutter_getit commit 08d0c34 (branch lleoserrano/orb-060-fixes)
+# Pinned to flutter_getit commit 9fc7b61 (branch lleoserrano/orb-060-fixes)
 # until Orbital 0.6.0 is published on pub.dev. The repo is private, so
 # resolving these requires GitHub access to academiadoflutter/flutter_getit.
 dependency_overrides:
@@ -64,32 +64,32 @@ dependency_overrides:
     git:
       url: https://github.com/academiadoflutter/flutter_getit.git
       path: orbital
-      ref: 08d0c34df4dd8a017ee09ce5576532157f8eafd3
+      ref: 9fc7b616742b70bac30d7c0576f7dc13fcfa215a
   orbital_core:
     git:
       url: https://github.com/academiadoflutter/flutter_getit.git
       path: orbital_core
-      ref: 08d0c34df4dd8a017ee09ce5576532157f8eafd3
+      ref: 9fc7b616742b70bac30d7c0576f7dc13fcfa215a
   orbital_injector:
     git:
       url: https://github.com/academiadoflutter/flutter_getit.git
       path: orbital_injector
-      ref: 08d0c34df4dd8a017ee09ce5576532157f8eafd3
+      ref: 9fc7b616742b70bac30d7c0576f7dc13fcfa215a
   orbital_router:
     git:
       url: https://github.com/academiadoflutter/flutter_getit.git
       path: orbital_router
-      ref: 08d0c34df4dd8a017ee09ce5576532157f8eafd3
+      ref: 9fc7b616742b70bac30d7c0576f7dc13fcfa215a
   orbital_state:
     git:
       url: https://github.com/academiadoflutter/flutter_getit.git
       path: orbital_state
-      ref: 08d0c34df4dd8a017ee09ce5576532157f8eafd3
+      ref: 9fc7b616742b70bac30d7c0576f7dc13fcfa215a
   orbital_devtools:
     git:
       url: https://github.com/academiadoflutter/flutter_getit.git
       path: orbital_devtools
-      ref: 08d0c34df4dd8a017ee09ce5576532157f8eafd3
+      ref: 9fc7b616742b70bac30d7c0576f7dc13fcfa215a
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
