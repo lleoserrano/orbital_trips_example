@@ -64,32 +64,32 @@ dependency_overrides:
     git:
       url: https://github.com/academiadoflutter/flutter_getit.git
       path: orbital
-      ref: 9fc7b616742b70bac30d7c0576f7dc13fcfa215a
+      ref: 454fca7685e900dcf356f24b9ea99a97adf56048
   orbital_core:
     git:
       url: https://github.com/academiadoflutter/flutter_getit.git
       path: orbital_core
-      ref: 9fc7b616742b70bac30d7c0576f7dc13fcfa215a
+      ref: 454fca7685e900dcf356f24b9ea99a97adf56048
   orbital_injector:
     git:
       url: https://github.com/academiadoflutter/flutter_getit.git
       path: orbital_injector
-      ref: 9fc7b616742b70bac30d7c0576f7dc13fcfa215a
+      ref: 454fca7685e900dcf356f24b9ea99a97adf56048
   orbital_router:
     git:
       url: https://github.com/academiadoflutter/flutter_getit.git
       path: orbital_router
-      ref: 9fc7b616742b70bac30d7c0576f7dc13fcfa215a
+      ref: 454fca7685e900dcf356f24b9ea99a97adf56048
   orbital_state:
     git:
       url: https://github.com/academiadoflutter/flutter_getit.git
       path: orbital_state
-      ref: 9fc7b616742b70bac30d7c0576f7dc13fcfa215a
+      ref: 454fca7685e900dcf356f24b9ea99a97adf56048
   orbital_devtools:
     git:
       url: https://github.com/academiadoflutter/flutter_getit.git
       path: orbital_devtools
-      ref: 9fc7b616742b70bac30d7c0576f7dc13fcfa215a
+      ref: 454fca7685e900dcf356f24b9ea99a97adf56048
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
