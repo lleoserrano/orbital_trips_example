@@ -69,10 +69,18 @@ packages:
     dependency: "direct main"
     description:
       name: cupertino_icons
-      sha256: "41e005c33bd814be4d3096aff55b1908d419fde52ca656c8c47719ec745873cd"
+      sha256: b7cc2390aac296c083bea762859413eb1cf5b630c70e0c7e4d831018f762a8b2
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.9"
+    version: "2.0.0"
+  cupertino_ui:
+    dependency: transitive
+    description:
+      name: cupertino_ui
+      sha256: "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.8"
   dap:
     dependency: transitive
     description:
@@ -101,26 +109,26 @@ packages:
     dependency: transitive
     description:
       name: devtools_app_shared
-      sha256: dbfd6f497368d9d187f7f334870d559cfa9a78c10c74f786e42b38cf62398a88
+      sha256: ac5013d4811896fe63ce5362f69ba66254323bb98a8539378c4ae8537af179a5
       url: "https://pub.dev"
     source: hosted
-    version: "0.5.1"
+    version: "0.6.0"
   devtools_extensions:
     dependency: transitive
     description:
       name: devtools_extensions
-      sha256: "01b979a7e72dc02402b08b7d75d24d6b0cb07416b61ef434f43042bec7a5f8fd"
+      sha256: "68bd098bedec418a75a7d98ce2c3d6679610cc4a48c8ed06bc523590873e33dd"
       url: "https://pub.dev"
     source: hosted
-    version: "0.5.1"
+    version: "0.6.0"
   devtools_shared:
     dependency: transitive
     description:
       name: devtools_shared
-      sha256: "13df2c17d5f21dd7c92d08145386d45e1153364c04e531e994afb0ee7b67554b"
+      sha256: "9278d5fa946a0fb8fa5cbf938c71827d05fd8ef856db3c77fb06f689a7bf0369"
       url: "https://pub.dev"
     source: hosted
-    version: "13.1.0"
+    version: "15.0.0"
   dtd:
     dependency: transitive
     description:
@@ -171,6 +179,11 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.0.0"
+  flutter_localizations:
+    dependency: transitive
+    description: flutter
+    source: sdk
+    version: "0.0.0"
   flutter_test:
     dependency: "direct dev"
     description: flutter
@@ -207,6 +220,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  intl:
+    dependency: transitive
+    description:
+      name: intl
+      sha256: "1ca20c894b1717686a2319b8548763d812bc0aabdac580420a44c5178c57a867"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.20.3"
   io:
     dependency: transitive
     description:
@@ -255,6 +276,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.1.0"
+  listen:
+    dependency: transitive
+    description:
+      name: listen
+      sha256: "47501a08016a43fcad79252439d723f50f14f88fa7bfd8a177e0a417e5c9e1f2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.1"
   logging:
     dependency: transitive
     description:
@@ -279,6 +308,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.13.0"
+  material_ui:
+    dependency: transitive
+    description:
+      name: material_ui
+      sha256: "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.14.0"
   meta:
     dependency: transitive
     description:
@@ -291,56 +328,56 @@ packages:
     dependency: "direct main"
     description:
       path: orbital
-      ref: "454fca7685e900dcf356f24b9ea99a97adf56048"
-      resolved-ref: "454fca7685e900dcf356f24b9ea99a97adf56048"
+      ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
+      resolved-ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
       url: "https://github.com/academiadoflutter/flutter_getit.git"
     source: git
-    version: "0.6.0"
+    version: "0.6.2"
   orbital_core:
     dependency: "direct main"
     description:
       path: orbital_core
-      ref: "454fca7685e900dcf356f24b9ea99a97adf56048"
-      resolved-ref: "454fca7685e900dcf356f24b9ea99a97adf56048"
+      ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
+      resolved-ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
       url: "https://github.com/academiadoflutter/flutter_getit.git"
     source: git
-    version: "0.6.0"
+    version: "0.6.2"
   orbital_devtools:
     dependency: "direct dev"
     description:
       path: orbital_devtools
-      ref: "454fca7685e900dcf356f24b9ea99a97adf56048"
-      resolved-ref: "454fca7685e900dcf356f24b9ea99a97adf56048"
+      ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
+      resolved-ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
       url: "https://github.com/academiadoflutter/flutter_getit.git"
     source: git
-    version: "0.6.0"
+    version: "0.6.2"
   orbital_injector:
     dependency: "direct main"
     description:
       path: orbital_injector
-      ref: "454fca7685e900dcf356f24b9ea99a97adf56048"
-      resolved-ref: "454fca7685e900dcf356f24b9ea99a97adf56048"
+      ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
+      resolved-ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
       url: "https://github.com/academiadoflutter/flutter_getit.git"
     source: git
-    version: "0.6.0"
+    version: "0.6.2"
   orbital_router:
     dependency: "direct main"
     description:
       path: orbital_router
-      ref: "454fca7685e900dcf356f24b9ea99a97adf56048"
-      resolved-ref: "454fca7685e900dcf356f24b9ea99a97adf56048"
+      ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
+      resolved-ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
       url: "https://github.com/academiadoflutter/flutter_getit.git"
     source: git
-    version: "0.6.0"
+    version: "0.6.2"
   orbital_state:
     dependency: "direct main"
     description:
       path: orbital_state
-      ref: "454fca7685e900dcf356f24b9ea99a97adf56048"
-      resolved-ref: "454fca7685e900dcf356f24b9ea99a97adf56048"
+      ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
+      resolved-ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
       url: "https://github.com/academiadoflutter/flutter_getit.git"
     source: git
-    version: "0.6.0"
+    version: "0.6.2"
   path:
     dependency: transitive
     description:
@@ -486,10 +523,10 @@ packages:
     dependency: transitive
     description:
       name: test_api
-      sha256: "2a122cbe059f8b610d3a5415f42e255b6c17b1f21eee1d960f31080237fb4f11"
+      sha256: "0a10344e901e5b2e63819567951cb6a06673ed6b84f40462188ff5a0c41f371f"
       url: "https://pub.dev"
     source: hosted
-    version: "0.7.12"
+    version: "0.7.14"
   typed_data:
     dependency: transitive
     description:
@@ -502,10 +539,10 @@ packages:
     dependency: transitive
     description:
       name: unified_analytics
-      sha256: f4405e1c205ef4ec54e428cae6c32cf1f9dab67e13cf7b82560ab50ac6e04dbc
+      sha256: "4013958a461aafcd9b80baf96b85e1537ae10991a05e7b05f34e4bee6202dfb0"
       url: "https://pub.dev"
     source: hosted
-    version: "8.3.0"
+    version: "8.4.0"
   url_launcher:
     dependency: transitive
     description:
@@ -644,4 +681,4 @@ packages:
     version: "2.2.4"
 sdks:
   dart: ">=3.13.0 <4.0.0"
-  flutter: ">=3.44.0"
+  flutter: ">=3.47.0"
