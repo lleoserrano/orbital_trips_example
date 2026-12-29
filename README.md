@@ -25,12 +25,9 @@ All data is fictitious. There is no backend: every "request" is a two-second del
 
 ### Get the dependencies
 
-> **Read this first.** The committed `pubspec.yaml` has a `dependency_overrides` block that points the Orbital packages to a private Git repository. Without access to it, `flutter pub get` fails.
-
-The same packages are published on pub.dev, and the project resolves with them. In your local copy:
-
-1. Open `pubspec.yaml` and delete the whole `dependency_overrides:` block.
-2. Run `flutter pub get`. This also rewrites `pubspec.lock` to use the published packages.
+```sh
+flutter pub get
+```
 
 ### Start it
 
@@ -273,7 +270,7 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 - [`relogin_sign_out_linked_trip_test.dart`](test/relogin_sign_out_linked_trip_test.dart) and [`relogin_session_timeout_linked_trip_test.dart`](test/relogin_session_timeout_linked_trip_test.dart): the link between tabs still works after signing in again.
 - [`shell_peer_controllers_test.dart`](test/src/application/shell/shell_peer_controllers_test.dart): only the helper that resets that link.
 - [`trips_shell_features_test.dart`](test/src/modules/trips/trips_shell_features_test.dart): the blocked push to an unknown booking and its banner.
-- [`share_draft_c03_test.dart`](test/src/modules/bookings/share_draft_c03_test.dart): the share factory is registered and creates its text.
+- [`share_draft_c03_test.dart`](test/src/modules/bookings/share_draft_c03_test.dart): the share factory is registered on the module, and a draft built directly keeps its text. The test does not read the factory.
 - [`booking_coverage_widget_test.dart`](test/src/modules/booking/booking_coverage_widget_test.dart): Share, with its keyed read, and Back on the receipt.
 - [`booking_routes_test.dart`](test/src/modules/booking/booking_routes_test.dart): "Open ticket" on the receipt opens the boarding pass.
 - [`x01_x02_orbital_060_behaviors_test.dart`](test/src/application/router/x01_x02_orbital_060_behaviors_test.dart): system back from a deep-linked ticket.
@@ -414,7 +411,7 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 **Tests**
 
 - [`privacy_repository_c19_test.dart`](test/src/modules/settings/privacy/privacy_repository_c19_test.dart): saving reconfigures the logger.
-- [`privacy_page_c19_test.dart`](test/src/modules/settings/privacy/privacy_page_c19_test.dart) and [`privacy_log_settings_c20_test.dart`](test/src/modules/settings/privacy/privacy_log_settings_c20_test.dart): opening the page, tapping a preset, going back, and switching a category off in the logger config. They do not check that the preset becomes selected.
+- [`privacy_page_c19_test.dart`](test/src/modules/settings/privacy/privacy_page_c19_test.dart) and [`privacy_log_settings_c20_test.dart`](test/src/modules/settings/privacy/privacy_log_settings_c20_test.dart): opening the page, tapping a preset, going back, and switching a category off in the page's settings object. They do not check the logger, or that the preset becomes selected.
 - [`trip_sync_failure_c24_test.dart`](test/src/application/logging/trip_sync_failure_c24_test.dart): an event is logged or filtered by category.
 
 **Try it.** Open Profile > Settings > Privacy & logging, choose a preset and wait about two seconds. Then navigate and watch DevTools > Logging or your IDE's debug console. The terminal of `flutter run` does not show these events.
@@ -666,10 +663,6 @@ flutter test integration_test        # needs a device or simulator
 [`docs/coverage-matrix.md`](docs/coverage-matrix.md) and [`manual-script.md`](manual-script.md) are the maintainers' working notes. You do not need them to use this example.
 
 ## Known limitations
-
-**Setup**
-
-- The committed dependency overrides need access to a private repository. See [Get the dependencies](#get-the-dependencies).
 
 **Sample behaviour**
 
