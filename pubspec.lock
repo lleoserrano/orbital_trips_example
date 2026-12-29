@@ -327,56 +327,50 @@ packages:
   orbital:
     dependency: "direct main"
     description:
-      path: orbital
-      ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
-      resolved-ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
-      url: "https://github.com/academiadoflutter/flutter_getit.git"
-    source: git
+      name: orbital
+      sha256: "48d9c1c320e6657fa199dfbf15f76164eaf037f455694fc606248d6b8029522e"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.6.2"
   orbital_core:
     dependency: "direct main"
     description:
-      path: orbital_core
-      ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
-      resolved-ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
-      url: "https://github.com/academiadoflutter/flutter_getit.git"
-    source: git
+      name: orbital_core
+      sha256: "416103c165fb7b4d03aee4147166d63affd1f665199ddbdb30e8a5c5a981fb5d"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.6.2"
   orbital_devtools:
     dependency: "direct dev"
     description:
-      path: orbital_devtools
-      ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
-      resolved-ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
-      url: "https://github.com/academiadoflutter/flutter_getit.git"
-    source: git
+      name: orbital_devtools
+      sha256: e5c182b6306f82437d8059fbb8936502ae47172fb0ac3be9aad172adc86ea5f0
+      url: "https://pub.dev"
+    source: hosted
     version: "0.6.2"
   orbital_injector:
     dependency: "direct main"
     description:
-      path: orbital_injector
-      ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
-      resolved-ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
-      url: "https://github.com/academiadoflutter/flutter_getit.git"
-    source: git
+      name: orbital_injector
+      sha256: "657d0ec18241a2441c0b7a428eb0022078617289bc537c400f101227ccd9bfec"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.6.2"
   orbital_router:
     dependency: "direct main"
     description:
-      path: orbital_router
-      ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
-      resolved-ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
-      url: "https://github.com/academiadoflutter/flutter_getit.git"
-    source: git
+      name: orbital_router
+      sha256: "9f6e2838b668d100da89a883bf346cd614a9c09180d193bca5cfde443c9a2a44"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.6.2"
   orbital_state:
     dependency: "direct main"
     description:
-      path: orbital_state
-      ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
-      resolved-ref: "26aeccef958cab344c66a5da23eeaeba47962be0"
-      url: "https://github.com/academiadoflutter/flutter_getit.git"
-    source: git
+      name: orbital_state
+      sha256: "1b6da1d9139a048f9d1ef914b68461c5021f1209b710707ae6a8f7dc0723dd5f"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.6.2"
   path:
     dependency: transitive
