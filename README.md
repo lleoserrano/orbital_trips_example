@@ -36,7 +36,7 @@ The same packages are published on pub.dev, and the project resolves with them. 
 
 ```sh
 flutter run                              # Material app
-flutter run -t lib/main_cupertino.dart   # same routes, Cupertino app
+flutter run -t lib/main_cupertino.dart   # Cupertino host
 ```
 
 ### Sign in
@@ -55,7 +55,7 @@ adb shell "am start -a android.intent.action.VIEW -d 'orbitaltrips:///bookings'"
 xcrun simctl openurl booted "orbitaltrips:///bookings"
 ```
 
-If you are signed out, a link to a protected route opens sign-in first and then continues to its destination. The "Try it" steps below write links as `orbitaltrips:///...`; open them with one of these commands.
+If you are signed out, a link to a protected route opens sign-in first and then continues to its destination, if that page's other checks allow it. The "Try it" steps below write links as `orbitaltrips:///...`; open them with one of these commands.
 
 ## Find an Orbital API
 
@@ -65,12 +65,16 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 | Router | Swapping the routing config at runtime | [Lab: Routing config](#lab) |
 | Router | `OrbitalModule`, `OrbitalPageRoute` | Every feature |
 | Router | Nested `OrbitalModuleRoute` | [Settings](#settings) |
-| Router | `OrbitalShellRoute`, `OrbitalShellContext`, `switchBranch` | [Trips shell](#trips-shell) |
+| Router | `OrbitalShellRoute`, `OrbitalShellContext`, `switchBranch`, `eagerBranches`, `switchError` | [Trips shell](#trips-shell) |
+| Router | `pushNamed`, `pushReplacementNamed`, `pushNamedAndRemoveAll` | [Onboarding](#onboarding), [Splash](#splash), [Auth](#auth) |
+| Router | `pushUri`, `popUntil`, `pushUriAndRemoveAll` | [Bookings](#bookings), [Booking wizard](#booking-wizard) |
+| Router | `onPopRoute`, `backButtonDispatcher` | [App exit and system back](#app-exit-and-system-back), [UI blocker](#ui-blocker) |
 | Router | `OrbitalMiddleware` (redirect, block) | [Auth guard](#auth-guard), [Explore](#explore), [Bookings](#bookings) |
 | Router | `OrbitalAsyncMiddleware` | [Booking wizard](#booking-wizard), [Tickets](#tickets) |
 | Router | `appliesTo`, `OrbitalReactivationPolicy` | [Premium](#premium) |
 | Router | `pageFactory`, `asyncNavigationBuilder` | [Splash](#splash), [Booking wizard](#booking-wizard), [Tickets](#tickets) |
 | Router | Path, query, fragment and typed arguments | [Explore](#explore), [Trips](#trips), [Booking wizard](#booking-wizard) |
+| Router | `onNavigationError` | [Toasts](#toasts) |
 | Router | Redirect loop, not-found and startup errors | [Lab](#lab), [Not found](#not-found), [Splash](#splash) |
 | Injection | `singleton`, `lazySingleton`, `factory` | [Trips](#trips), [Bookings](#bookings) |
 | Injection | `singletonAsync`, `lazySingletonAsync`, `factoryAsync` | [Splash](#splash), [Explore](#explore), [Booking wizard](#booking-wizard) |
@@ -78,12 +82,15 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 | Injection | `dependsOn` with `OrbitalDependencyRef` | [Bookings](#bookings) |
 | Injection | `getOrNull` | [Profile](#profile) |
 | Injection | `persistentScope`, `OrbitalRetentionPolicy` | [Trips](#trips), [Explore](#explore) |
+| Injection | `createScope: false` | [Explore](#explore) |
+| Injection | `OrbitalScopeFactory`, `disposeTimeout` | [Logging and DevTools](#logging-and-devtools) |
 | Injection | Binding `dispose`, module `onInit` and `onExit` | [Booking wizard](#booking-wizard) |
 | Injection | Container exceptions | [Lab: DI errors](#lab) |
 | State | `StateMixin`, `emit`, `watch` | [Auth](#auth), [Trips](#trips) |
 | State | `listen` between controllers | [Bookings](#bookings) |
 | State | `onReady`, `addDisposer` | [Tickets](#tickets) |
 | Debugging | `OrbitalLogger`, `reconfigure` | [Privacy](#privacy), [Lab: Log console](#lab) |
+| Debugging | `enableOrbitalDevtools` | [Logging and DevTools](#logging-and-devtools) |
 | Debugging | `OrbitalDebugBridge`, `debugSnapshot` | [Logging and DevTools](#logging-and-devtools), [Lab](#lab) |
 
 ## Features
@@ -98,7 +105,7 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 | [Explore](#explore) | `/explore`, `/explore/about`, `/explore/offline-map`, `/explore/:destinationId` | URI data and a persistent module |
 | [Bookings](#bookings) | `/bookings`, `/bookings/:bookingId`, `/bookings/:bookingId/ticket` | Cross-tab state and link validation |
 | [Booking wizard](#booking-wizard) | `/booking/flight`, `/booking/review` | State shared by the steps of a flow |
-| [Tickets](#tickets) | `/tickets/:ticketId` | Async token check on a deep link |
+| [Tickets](#tickets) | `/tickets/:ticketId` | A check that waits for an async service |
 | [Premium](#premium) | `/premium/lounges`, `/premium/lounges/:loungeId`, `/premium/upsell` | A guard that runs again on return |
 | [Profile](#profile) | `/profile` | Optional dependency and sign-out |
 | [Settings](#settings) | `/profile/settings`, `/profile/settings/notification-preferences`, `/profile/settings/privacy` | Nested modules |
@@ -106,13 +113,13 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 
 ### Splash
 
-**What you see.** "Preparing your trips" while the app configuration loads, then a short branded screen, then onboarding. If the configuration fails, you get a startup error page with "Try again".
+**What you see.** The app name and a progress bar while the app configuration loads, then a short branded screen, then onboarding. A simulated startup failure shows an error page with "Try again".
 
 **Orbital APIs and what they prove**
 
 - `OrbitalBinding.singletonAsync<AppConfig>` on the route: the page is built only after the configuration is ready.
 - `asyncNavigationBuilder` on the route: a page can replace the app's default loading screen with its own.
-- `OrbitalMiddleware` redirect: `?failStartup=1` sends the user to `/splash/startup-error`. The flag belongs to one router instance, so a second router is not affected.
+- `OrbitalMiddleware` redirect: `?failStartup=1` simulates a failure and sends the user to `/splash/startup-error`. The flag belongs to one router instance, so a second router is not affected.
 - `pushReplacementNamed`: the splash leaves the stack when it finishes.
 
 **Code.** [`splash_module.dart`](lib/src/modules/splash/splash_module.dart), [`splash_fail_startup_middleware.dart`](lib/src/modules/splash/splash_fail_startup_middleware.dart), [`splash_page.dart`](lib/src/modules/splash/presentation/splash_page.dart), [`app_config_repository_impl.dart`](lib/src/application/config/app_config_repository_impl.dart)
@@ -120,10 +127,11 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 **Tests**
 
 - [`splash_page_test.dart`](test/src/modules/splash/splash_page_test.dart): loading state, splash, then onboarding; and the path with onboarding switched off, which goes to the shell.
+- [`widget_test.dart`](test/widget_test.dart): the splash inside the full app.
 - [`f5_routes_test.dart`](test/src/application/router/f5_routes_test.dart): startup failure, retry, and separate failure flags for two routers.
 - [`app_config_repository_impl_test.dart`](test/src/application/config/app_config_repository_impl_test.dart) and [`startup_error_view_test.dart`](test/src/application/widgets/startup_error_view_test.dart): the repository option and the retry button.
 
-**Try it.** Start the app to see the normal path. For the failure, open Profile > Open Lab > Fail startup, then tap "Try again".
+**Try it.** Start the app to see the normal path. For the failure, run a debug build, sign in, open Profile > Open Lab > Fail startup, then tap "Try again". The app starts again from the splash.
 
 ### Onboarding
 
@@ -142,49 +150,50 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 
 ### Auth
 
-**What you see.** An email and passcode form with field errors, a progress state and a wrong-passcode message. After sign-in you go to the page you first asked for, or to the Trips tab.
+**What you see.** An email and passcode form with field errors, a progress state and a wrong-passcode message. After sign-in you go to the page you first asked for, or to the Trips tab. Other guards still apply: a members-only page also checks membership.
 
 **Orbital APIs and what they prove**
 
 - Bindings declared on the page route: the controller, use case and repository belong to this page's scope.
 - `StateMixin<AuthState>` with `emit` and `controller.watch`: a sealed state drives the form.
 - `routeContext` query parameters: `redirectTo` arrives through the URL.
-- `pushNamedAndRemoveAll`: after sign-in, Back cannot return to the form.
+- `pushNamedAndRemoveAll`: after sign-in the form is no longer on the stack.
 
 **Code.** [`auth_module.dart`](lib/src/modules/auth/auth_module.dart), [`auth_page.dart`](lib/src/modules/auth/presentation/auth_page.dart), [`auth_controller.dart`](lib/src/modules/auth/presentation/controller/auth_controller.dart)
 
 **Tests**
 
 - [`auth_controller_test.dart`](test/src/modules/auth/auth_controller_test.dart): right and wrong passcodes.
-- [`auth_page_test.dart`](test/src/modules/auth/auth_page_test.dart): empty fields, wrong passcode, and return to `redirectTo`.
+- [`auth_page_test.dart`](test/src/modules/auth/auth_page_test.dart): field errors, wrong passcode, and return to `redirectTo`.
+- [`r11_context_navigation_test.dart`](test/src/application/router/r11_context_navigation_test.dart): only the shell is on the stack after sign-in.
 - [`auth_redirect_after_login_test.dart`](test/auth_redirect_after_login_test.dart): a cold link to `/bookings` while signed out ends on the Bookings tab after sign-in.
 
 **Try it.** Enter a wrong passcode, then `123456`. For the redirect, close the app, open `orbitaltrips:///bookings` and sign in.
 
 ### Trips shell
 
-**What you see.** Four tabs with a floating navigation bar: Trips, Explore, Bookings and Profile. Each tab remembers its own pages. Tapping the active tab scrolls it to the top.
+**What you see.** Four tabs with a floating navigation bar: Trips, Explore, Bookings and Profile. Each tab remembers its own pages. Tapping the active tab scrolls its main list to the top; it does not close the pages opened above the list.
 
 **Orbital APIs and what they prove**
 
 - `OrbitalShellRoute` (experimental in Orbital) with four module branches: each tab keeps its own navigation stack.
 - `eagerBranches: true`: opening `/app` creates all four branches before you visit them.
 - `shell.switchBranch`, `shell.isBranchCreated`: tabs can be changed and inspected from code.
-- `shell.switchError`: a blocked link inside a tab shows a banner and leaves the current tab in place.
+- `shell.switchError`: when an in-app push to another tab is blocked, a banner appears and the current tab stays in place.
 - One `AuthGuardMiddleware` on the shell module protects every tab, and no branch is created while signed out.
 - `shell.disposeBranches()`: sign-out disposes every tab's scope before the app goes to sign-in.
-- `pageFactory` on the shell: all branches inherit the horizontal slide transition.
+- `pageFactory` on the shell: branches use the horizontal slide transition unless a module sets its own, as Settings does.
 
 **Code.** [`trips_shell_module.dart`](lib/src/modules/trips/trips_shell_module.dart), [`trips_shell_page.dart`](lib/src/modules/trips/presentation/trips_shell_page.dart), [`trips_floating_nav_bar.dart`](lib/src/modules/trips/presentation/widgets/trips_floating_nav_bar.dart), [`shell_switch_error_banner.dart`](lib/src/modules/trips/presentation/widgets/shell_switch_error_banner.dart)
 
 **Tests**
 
-- [`trips_shell_features_test.dart`](test/src/modules/trips/trips_shell_features_test.dart): tabs, eager creation, independent stacks, scroll to top, and the blocked-link banner.
+- [`trips_shell_features_test.dart`](test/src/modules/trips/trips_shell_features_test.dart): tabs, eager creation, independent stacks, scroll to top, and the banner for a blocked push.
 - [`trips_shell_navigation_test.dart`](test/src/modules/trips/trips_shell_navigation_test.dart): signed-out start, branch disposal on sign-out, and fresh branches on the next sign-in.
 - [`trips_shell_middleware_order_test.dart`](test/src/modules/trips/trips_shell_middleware_order_test.dart): the shell guard runs before the branch middleware.
-- [`trips_page_factory_test.dart`](test/src/application/widgets/trips_page_factory_test.dart): the transition used by the branches.
+- [`trips_page_factory_test.dart`](test/src/application/widgets/trips_page_factory_test.dart): the transition set on the shell.
 
-**Try it.** Open a trip, change tabs and come back: the trip is still open. Go to the Trips tab and open `orbitaltrips:///bookings/OB-UNBOOKED-0000` to see the banner.
+**Try it.** Open a trip, change tabs and come back: the trip is still open.
 
 ### Trips
 
@@ -192,13 +201,13 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 
 **Orbital APIs and what they prove**
 
-- `lazySingleton` repository: created on the first read, not when the module opens.
-- `emit(..., force: true)`: refresh always delivers its result to the page. The same tap also skips the repository cache.
+- `lazySingleton` repository: created on the first read. The test isolates the binding to show it; in the app, the list controller reads it as soon as the module opens.
+- `emit(..., force: true)`: the call that delivers a state even when it equals the current one. Refresh uses it, although here the loading state in between already makes each result a change. The same tap also skips the repository cache.
 - Static and dynamic paths: `/trips/new` wins over `/trips/:tripId`.
 - `persistentScope` with `persistentScopeKeyBuilder`: reopening a trip reuses its controller, and each trip has its own scope.
-- `OrbitalRetentionPolicy(maxPageScopes: 3)`: the fourth trip you open releases the oldest retained one.
+- `OrbitalRetentionPolicy(maxPageScopes: 3)`: up to three closed trips stay retained. Closing a fourth releases the oldest one.
 - `OrbitalKey('EUR')` and `OrbitalKey('JPY')`: two bindings of the same type live side by side.
-- `scope.register` at runtime: "Follow flight" adds a binding to the open page. A second tap triggers `OrbitalDuplicateBindingException`, which the button handles.
+- `scope.register` at runtime: "Follow flight" adds a binding to the trip's scope, which stays there while the trip is retained. A second tap triggers `OrbitalDuplicateBindingException`, which the button handles.
 - Hierarchical lookup: the day page reads a binding declared by the Trips module.
 - Scope lifetime: a page scope stays usable during the exit animation. The day page's scope is disposed when the animation ends.
 - `OrbitalShellContext.of(context).switchBranch`: a page inside a tab can move to another tab.
@@ -208,7 +217,7 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 **Tests**
 
 - List: [`trips_page_test.dart`](test/src/modules/trips/trips_page_test.dart), [`trips_page_scope_harness_test.dart`](test/src/modules/trips/trips_page_scope_harness_test.dart) and [`trips_list_controller_s01_s02_test.dart`](test/src/modules/trips/trips_list_controller_s01_s02_test.dart) cover loading, error, retry and refresh.
-- Repository: [`trips_repository_c02_test.dart`](test/src/modules/trips/trips_repository_c02_test.dart) covers lazy creation and the cache.
+- Repository: [`trips_repository_c02_test.dart`](test/src/modules/trips/trips_repository_c02_test.dart) covers lazy creation and the repeated read from the cache.
 - Routes and scopes: [`trips_routes_r07_r34_r35_r37_r50_test.dart`](test/src/modules/trips/trips_routes_r07_r34_r35_r37_r50_test.dart) covers path priority, the limit of three scopes, reuse, exit animations and system back.
 - Detail: [`trip_detail_c01_c15_r47_s03_test.dart`](test/src/modules/trips/trip_detail_c01_c15_r47_s03_test.dart), [`trip_detail_controller_c01_test.dart`](test/src/modules/trips/trip_detail_controller_c01_test.dart), [`trip_detail_error_test.dart`](test/src/modules/trips/trip_detail_error_test.dart), [`trip_currency_formatter_c08_test.dart`](test/src/modules/trips/trip_currency_formatter_c08_test.dart) and [`follow_flight_c13_test.dart`](test/src/modules/trips/follow_flight_c13_test.dart).
 - Day: [`itinerary_day_i02_test.dart`](test/src/modules/trips/itinerary_day_i02_test.dart).
@@ -222,9 +231,9 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 
 **Orbital APIs and what they prove**
 
-- `queryParametersAll`: `?tag=beach&tag=food` arrives as a list.
+- `queryParametersAll`: the page reads `?tag=beach&tag=food` as a list.
 - Path parameter and fragment: `/explore/dest-qxn#map` gives the page both the id and the anchor.
-- `persistentScope: true` on the module: the tags survive after you leave Explore, even outside the shell.
+- `persistentScope: true` on the module: the module keeps its scope after its last page closes. The test shows this with Explore mounted without the tabs. In the app, the tags survive tab changes, but another link, leaving the tabs or signing out clears them.
 - `lazySingletonAsync<WeatherService>` with `isReady` and `getAsync`: the page shows a warm-up line and does not wait for the service. Leaving early causes no uncaught error.
 - `createScope: false`: the About page opens without a scope of its own.
 - `OrbitalMiddlewareResult.block`: the offline map is refused, a toast appears and a `trip_sync_failure` event is logged.
@@ -234,12 +243,12 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 **Tests**
 
 - [`explore_page_test.dart`](test/src/modules/explore/explore_page_test.dart): loading, About, error and retry.
-- [`explore_r03_r08_r33_test.dart`](test/src/modules/explore/explore_r03_r08_r33_test.dart): tags, fragment, page without a scope, and the persistent module.
+- [`explore_r03_r08_r33_test.dart`](test/src/modules/explore/explore_r03_r08_r33_test.dart): tags, fragment, page without a scope, and the persistent module, all without the tab shell.
 - [`explore_weather_c12_test.dart`](test/src/modules/explore/explore_weather_c12_test.dart) and [`explore_i05_debug_snapshot_test.dart`](test/src/modules/explore/explore_i05_debug_snapshot_test.dart): weather service before and after it is ready.
 - [`explore_weather_real_app_test.dart`](test/explore_weather_real_app_test.dart) and [`explore_weather_disposed_test.dart`](test/explore_weather_disposed_test.dart): the same service in the full app, and disposal while it is pending.
 - [`f5_routes_test.dart`](test/src/application/router/f5_routes_test.dart): the refused offline map.
 
-**Try it.** Open Explore and watch the weather line change. Tap "Offline map". Open `orbitaltrips:///explore?tag=beach&tag=food` to see "Filters: beach, food"; go to another tab and back.
+**Try it.** Open Explore right after signing in to catch "Weather warms up…". Tap "Offline map". Open `orbitaltrips:///explore?tag=beach&tag=food` to see "Filters: beach, food"; go to another tab and back.
 
 ### Bookings
 
@@ -248,11 +257,11 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 **Orbital APIs and what they prove**
 
 - `dependsOn: [OrbitalDependencyRef.of<AuthSessionController>()]`: the container prepares the session before it creates the repository, whatever the order of the bindings.
-- Synchronous `OrbitalMiddleware` with `block`: a link to an unknown booking never opens an empty page.
-- `listen(..., fireImmediately: true)`: the Bookings controller follows the trip selected in another tab.
+- Synchronous `OrbitalMiddleware` with `block`: navigation to a booking id the sample does not recognise is blocked and a banner appears, so no empty page opens.
+- `listen(..., fireImmediately: true)`: the Bookings controller listens to the trip selected in another tab.
 - `factory<ShareDraft>` with `OrbitalKey('booking-share')`: "Share" reads a keyed factory binding.
 - `orbitalRouterDelegate.pushUri`: "Open ticket" goes to a full URI outside the tabs.
-- Back from a deep link: when you are signed in, system back climbs from the ticket to the booking and then to the list. It does not leave the app.
+- Back from a deep link: when you are signed in, system back climbs from the ticket to the booking and then to the list. The Back arrow on the ticket page goes straight to the list.
 
 **Code.** [`bookings_module.dart`](lib/src/modules/bookings/bookings_module.dart), [`bookings_ticket_middleware.dart`](lib/src/modules/bookings/bookings_ticket_middleware.dart), [`bookings_page.dart`](lib/src/modules/bookings/presentation/bookings_page.dart), [`booking_issued_page.dart`](lib/src/modules/bookings/presentation/booking_issued_page.dart), [`ticket_page.dart`](lib/src/modules/bookings/presentation/ticket_page.dart), [`shell_peer_controllers.dart`](lib/src/application/shell/shell_peer_controllers.dart)
 
@@ -262,13 +271,15 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 - [`bookings_module_bindings_test.dart`](test/src/modules/bookings/bookings_module_bindings_test.dart): creation order, and the failure when the session binding is missing.
 - [`bookings_listen_s04_test.dart`](test/src/modules/bookings/bookings_listen_s04_test.dart): the linked trip title.
 - [`relogin_sign_out_linked_trip_test.dart`](test/relogin_sign_out_linked_trip_test.dart) and [`relogin_session_timeout_linked_trip_test.dart`](test/relogin_session_timeout_linked_trip_test.dart): the link between tabs still works after signing in again.
-- [`shell_peer_controllers_test.dart`](test/src/application/shell/shell_peer_controllers_test.dart): resetting the connection between the Trips and Bookings controllers.
-- [`share_draft_c03_test.dart`](test/src/modules/bookings/share_draft_c03_test.dart): the share factory.
-- [`booking_coverage_widget_test.dart`](test/src/modules/booking/booking_coverage_widget_test.dart): Share and Back on the receipt.
+- [`shell_peer_controllers_test.dart`](test/src/application/shell/shell_peer_controllers_test.dart): only the helper that resets that link.
+- [`trips_shell_features_test.dart`](test/src/modules/trips/trips_shell_features_test.dart): the blocked push to an unknown booking and its banner.
+- [`share_draft_c03_test.dart`](test/src/modules/bookings/share_draft_c03_test.dart): the share factory is registered and creates its text.
+- [`booking_coverage_widget_test.dart`](test/src/modules/booking/booking_coverage_widget_test.dart): Share, with its keyed read, and Back on the receipt.
+- [`booking_routes_test.dart`](test/src/modules/booking/booking_routes_test.dart): "Open ticket" on the receipt opens the boarding pass.
 - [`x01_x02_orbital_060_behaviors_test.dart`](test/src/application/router/x01_x02_orbital_060_behaviors_test.dart): system back from a deep-linked ticket.
 - [`x02a_warm_ticket_after_bookings_link_test.dart`](test/src/application/router/x02a_warm_ticket_after_bookings_link_test.dart): a ticket link opens the ticket when Bookings was already reached through a link.
 
-**Try it.** Open a trip and tap "View bookings for this trip". Then, still signed in, open `orbitaltrips:///bookings/OB-QXX-QXN-0312/ticket` and use system back twice.
+**Try it.** Open a trip and tap "View bookings for this trip". Then, still signed in, open `orbitaltrips:///bookings/OB-QXX-QXN-0312/ticket` and use system back twice. For the receipt with "Share" and "Open ticket", open `orbitaltrips:///bookings/OB-QXX-QXN-0312`.
 
 ### Booking wizard
 
@@ -279,39 +290,39 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 - Typed `arguments`: the trip page passes a `TripSummary` object with the navigation.
 - Module-scoped `BookingWizardController`: the name is kept between steps, and a new visit starts with a new controller.
 - Module `onInit` and `onExit`: hooks run when the flow is entered and left.
-- `OrbitalAsyncMiddleware`: the price lock finishes before the review page opens. `?lock=blocked` redirects to the first step.
+- `OrbitalAsyncMiddleware`: the price lock finishes before the review page opens. `?lock=blocked`, which only a link can add, redirects to the first step.
 - Keyed `factoryAsync<QuoteRequest>`: each read creates a new quote.
-- Binding `dispose`: the quote cache closes with the module scope, and closes only once.
-- `pageFactory`, `asyncNavigationBuilder` and `asyncNavigationPageFactory`: page-level settings win over module-level ones.
+- Binding `dispose`: the quote cache closes with the module scope. Cancel closes it earlier, and the cache ignores the second call.
+- `pageFactory` and `asyncNavigationBuilder`: the review page's own settings win over the module's. It also sets `asyncNavigationPageFactory` for its loading page.
 - `popUntil` returns to the first step. `pushUriAndRemoveAll` clears the flow on finish and cancel.
-- `isDisposed`: a request that finishes after the page is gone does not emit state.
+- `isDisposed`: a request that finishes after the flow is closed does not emit state.
 
 **Code.** [`booking_module.dart`](lib/src/modules/booking/booking_module.dart), [`price_lock_middleware.dart`](lib/src/modules/booking/price_lock_middleware.dart), [`booking_flight_page.dart`](lib/src/modules/booking/presentation/booking_flight_page.dart), [`booking_review_page.dart`](lib/src/modules/booking/presentation/booking_review_page.dart), [`booking_wizard_controller.dart`](lib/src/modules/booking/presentation/controller/booking_wizard_controller.dart), [`offline_quote_cache.dart`](lib/src/modules/booking/domain/entities/offline_quote_cache.dart)
 
 **Tests**
 
 - [`booking_routes_test.dart`](test/src/modules/booking/booking_routes_test.dart): the main one. Arguments, hooks, price lock, page overrides, finish, cancel and state kept between steps.
-- [`booking_presentation_wrappers_test.dart`](test/src/modules/booking/booking_presentation_wrappers_test.dart): module and page loading builders.
+- [`booking_presentation_wrappers_test.dart`](test/src/modules/booking/booking_presentation_wrappers_test.dart): the module and page builders, called directly.
 - [`quote_request_c06_test.dart`](test/src/modules/booking/quote_request_c06_test.dart): a new quote on each read, and the error without a trip summary.
-- [`offline_quote_cache_test.dart`](test/src/modules/booking/offline_quote_cache_test.dart) and [`offline_quote_cache_i04_test.dart`](test/src/modules/booking/offline_quote_cache_i04_test.dart): closing once, and waiting for it during teardown.
+- [`offline_quote_cache_test.dart`](test/src/modules/booking/offline_quote_cache_test.dart) and [`offline_quote_cache_i04_test.dart`](test/src/modules/booking/offline_quote_cache_i04_test.dart): closing once, and the teardown order.
 - [`booking_wizard_controller_s05_test.dart`](test/src/modules/booking/booking_wizard_controller_s05_test.dart), [`booking_wizard_controller_coverage_test.dart`](test/src/modules/booking/booking_wizard_controller_coverage_test.dart) and [`booking_wizard_finish_error_test.dart`](test/src/modules/booking/booking_wizard_finish_error_test.dart): late results, retry and errors.
-- [`booking_wizard_ui_blocker_test.dart`](test/src/modules/booking/booking_wizard_ui_blocker_test.dart) and [`booking_wizard_ui_blocker_error_test.dart`](test/src/modules/booking/booking_wizard_ui_blocker_error_test.dart): touches are blocked while finishing, and released after an error.
+- [`booking_wizard_ui_blocker_test.dart`](test/src/modules/booking/booking_wizard_ui_blocker_test.dart) and [`booking_wizard_ui_blocker_error_test.dart`](test/src/modules/booking/booking_wizard_ui_blocker_error_test.dart): the UI blocker is on while finishing and off afterwards; the second file checks only the blocker itself. [`ui_blocker_overlay_test.dart`](test/src/application/ui/ui_blocker_overlay_test.dart) checks that it absorbs taps.
 - [`booking_repository_sequence_q23_test.dart`](test/src/modules/booking/booking_repository_sequence_q23_test.dart): booking numbers.
-- [`booking_coverage_widget_test.dart`](test/src/modules/booking/booking_coverage_widget_test.dart): the error screen, retry and cancel.
+- [`booking_coverage_widget_test.dart`](test/src/modules/booking/booking_coverage_widget_test.dart): the error screen, retry, cancel, and the UI blocker off after an error.
 
-**Try it.** Open a trip, tap "Book this trip", type a name and tap "Continue to review". Tap "Back to flight step": the name is still there. Continue again and tap "Finish booking".
+**Try it.** Open a trip, tap "Book this trip", type a name and tap "Continue to review". The review shows "Traveler:" with that name, read from the shared controller. Tap "Finish booking".
 
 ### Tickets
 
-**What you see.** A boarding pass with a sample QR payload, opened from a link with a token. A valid token shows "Verifying boarding pass…" and then the pass. A wrong one shows "Invalid or expired ticket" and the pass does not open.
+**What you see.** A boarding pass with a sample QR payload, opened from a link with a token or from "Open ticket" on a receipt. A valid token shows "Verifying boarding pass…" and then the pass. A wrong one shows "Invalid or expired ticket" and the pass does not open.
 
 **Orbital APIs and what they prove**
 
-- `OrbitalAsyncMiddleware` with `onBeforeRun` and `onAfterRun`: messages can be shown around an async check.
-- Middleware order: the auth guard runs before the token check.
+- `OrbitalAsyncMiddleware`: the token is checked at once, then the navigation waits for `TicketCrypto` to start. `onBeforeRun` and `onAfterRun`, which every `OrbitalMiddleware` has, show the messages.
+- Middleware order: the module lists the auth guard before the token check. This is configuration; the tests below do not check the order.
 - `lazySingletonAsync<TicketCrypto>`: the slow service starts only after the token is accepted.
 - `onReady`, a 30-second timer and `addDisposer`: the timer stops when the page is disposed.
-- Route-level `pageFactory` and `asyncNavigationPageFactory`: the loading and final pages share one slide-up transition.
+- Route-level `pageFactory` and `asyncNavigationPageFactory`: the loading page and the pass use the same slide-up transition, so each slides up in turn.
 - Log redaction: the token does not appear in Orbital's log events, in scope names or in the text of a blocked navigation.
 - Navigation from outside the shell: "Open booking ..." opens the booking inside the Bookings tab.
 
@@ -324,7 +335,7 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 - Redaction: [`ticket_log_redaction_r39_c23_test.dart`](test/src/modules/tickets/ticket_log_redaction_r39_c23_test.dart), [`ticket_token_x06_redaction_test.dart`](test/src/modules/tickets/ticket_token_x06_redaction_test.dart).
 - Service, timer and transition: [`ticket_crypto_c05_test.dart`](test/src/modules/tickets/ticket_crypto_c05_test.dart), [`ticket_controller_c10_c11_test.dart`](test/src/modules/tickets/ticket_controller_c10_c11_test.dart), [`ticket_page_factory_r24_test.dart`](test/src/modules/tickets/ticket_page_factory_r24_test.dart), [`app_ticket_unmount_test.dart`](test/app_ticket_unmount_test.dart).
 
-**Try it.** Sign in, then open `orbitaltrips:///tickets/OB-PASS-QXX-QXN-0312?token=s3cr3t-qr` (a public sample token). Change the token to see the refusal.
+**Try it.** Sign in, then open `orbitaltrips:///tickets/OB-PASS-QXX-QXN-0312?token=s3cr3t-qr` (a public sample token). Go back, then open the link with another token: you stay on the current screen and see "Invalid or expired ticket".
 
 ### Premium
 
@@ -339,9 +350,9 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 
 **Code.** [`premium_module.dart`](lib/src/modules/premium/premium_module.dart), [`premium_guard_middleware.dart`](lib/src/modules/premium/premium_guard_middleware.dart), [`premium_pages.dart`](lib/src/modules/premium/presentation/premium_pages.dart), [`membership_controller.dart`](lib/src/modules/premium/presentation/controller/membership_controller.dart)
 
-**Tests.** [`premium_guard_r18_r36_test.dart`](test/src/modules/premium/premium_guard_r18_r36_test.dart) covers redirects and the check on return. [`premium_pages_test.dart`](test/src/modules/premium/premium_pages_test.dart) covers joining and opening a lounge.
+**Tests.** [`premium_guard_r18_r36_test.dart`](test/src/modules/premium/premium_guard_r18_r36_test.dart) covers the membership redirect and the check on return, always with a signed-in user. [`premium_pages_test.dart`](test/src/modules/premium/premium_pages_test.dart) covers joining and opening a lounge.
 
-**Try it.** Go to Profile > Orbital+ lounges, tap "Join Orbital+ (sample)" and open a lounge. For the expiry, join first, open Profile > Open Lab, and tap "Let membership expire (sample)". The next visit to the lounges goes to the join page.
+**Try it.** Go to Profile > Orbital+ lounges, tap "Join Orbital+ (sample)" and open a lounge. For the expiry, join first, open Profile > Open Lab, and tap "Let membership expire (sample)". The next visit to the lounges goes to the join page. The check on return cannot be reached by hand, because the Lab opens only from Profile; the test covers it.
 
 ### Profile
 
@@ -353,13 +364,15 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 - `getOrNull<PremiumPerks>`: a missing optional binding returns null and does not throw.
 - `disposeBranches()` before navigation: sign-out clears the tabs and then opens sign-in.
 
-**Code.** [`profile_module.dart`](lib/src/modules/profile/profile_module.dart), [`profile_page.dart`](lib/src/modules/profile/presentation/profile_page.dart), [`premium_perks.dart`](lib/src/modules/profile/domain/entities/premium_perks.dart)
+**Code.** [`profile_module.dart`](lib/src/modules/profile/profile_module.dart), [`profile_page.dart`](lib/src/modules/profile/presentation/profile_page.dart), [`premium_perks.dart`](lib/src/modules/profile/domain/entities/premium_perks.dart), [`root_navigation.dart`](lib/src/application/navigation/root_navigation.dart)
 
 **Tests**
 
 - [`profile_page_test.dart`](test/src/modules/profile/profile_page_test.dart): loading, content, sign-out, error and retry.
-- [`profile_premium_c12_test.dart`](test/src/modules/profile/profile_premium_c12_test.dart) and [`premium_perks_c12_test.dart`](test/src/modules/profile/domain/entities/premium_perks_c12_test.dart): with and without the optional binding.
-- [`profile_sign_out_ui_blocker_test.dart`](test/src/modules/profile/profile_sign_out_ui_blocker_test.dart): touches are blocked during sign-out.
+- [`profile_premium_c12_test.dart`](test/src/modules/profile/profile_premium_c12_test.dart) and [`premium_perks_c12_test.dart`](test/src/modules/profile/domain/entities/premium_perks_c12_test.dart): with and without the optional binding, and the label it holds.
+- [`profile_sign_out_ui_blocker_test.dart`](test/src/modules/profile/profile_sign_out_ui_blocker_test.dart): the UI blocker is on during sign-out.
+- [`trips_shell_features_test.dart`](test/src/modules/trips/trips_shell_features_test.dart) and [`trips_shell_navigation_test.dart`](test/src/modules/trips/trips_shell_navigation_test.dart): the count of created tabs, and tabs disposed before sign-in opens.
+- [`root_navigation_test.dart`](test/src/application/navigation/root_navigation_test.dart): the root navigation used by sign-out.
 
 **Try it.** Sign in normally and open Profile: it says "Tabs created: 4 of 4". Tap "Sign out".
 
@@ -374,19 +387,19 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 
 **Code.** [`settings_module.dart`](lib/src/modules/settings/settings_module.dart), [`settings_page.dart`](lib/src/modules/settings/presentation/settings_page.dart), [`settings_page_factory.dart`](lib/src/application/widgets/settings_page_factory.dart)
 
-**Tests.** [`settings_cupertino_r27_test.dart`](test/src/modules/settings/settings_cupertino_r27_test.dart) checks the inherited transition. [`settings_coverage_f5_test.dart`](test/src/modules/settings/settings_coverage_f5_test.dart) and [`coverage_fill_f5_test.dart`](test/src/application/widgets/coverage_fill_f5_test.dart) open the pages and go back.
+**Tests.** [`settings_cupertino_r27_test.dart`](test/src/modules/settings/settings_cupertino_r27_test.dart) checks that Settings uses a Cupertino page and that its child modules set no transition of their own. [`settings_coverage_f5_test.dart`](test/src/modules/settings/settings_coverage_f5_test.dart) and [`coverage_fill_f5_test.dart`](test/src/application/widgets/coverage_fill_f5_test.dart) open the pages and go back.
 
 **Try it.** Open Profile > Settings.
 
 #### Notification preferences
 
-**What you see.** Two switches: "Trip reminders" (on) and "Explore highlights" (off). They change only the state in memory; no notification is sent.
+**What you see.** Two switches: "Trip reminders" (on) and "Explore highlights" (off). The switches change a sample state in memory; no notification is sent.
 
-**What it proves.** A nested module can own its repository, use case and controller, and `emit` updates the switches through `watch`.
+**What it shows.** A nested module can own its repository, use case and controller, and `emit` updates the switches through `watch`.
 
 **Code.** [`notification_preferences_module.dart`](lib/src/modules/settings/notification_preferences/notification_preferences_module.dart), [`notification_preferences_page.dart`](lib/src/modules/settings/notification_preferences/presentation/notification_preferences_page.dart)
 
-**Tests.** [`settings_coverage_f5_test.dart`](test/src/modules/settings/settings_coverage_f5_test.dart) toggles the switches. [`coverage_fill_f5_test.dart`](test/src/application/widgets/coverage_fill_f5_test.dart) checks the load error.
+**Tests.** [`settings_coverage_f5_test.dart`](test/src/modules/settings/settings_coverage_f5_test.dart) opens the page and taps both switches, but does not check their new values. [`coverage_fill_f5_test.dart`](test/src/application/widgets/coverage_fill_f5_test.dart) checks the load error.
 
 **Try it.** Open Profile > Settings > Notifications and toggle both.
 
@@ -394,17 +407,17 @@ If you are signed out, a link to a protected route opens sign-in first and then 
 
 **What you see.** Log presets (minimal, normal, verbose) and four log categories: route lifecycle, module lifecycle, middleware lifecycle and failures.
 
-**What it proves.** `OrbitalLogger.reconfigure` changes what the running app logs, without a restart. With "Failures" off, failure events are filtered out.
+**What it proves.** `OrbitalLogger.reconfigure` changes what the running app logs, without a restart. With "Failures" off, events logged with `logError` are filtered out. Middleware failures follow the middleware switch instead.
 
 **Code.** [`privacy_module.dart`](lib/src/modules/settings/privacy/privacy_module.dart), [`privacy_page.dart`](lib/src/modules/settings/privacy/presentation/privacy_page.dart), [`privacy_repository_impl.dart`](lib/src/modules/settings/privacy/data/repositories/privacy_repository_impl.dart)
 
 **Tests**
 
 - [`privacy_repository_c19_test.dart`](test/src/modules/settings/privacy/privacy_repository_c19_test.dart): saving reconfigures the logger.
-- [`privacy_page_c19_test.dart`](test/src/modules/settings/privacy/privacy_page_c19_test.dart) and [`privacy_log_settings_c20_test.dart`](test/src/modules/settings/privacy/privacy_log_settings_c20_test.dart): presets and categories.
+- [`privacy_page_c19_test.dart`](test/src/modules/settings/privacy/privacy_page_c19_test.dart) and [`privacy_log_settings_c20_test.dart`](test/src/modules/settings/privacy/privacy_log_settings_c20_test.dart): opening the page, tapping a preset, going back, and switching a category off in the logger config. They do not check that the preset becomes selected.
 - [`trip_sync_failure_c24_test.dart`](test/src/application/logging/trip_sync_failure_c24_test.dart): an event is logged or filtered by category.
 
-**Try it.** Open Profile > Settings > Privacy & logging, choose a preset and watch the debug console while you navigate.
+**Try it.** Open Profile > Settings > Privacy & logging, choose a preset and wait about two seconds. Then navigate and watch DevTools > Logging or your IDE's debug console. The terminal of `flutter run` does not show these events.
 
 ### Lab
 
@@ -412,13 +425,13 @@ The Lab triggers errors and shows diagnostics that a normal app hides. It is reg
 
 | Page | Route | What to do | What it proves |
 |---|---|---|---|
-| Index | `/lab` | Tap "Fail startup" or "Let membership expire (sample)" | App flows can be forced into rare states |
-| DI errors | `/lab/di-errors` | Tap each button | Each container mistake has its own outcome (see below) |
-| Router state | `/lab/router-state` | Tap "Push and pop probe" | `debugSnapshotListenable` reports the stack, retained scopes and pages still animating out; query values are hidden |
+| Index | `/lab` | Tap "Fail startup". After joining Orbital+, tap "Let membership expire (sample)" and visit the lounges | App flows can be forced into rare states |
+| DI errors | `/lab/di-errors` | Tap each button | Each container or route-tree mistake has its own outcome (see below) |
+| Router state | `/lab/router-state` | Tap "Push and pop probe" | `debugSnapshotListenable` reports the stack, retained scopes and pages still animating out. The page hides query values itself |
 | Redirect loop | `/lab/redirect-loop` | Tap "Simulate loop" | `maxRedirects` stops the loop and an error toast appears |
 | Routing config | `/lab/routing-config` | Tap "Swap config" | A new config applies outside the shell; it is refused and logged while the shell is mounted |
-| Log console | `/lab/log-console` | Add the adapter, or use the legacy writer, then navigate | Log events can be read with `addEventListener`, an adapter or a writer, and are released on exit |
-| Debug snapshot | `/lab/snapshot` | Tap "Acquire handle", then "Dispose handle" | `OrbitalDebugBridge.enable` returns a handle that controls the bridge |
+| Log console | `/lab/log-console` | Tap "Navigate to log an event" and go back. Then try "Use legacy writer" | The lines come from `addEventListener`, or from a writer once you choose it. An adapter can be added and removed at runtime; this one prints nothing. Leaving the page removes the listener and the adapter |
+| Debug snapshot | `/lab/snapshot` | Tap "Acquire handle", then "Dispose handle" | `OrbitalDebugBridge.enable` returns a counted handle, and the bridge closes only when the last one is disposed. The app already holds one, so "Bridge enabled" stays `true` |
 | Mini-router | `/lab/mini-router` | Tap "Open raw loading" | A second `OrbitalRouter` can run inside a page, and shows Orbital's default loading screen |
 | Nested shell | `/lab/nested-shell` | Tap "Mount nested shell" | A shell inside a shell is not supported, and the error says so |
 
@@ -437,15 +450,16 @@ The DI errors page covers:
 | Module id collision | `OrbitalModuleIdCollisionException` |
 | Factory with lifecycle | `ArgumentError` |
 
-"Swap config" works only when the tabs are not mounted. To see it succeed, start the app from `orbitaltrips:///lab/routing-config`, sign in, tap "Swap config" and then "Open swapped route".
+"Swap config" works only when the tabs are not mounted. From Profile > Open Lab it is always refused, and "Open swapped route" then shows "Lost in transit". To see it succeed, start the app from `orbitaltrips:///lab/routing-config`, sign in, tap "Swap config" and then "Open swapped route".
 
 **Code.** [`lab_module.dart`](lib/src/modules/lab/lab_module.dart), [`lab_demos.dart`](lib/src/modules/lab/domain/lab_demos.dart), [`lab_page.dart`](lib/src/modules/lab/presentation/lab_page.dart), [`lab_demo_pages.dart`](lib/src/modules/lab/presentation/lab_demo_pages.dart), [`lab_mini_router_page.dart`](lib/src/modules/lab/presentation/lab_mini_router_page.dart)
 
 **Tests**
 
-- [`lab_demos_test.dart`](test/src/modules/lab/lab_demos_test.dart): the result of each DI demo.
+- [`lab_demos_test.dart`](test/src/modules/lab/lab_demos_test.dart): the DI demos, except "Factory with lifecycle", which is in the next file.
 - [`lab_pages_test.dart`](test/src/modules/lab/lab_pages_test.dart): every page in the first table.
 - [`lab_page_test.dart`](test/src/modules/lab/lab_page_test.dart): sign-in guard and "Fail startup".
+- [`premium_guard_r18_r36_test.dart`](test/src/modules/premium/premium_guard_r18_r36_test.dart): the expired membership.
 - [`app_router_lab_registration_test.dart`](test/src/application/router/app_router_lab_registration_test.dart): the Lab is absent when it is switched off.
 - [`lab_snapshot_test.dart`](integration_test/lab_snapshot_test.dart): the debug snapshot and the mini-router on a device.
 
@@ -464,7 +478,7 @@ The DI errors page covers:
 
 **Code.** [`app_router.dart`](lib/src/application/router/app_router.dart), [`app_bindings.dart`](lib/src/application/bindings/app_bindings.dart), [`trips_page_factory.dart`](lib/src/application/widgets/trips_page_factory.dart), [`global_async_loading_surface.dart`](lib/src/application/widgets/global_async_loading_surface.dart)
 
-**Tests.** In `test/src/application/router`: [`app_router_test.dart`](test/src/application/router/app_router_test.dart) (initial route), [`r01_router_config_test.dart`](test/src/application/router/r01_router_config_test.dart) (standard `RouterConfig`), [`r02_production_modules_test.dart`](test/src/application/router/r02_production_modules_test.dart) (modules), [`app_router_retention_async_test.dart`](test/src/application/router/app_router_retention_async_test.dart) (retention and loading), [`r26_production_page_factory_test.dart`](test/src/application/router/r26_production_page_factory_test.dart) (transition), [`r14_context_scope_access_test.dart`](test/src/application/router/r14_context_scope_access_test.dart) (reading scopes from `context`) [`max_redirects_loop_test.dart`](test/src/application/router/max_redirects_loop_test.dart) (redirect limit) and [`global_async_loading_surface_test.dart`](test/src/application/widgets/global_async_loading_surface_test.dart) (default loading screen).
+**Tests.** In `test/src/application/router`: [`app_router_test.dart`](test/src/application/router/app_router_test.dart) (initial route), [`r01_router_config_test.dart`](test/src/application/router/r01_router_config_test.dart) (standard `RouterConfig`), [`r02_production_modules_test.dart`](test/src/application/router/r02_production_modules_test.dart) (modules), [`app_router_retention_async_test.dart`](test/src/application/router/app_router_retention_async_test.dart) (retention and loading), [`r26_production_page_factory_test.dart`](test/src/application/router/r26_production_page_factory_test.dart) (transition), [`r14_context_scope_access_test.dart`](test/src/application/router/r14_context_scope_access_test.dart) (reading scopes from `context`), [`max_redirects_loop_test.dart`](test/src/application/router/max_redirects_loop_test.dart) (a redirect limit on a router of its own), [`lab_pages_test.dart`](test/src/modules/lab/lab_pages_test.dart) (the app's redirect limit), [`booking_routes_test.dart`](test/src/modules/booking/booking_routes_test.dart) (a page and a module that replace the defaults) and [`global_async_loading_surface_test.dart`](test/src/application/widgets/global_async_loading_surface_test.dart) (default loading screen).
 
 **Try it.** Open any two deep links from this page.
 
@@ -472,39 +486,39 @@ The DI errors page covers:
 
 **What it does.** [`lib/main.dart`](lib/main.dart) starts `MaterialApp.router` ([`app.dart`](lib/src/app.dart)) and [`lib/main_cupertino.dart`](lib/main_cupertino.dart) starts `CupertinoApp.router` ([`app_cupertino.dart`](lib/src/app_cupertino.dart)).
 
-**What it proves.** The route tree does not depend on the host widget.
+**What it proves.** The same router and modules mount under `CupertinoApp.router`.
 
-**Tests.** [`main_cupertino_r28_test.dart`](test/main_cupertino_r28_test.dart) starts the Cupertino app. [`widget_test.dart`](test/widget_test.dart) goes through the Material app from splash to sign-out.
+**Tests.** [`main_cupertino_r28_test.dart`](test/main_cupertino_r28_test.dart) checks that the Cupertino app reaches the splash. [`widget_test.dart`](test/widget_test.dart) goes through the Material app from splash to sign-out.
 
-**Try it.** Run both commands from [Start it](#start-it).
+**Try it.** Run the second command from [Start it](#start-it).
 
 ### Auth guard
 
 **What it does.** Sends signed-out users to `/auth?redirectTo=<destination>`. It protects the tabs, the booking wizard, tickets, premium and the Lab.
 
-**What it proves.** One middleware on a module protects all its routes. For a link to a tab, `redirectTo` is `/app`, and Orbital opens the requested tab page after sign-in.
+**What it proves.** A middleware declared once on a module applies to its routes. For a link to a tab, `redirectTo` is `/app`, and Orbital opens the requested tab page after sign-in.
 
 **Code.** [`auth_guard_middleware.dart`](lib/src/application/auth/auth_guard_middleware.dart), [`auth_session_controller.dart`](lib/src/application/auth/auth_session_controller.dart)
 
-**Tests.** [`auth_guard_middleware_test.dart`](test/src/application/auth/auth_guard_middleware_test.dart), [`trips_shell_middleware_order_test.dart`](test/src/modules/trips/trips_shell_middleware_order_test.dart) and [`auth_redirect_after_login_test.dart`](test/auth_redirect_after_login_test.dart).
+**Tests.** [`auth_guard_middleware_test.dart`](test/src/application/auth/auth_guard_middleware_test.dart), [`lab_page_test.dart`](test/src/modules/lab/lab_page_test.dart), [`trips_shell_middleware_order_test.dart`](test/src/modules/trips/trips_shell_middleware_order_test.dart) and [`auth_redirect_after_login_test.dart`](test/auth_redirect_after_login_test.dart).
 
-**Try it.** Sign out and open `orbitaltrips:///premium/lounges`.
+**Try it.** Sign out and open `orbitaltrips:///premium/lounges`. After sign-in you see the Orbital+ join page, because lounges also need a membership.
 
 ### Session timeout
 
-**What it does.** Signs the user out after 2 minutes without touches, or after 30 seconds in the background.
+**What it does.** Signs the user out after 2 minutes without touches, or when the app comes back after 30 seconds or more in the background.
 
 **What it proves.** App code outside the widget tree can dispose the shell's branches and navigate through the router.
 
-**Code.** [`session_timeout_controller.dart`](lib/src/application/session/session_timeout_controller.dart), [`app_session_timeout_handler.dart`](lib/src/application/session/app_session_timeout_handler.dart), [`root_navigation.dart`](lib/src/application/navigation/root_navigation.dart)
+**Code.** [`session_timeout_controller.dart`](lib/src/application/session/session_timeout_controller.dart), [`app_session_timeout_handler.dart`](lib/src/application/session/app_session_timeout_handler.dart)
 
-**Tests.** [`session_timeout_controller_test.dart`](test/src/application/session/session_timeout_controller_test.dart), [`session_timeout_logout_test.dart`](test/session_timeout_logout_test.dart), [`session_background_timeout_test.dart`](test/session_background_timeout_test.dart), [`session_timeout_ui_blocker_test.dart`](test/session_timeout_ui_blocker_test.dart), [`app_dispose_test.dart`](test/app_dispose_test.dart) and [`root_navigation_test.dart`](test/src/application/navigation/root_navigation_test.dart).
+**Tests.** [`session_timeout_controller_test.dart`](test/src/application/session/session_timeout_controller_test.dart), [`session_timeout_logout_test.dart`](test/session_timeout_logout_test.dart), [`session_background_timeout_test.dart`](test/session_background_timeout_test.dart), [`session_timeout_ui_blocker_test.dart`](test/session_timeout_ui_blocker_test.dart) and [`app_dispose_test.dart`](test/app_dispose_test.dart).
 
 **Try it.** Sign in, leave the app in the background for more than 30 seconds and come back.
 
 ### UI blocker
 
-**What it does.** Blocks touches and back navigation during critical work: finishing a booking and signing out.
+**What it does.** Blocks touches and back navigation during critical work: finishing a booking, signing out and closing a timed-out session.
 
 **What it proves.** The router accepts a custom `backButtonDispatcher`, so the app can refuse system back.
 
@@ -516,21 +530,21 @@ The DI errors page covers:
 
 ### Toasts
 
-**What it does.** Shows up to three short messages over any page. Tap one to dismiss it.
+**What it does.** Shows up to three short messages over any page. Each one disappears after 3 seconds, or when you tap it.
 
 **What it proves.** The router's `onNavigationError` callback and the middlewares can report problems without a page of their own.
 
 **Code.** [`trips_toast_controller.dart`](lib/src/application/toast/trips_toast_controller.dart), [`trips_toast_host.dart`](lib/src/application/toast/trips_toast_host.dart)
 
-**Tests.** [`trips_toast_controller_test.dart`](test/src/application/toast/trips_toast_controller_test.dart) and [`trips_toast_host_test.dart`](test/src/application/toast/trips_toast_host_test.dart).
+**Tests.** [`trips_toast_controller_test.dart`](test/src/application/toast/trips_toast_controller_test.dart) and [`trips_toast_host_test.dart`](test/src/application/toast/trips_toast_host_test.dart) check the toasts alone. [`lab_pages_test.dart`](test/src/modules/lab/lab_pages_test.dart) (redirect loop) and [`f5_routes_test.dart`](test/src/application/router/f5_routes_test.dart) (offline map) check them from the router and from a middleware.
 
 **Try it.** Tap "Offline map" in Explore.
 
 ### App exit and system back
 
-**What it does.** System back at the root asks "Exit Orbital Trips?". On inner pages it goes back one page.
+**What it does.** System back on the Trips list asks "Exit Orbital Trips?". On inner pages it goes back one page, and on another tab's root it goes to Trips.
 
-**What it proves.** `onPopRoute` handles back at the root, and `canHandlePopRoute` tells Android in advance whether the app will handle it.
+**What it proves.** `onPopRoute` handles back at the root, and `canHandlePopRoute` reports in advance whether the app will handle it. The Android manifest turns predictive back off, so you see no difference on a device.
 
 **Code.** [`app_exit_coordinator.dart`](lib/src/application/navigation/app_exit_coordinator.dart)
 
@@ -552,12 +566,12 @@ The DI errors page covers:
 
 ### Logging and DevTools
 
-**What it does.** Sends Orbital events to the debug console, keeps an audit list of scope events in memory, and connects the app to Orbital's DevTools extension under the name "Orbital Trips".
+**What it does.** Sends Orbital events to Dart's developer log (DevTools > Logging, or an IDE debug console), keeps an audit list of scope events in memory, and connects the app to Orbital's DevTools extension under the name "Orbital Trips".
 
 **What it proves**
 
-- `OrbitalLogger` accepts custom categories, colours and adapters.
-- A custom `OrbitalScopeFactory` can observe every scope that is created and disposed, and limit teardown to 3 seconds.
+- `OrbitalLogger` accepts custom categories and colours. For adapters, see the [Lab](#lab).
+- A custom `OrbitalScopeFactory` can record every module and page scope that is created and disposed. It is configured with a 3-second `disposeTimeout`.
 - `enableOrbitalDevtools` can start before the router, with a limit of 500 events.
 
 **Code.** [`app_logging.dart`](lib/src/application/logging/app_logging.dart), [`auditing_scope_factory.dart`](lib/src/application/logging/auditing_scope_factory.dart), [`auditing_log_store.dart`](lib/src/application/logging/auditing_log_store.dart), [`orbital_devtools_bootstrap.dart`](lib/src/application/logging/orbital_devtools_bootstrap.dart)
@@ -568,13 +582,13 @@ The DI errors page covers:
 
 ### Theme, text size and error views
 
-**What it does.** Provides light and dark themes, limits text scaling to 1.1, and replaces Flutter's red error screen with a friendly one. This part is plain Flutter, not Orbital.
+**What it does.** Provides light and dark themes in the Material app (the Cupertino app is always light), limits text scaling to 1.1, and replaces Flutter's red error screen with a friendly one. This part is plain Flutter, not Orbital.
 
 **Code.** [`app_theme.dart`](lib/src/application/theme/app_theme.dart), [`app_text_scale_shell.dart`](lib/src/application/widgets/app_text_scale_shell.dart), [`friendly_error_view.dart`](lib/src/application/widgets/friendly_error_view.dart), [`error_retry_view.dart`](lib/src/application/widgets/error_retry_view.dart)
 
 **Tests.** [`app_theme_test.dart`](test/src/application/theme/app_theme_test.dart), [`small_screen_large_text_test.dart`](test/src/application/theme/small_screen_large_text_test.dart), [`app_text_scale_shell_test.dart`](test/src/application/widgets/app_text_scale_shell_test.dart), [`friendly_error_view_test.dart`](test/src/application/widgets/friendly_error_view_test.dart), [`error_retry_view_test.dart`](test/src/application/widgets/error_retry_view_test.dart), [`skeleton_overflow_landscape_test.dart`](test/src/application/widgets/skeletons/skeleton_overflow_landscape_test.dart) and [`f5_screen_overflow_landscape_test.dart`](test/src/application/widgets/f5_screen_overflow_landscape_test.dart).
 
-**Try it.** Switch the device to dark mode or increase its text size.
+**Try it.** In the Material app, switch the device to dark mode or increase its text size.
 
 ## Architecture
 
@@ -593,7 +607,7 @@ lib/
 ```
 
 - Features without data, such as onboarding, have only a module file and pages.
-- Dependencies point inwards: page > controller > use case > repository contract. The module file connects the contract to its implementation.
+- Dependencies mostly point inwards: page > controller > use case > repository contract. The module file connects the contract to its implementation. The exceptions: the ticket and receipt pages read sample fixtures directly, and the Lab's demo list imports its pages.
 - A binding lives in the smallest scope that needs it: page, module, shell or root.
 
 This is how the route tree is built:
@@ -642,7 +656,7 @@ flutter analyze --no-fatal-infos     # static analysis
 flutter test integration_test        # needs a device or simulator
 ```
 
-- Tests mirror `lib/src` under `test/src`. Tests that start the whole app are directly in `test/`.
+- Tests mirror `lib/src` under `test/src`. Most tests that start the whole app are directly in `test/`.
 - Some test file names contain short codes. They are internal labels and you can ignore them.
 - [`fictitious_fixtures_test.dart`](test/src/application/data/fictitious_fixtures_test.dart) checks that the sample data is consistent.
 - Set `COVERAGE_MIN=90` before the coverage command to accept a lower limit.
@@ -659,23 +673,16 @@ flutter test integration_test        # needs a device or simulator
 
 **Sample behaviour**
 
-- Nothing is saved. A restart clears the session, membership, settings and any booking you made, although the exit message says trips stay saved.
+- Nothing is saved. A restart clears the session, membership, settings and any booking you made.
 - "New trip" has no form.
 - A finished booking opens its receipt but is not added to the Bookings list. Its number starts again each time you open the wizard.
-- An unknown trip id shows the first sample trip, not an error.
-- `/booking/flight` needs the trip sent by "Book this trip". Opened from a link, it keeps waiting.
 - Explore tags are shown but do not filter the list.
 - Joining Orbital+ does not change the "Premium perks" line in Profile, because no module registers that optional binding.
-- "Visits" on a trip always shows 1.
-- If you open a booking ticket link while signed out, system back after sign-in goes to the Trips tab, not to the booking.
-- If you open a boarding pass link with a wrong token while signed out, the sign-in form stays open after you sign in.
-- The blocked-link banner stays visible when another link opens a different tab. Dismiss it or tap a tab.
-- In the Cupertino app, a session timeout opens sign-in without the "Signed out" message.
 
 **Orbital behaviour to know about**
 
 - `OrbitalShellRoute` is marked experimental.
-- A link straight to a tab creates only that tab. `eagerBranches` creates all four when you open `/app`.
+- A link opened from outside while the app runs replaces the open pages, including the tabs. A link straight to a tab creates only that tab. `eagerBranches` creates all four when you open `/app`.
 - A shell inside another shell is not supported.
 - The routing config cannot be swapped while the shell is mounted.
-- Query values are redacted in logs, but `debugSnapshot().currentUri` keeps the full URI. Do not print it if your links carry secrets.
+- Query values are redacted in logs, but `debugSnapshot()` keeps full URIs in the current route, the stack, the exiting pages and the redirect chain. Do not print it if your links carry secrets.
